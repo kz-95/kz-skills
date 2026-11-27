@@ -47,7 +47,7 @@ before a skill call; where none is wired, this section is the requirement.
 
 ## The UI rules this crew builds under
 
-Anything that renders is built and reviewed against `kz-uiuxrule` (57 UI, 6 motion, 21 chart,
+Anything that renders is built and reviewed against `kz-uiuxrule` (59 UI, 6 motion, 21 chart,
 10 diagram rules, 16 principles), routed by its `../kz-uiuxrule/rules/INDEX.md`, never copied
 here. A crew run is the full path, so it keeps the rule ledger (`../kz-uiuxrule/scripts/ledger.py`):
 every rule decided applies or not, each that applies passed with its evidence, and the run is not

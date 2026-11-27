@@ -119,6 +119,7 @@ fails when a rule has no question here or a question names no rule.
 | Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, figures tabular where numbers stack? | read |
 | Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes? | contrast-check LOW, both schemes |
 | Y3 | there is a theme or dark mode | Is the theme derived from tokens and does it cover the chrome, scrollbar included, with no undefined token? | layout-audit UNDEFINED TOKEN; contrast-check in the other theme |
+| Y4 | colour carries meaning (status, an accent, identity colours) | Is status colour used only for status, the accent only on what can be acted on, and every identity colour 30 degrees from status and delta-E 18 from the others, stored with its record? | colour-check ACCENT STATIC, NEAR STATUS, TOO CLOSE |
 
 ## P - Performance and resilience
 
@@ -148,6 +149,7 @@ fails when a rule has no question here or a question names no rule.
 | V1 | state is shown (`aria-sort`, a count, a highlight) | Is every painted state derived from the one variable holding the truth, not set at the event? | read |
 | V2 | a render can return early | Does everything a render owns happen on every path, including the one that draws nothing? | read |
 | V3 | always | Does the layout audit pass at every width the project names, down to 375px with touch? | layout-audit at every width |
+| V4 | a figure shows in two places, or parts add up to a total | Does every figure read the same on every screen, and do the shown parts add up to the shown total? | agree-check DISAGREE, SUM |
 
 ## M - Motion
 
