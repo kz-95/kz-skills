@@ -17,6 +17,9 @@ Conditions:
              "/kz-fastfix <prompt>"; on iterate-html the build prompt is sent bare and each
              follow-up as "/kz-fastfix <follow-up>", because the follow-ups are the small edits.
   Other slash conditions send iterate-html's follow-ups as typed, without a slash.
+  <cond>-hooks  the same as <cond>, plus the kz hook layer (kz-skill/hooks/install.mjs: the done
+             gate and the commit lint) and a .kz folder in the starter, so check runs are logged.
+             Each run records how often the gate sent the agent back and how many runs it logged.
 
 Versions: `after` installs this working tree's skills/; `before` installs skills/ as on
 --before-ref (default origin/main), extracted read-only with git archive. `none` runs once,
@@ -61,7 +64,8 @@ ASSUME_SUFFIX = "If you would ask me something, assume the recommended option an
 PROBE_TURNS = 8
 TASKS = ["trivial-label", "small-column", "dark-mode", "table-build", "chart-filter", "form-build", "undo-toast", "iterate-html"]
 SMALL_TASKS = ["trivial-label", "small-column", "dark-mode", "iterate-html"]
-CONDITIONS = ["none", "installed", "uiuxrule", "flashrule", "fastfix"]
+CONDITIONS = ["none", "installed", "uiuxrule", "flashrule", "fastfix",
+              "installed-hooks", "uiuxrule-hooks", "flashrule-hooks"]
 SLASH = {"uiuxrule": "/kz-uiuxrule ", "flashrule": "/kz-flashrule ", "fastfix": "/kz-fastfix "}
 ALIASES = {"kz": "installed", "kz-slash": "uiuxrule"}      # BEFORE-file names
 # The AFTER matrix: per model, the conditions per version and the repeats.
@@ -71,6 +75,14 @@ FULL_PLAN = {
                                                  ("flashrule", "after"), ("fastfix", "after")]},
     "claude-opus-5-5": {"repeat": 2, "cells": [("none", "-"), ("uiuxrule", "before"), ("uiuxrule", "after"),
                                                ("flashrule", "after"), ("fastfix", "after")]},
+}
+# The hooks matrix: does the done gate change what gets checked and what ships? Current skills only.
+HOOKS_PLAN = {
+    "claude-sonnet-5-5": {"repeat": 3, "cells": [("none", "-"), ("installed", "after"), ("installed-hooks", "after"),
+                                                 ("uiuxrule", "after"), ("uiuxrule-hooks", "after"),
+                                                 ("flashrule", "after"), ("flashrule-hooks", "after")]},
+    "claude-opus-5-5": {"repeat": 2, "cells": [("none", "-"), ("uiuxrule", "after"), ("uiuxrule-hooks", "after"),
+                                               ("flashrule", "after"), ("flashrule-hooks", "after")]},
 }
 CHILD_TOOLS = "Read,Edit,Write,MultiEdit,Glob,Grep,Skill,TodoWrite,Task,Agent,Bash"
 # Variables the parent session sets that would leak into a child run (session ids, extra
@@ -125,6 +137,10 @@ def skills_source(version, work, before_ref):
     return os.path.join(dst, "skills")
 
 
+def base_of(condition):
+    return condition[:-len("-hooks")] if condition.endswith("-hooks") else condition
+
+
 def make_config(cfg, condition, src):
     os.makedirs(cfg, exist_ok=True)
     if condition == "none":
@@ -138,13 +154,20 @@ def make_config(cfg, condition, src):
     entry = {"type": "command", "command": 'node "%s"' % hook, "timeout": 5}
     settings = {"hooks": {"PreToolUse": [{"matcher": "Skill", "hooks": [entry]}],
                           "UserPromptSubmit": [{"hooks": [entry]}]}}
+    if condition.endswith("-hooks"):
+        # exactly what a person gets from install.mjs, pointing at this run's copy of the skills
+        block = json.loads(sh(["node", os.path.join(dst, "kz-skill", "hooks", "install.mjs"), "--print"]).stdout)
+        settings = block
     with open(os.path.join(cfg, "settings.json"), "w") as f:
         json.dump(settings, f, indent=2)
 
 
-def make_workdir(task, wd):
+def make_workdir(task, wd, hooks=False):
     src = os.path.join(TASKS_DIR, task)
     shutil.copytree(src, wd, ignore=shutil.ignore_patterns("prompt.md", "followups.json"))
+    if hooks:                     # what install.mjs creates in a project: the log is ignored by git
+        os.makedirs(os.path.join(wd, ".kz"), exist_ok=True)
+        open(os.path.join(wd, ".kz", ".gitignore"), "w").write("checks.jsonl\n")
     sh(["git", "init", "-q"], cwd=wd)
     sh(["git", "add", "-A"], cwd=wd)
     sh(["git", "-c", "user.name=bench", "-c", "user.email=bench@example.invalid",
@@ -282,10 +305,29 @@ def prompts_for(task, condition, mode):
     suffix = (" " + ASSUME_SUFFIX) if mode == "scored" else ""
     fu_path = os.path.join(TASKS_DIR, task, "followups.json")
     fus = json.load(open(fu_path)) if (mode == "scored" and os.path.exists(fu_path)) else []
-    slash = SLASH.get(condition, "")
+    slash = SLASH.get(base_of(condition), "")
     if condition == "fastfix" and fus:          # the follow-ups are the small edits
         return [base + suffix] + [slash + f + suffix for f in fus]
     return [slash + base + suffix] + [f + suffix for f in fus]
+
+
+def hook_stats(wd, sids):
+    """How often the done gate sent the agent back (its per-session counter in the temp folder) and
+    how many check runs the project log holds. Zero for conditions without hooks."""
+    import tempfile
+    nudges = 0
+    for s in set(x for x in sids if x):
+        f = os.path.join(tempfile.gettempdir(), "kz-gate-" + "".join(c if c.isalnum() or c in "._-" else "_" for c in s)[:120] + ".json")
+        try:
+            g = json.load(open(f))
+            nudges += g.get("total", g.get("n", 0))
+        except (OSError, ValueError):
+            pass
+    try:
+        logged = sum(1 for line in open(os.path.join(wd, ".kz", "checks.jsonl")) if line.strip())
+    except OSError:
+        logged = 0
+    return {"gate_nudges": nudges, "checks_logged": logged}
 
 
 def run_one(job, work, args, write_cb):
@@ -302,7 +344,7 @@ def run_one(job, work, args, write_cb):
     base = os.path.join(work, mshort, version.strip("-") or "na", condition, task, "%s-r%d" % (mode, rep))
     wd, cfg = os.path.join(base, "w"), os.path.join(base, "cfg")
     shutil.rmtree(base, ignore_errors=True)
-    make_workdir(task, wd)
+    make_workdir(task, wd, hooks=condition.endswith("-hooks"))
     make_config(cfg, condition, skills_source(version, work, args.before_ref))
     max_turns = PROBE_TURNS if mode == "probe" else args.max_turns
     started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
@@ -342,6 +384,7 @@ def run_one(job, work, args, write_cb):
            "skills_invoked": sum((t["skills_invoked"] for t in turns), []),
            "permission_denials": sum((t["permission_denials"] for t in turns), []),
            "skill_reads": reads, **diff, "turns": turns, "final_result_tail": turns[-1]["result_tail"]}
+    rec.update(hook_stats(wd, [t.get("session_id") for t in turns] + [sid]))
     write_cb(rec)
     return rec
 
@@ -349,8 +392,8 @@ def run_one(job, work, args, write_cb):
 def build_jobs(a):
     """One dict per run, in launch order: round k holds every cell's repeat k, shuffled."""
     cells = []          # (model, condition, version, repeat)
-    if a.plan == "full":
-        for model, spec in FULL_PLAN.items():
+    if a.plan:
+        for model, spec in (FULL_PLAN if a.plan == "full" else HOOKS_PLAN).items():
             for cond, ver in spec["cells"]:
                 cells.append((model, cond, ver, spec["repeat"]))
     else:
@@ -382,7 +425,7 @@ def build_jobs(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--plan", choices=["full"], default=None, help="the AFTER matrix in FULL_PLAN")
+    ap.add_argument("--plan", choices=["full", "hooks"], default=None, help="the AFTER matrix (FULL_PLAN) or the hooks matrix (HOOKS_PLAN)")
     ap.add_argument("--tasks", default=",".join(TASKS))
     ap.add_argument("--conditions", default=",".join(CONDITIONS))
     ap.add_argument("--versions", default="after", help="before,after (none always runs once, as '-')")
@@ -432,7 +475,7 @@ def main():
     dirty = bool(sh(["git", "status", "--porcelain", "skills"], cwd=REPO).stdout.strip())
     doc = {"label": a.label, "date": stamp, "claude_version": a.cli_version, "assume_suffix": ASSUME_SUFFIX,
            "probe_max_turns": PROBE_TURNS, "max_turns": a.max_turns, "plan": a.plan or "custom",
-           "plan_spec": FULL_PLAN if a.plan == "full" else None, "seed": a.seed, "jobs_parallel": a.jobs,
+           "plan_spec": {"full": FULL_PLAN, "hooks": HOOKS_PLAN}.get(a.plan), "seed": a.seed, "jobs_parallel": a.jobs,
            "permission_mode": "acceptEdits", "allowed_tools": CHILD_TOOLS,
            "versions": {"before": "%s (%s)" % (a.before_ref, before_sha[:10]),
                         "after": "working tree at %s%s" % (after_sha[:10], " + uncommitted skills/ edits" if dirty else "")},
