@@ -19,11 +19,13 @@ import os
 import statistics as st
 from datetime import datetime
 
-COND_ORDER = ["none", "installed", "uiuxrule", "flashrule", "fastfix"]
+COND_ORDER = ["none", "installed", "installed-hooks", "uiuxrule", "uiuxrule-hooks", "flashrule", "flashrule-hooks",
+              "fastfix"]
 VER_ORDER = ["-", "v1", "before", "after"]
 ALIASES = {"kz": "installed", "kz-slash": "uiuxrule"}
 LABEL = {"none": "none", "installed": "installed", "uiuxrule": "/kz-uiuxrule", "flashrule": "/kz-flashrule",
          "fastfix": "/kz-fastfix"}
+LABEL.update({c + "-hooks": LABEL[c] + " + hooks" for c in ("installed", "uiuxrule", "flashrule")})
 SMALL_TASKS = ["trivial-label", "small-column", "dark-mode", "iterate-html"]
 
 
@@ -247,6 +249,18 @@ def main():
                 sum(1 for r in rs if r.get("asked")), sum(1 for r in rs if r.get("permission_denials")),
                 sum(1 for r in rs if r["_timing"]["uicheck_calls"]), med([r["_timing"]["uicheck_calls"] for r in rs])))
         print()
+        hk = [k for k in keys if k[0].endswith("-hooks")]
+        if hk:
+            print("#### Hooks\n")
+            print("| condition | skills | runs | runs the gate sent back | gate nudges | runs with a check logged | median checks logged |")
+            print("|---|---|---|---|---|---|---|")
+            for k in hk:
+                rs = [r for r in mr if (r["condition"], r["version"]) == k]
+                g = [r.get("gate_nudges") or 0 for r in rs]
+                c = [r.get("checks_logged") or 0 for r in rs]
+                print("| %s | %s | %d | %d | %d | %d | %g |" % (LABEL[k[0]], k[1], len(rs), sum(1 for x in g if x), sum(g),
+                                                          sum(1 for x in c if x), med(c)))
+            print()
     if judge:
         print("### Judge, per task (kz preferred W-L-T)\n")
         print("| model | task | /kz-uiuxrule vs none | /kz-flashrule vs none |")

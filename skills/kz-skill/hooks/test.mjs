@@ -45,6 +45,7 @@ try {
   edit(page); edit(css);
   let r = stop();
   ok("an unchecked page and stylesheet send the agent back", r && r.decision === "block" && /index\.html/.test(r.reason) && /app\.css/.test(r.reason), JSON.stringify(r));
+  ok("the nudge names the runner beside the hook, the copy that logs", r && r.reason.includes(path.join(HERE, "..", "..", "kz-uicheck", "scripts", "run-checks.py")), r && r.reason);
   ok("the nudge is sent once, never in a loop", stop() === null);
 
   const sid2 = sid + "-b";
@@ -68,6 +69,14 @@ try {
   logRun(p7, { failed: true });
   logRun(p7, { failed: false, ts: Date.now() + 50 });
   ok("a later passing run of the same check clears it", stop({}, sid7) === null);
+
+  const sid8 = sid + "-h", p8 = own("p8");
+  edit(p8, sid8);
+  stop({}, sid8);
+  run({ hook_event_name: "UserPromptSubmit", session_id: sid8, cwd: root, prompt: "now add a footer" });
+  edit(p8, sid8);
+  r = stop({}, sid8);
+  ok("a follow-up request that changes the page again is gated again", r && r.decision === "block", JSON.stringify(r));
 
   const sid4 = sid + "-d", p4 = own("p4");
   edit(p4, sid4);
