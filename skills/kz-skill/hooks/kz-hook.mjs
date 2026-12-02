@@ -115,7 +115,7 @@ function gate(p) {
   const touched = readJSON(sessionFile(p.session_id, "touched"), {});
   if (!Object.keys(touched).length) { return; }
   const counter = sessionFile(p.session_id, "gate");
-  const sent = readJSON(counter, { n: 0 });
+  const sent = readJSON(counter, { n: 0, total: 0 });
   const limit = MODE === "strict" ? 3 : 1;
   if (sent.n >= limit) { return; }                                         /* never loops */
   const kz = findKz(p.cwd || process.cwd());
@@ -123,19 +123,34 @@ function gate(p) {
   const { list: missing, failing } = unchecked(touched, readChecks(kz));
   const ledger = ledgerOpen(kz, first);
   if (!missing.length && !failing.length && !ledger) { return; }
-  const rel = (f) => path.relative(p.cwd || process.cwd(), f) || f;
+  const rel = (f) => { const r = path.relative(p.cwd || process.cwd(), f); return !r || r.startsWith("..") ? f : r; };
+  /* the runner beside this hook: it is the copy that writes the log the gate reads. An agent
+     that finds another copy on disk (an older install) gets one that logs nothing, and the gate
+     sends it back for checks it did run. */
+  const runner = path.join(HERE, "..", "..", "kz-uicheck", "scripts");
   const lines = ["KZ DONE GATE: not done yet."];
   if (missing.length) {
     lines.push("These UI files changed with no check run after the change: " + missing.slice(0, 8).map(rel).join(", ") +
       (missing.length > 8 ? " and " + (missing.length - 8) + " more" : "") + ".");
-    lines.push("Run the pack's checks on the screen the work is on, once: python <kz-uicheck>/scripts/run-checks.py <page> --checks <the pack's> --width 375 (add --hash/--tap/--wait/--setup to reach the screen), or runChecks(page, [...]) from kz-checks.mjs in a test. Fix what fails, then finish.");
+    lines.push("Run the pack's checks on the screen the work is on, once, with this copy (it records the run; another copy on disk may not): python \"" +
+      path.join(runner, "run-checks.py") + "\" <page> --checks <the pack's> --width 375 (add --hash/--tap/--wait/--setup to reach the screen), or runChecks(page, [...]) from \"" +
+      path.join(runner, "kz-checks.mjs") + "\" in a test. Fix what fails, then finish.");
     if (!kz) { lines.push("No .kz folder here, so no run can be recorded: `node <kz-skill>/hooks/install.mjs` creates it."); }
   }
   if (failing.length) { lines.push("The latest run still fails: " + failing.slice(0, 5).join("; ") + ". Fix it and re-run only that check."); }
   if (ledger) { lines.push("The rule ledger is open: " + ledger + "."); }
   lines.push("If a check cannot run here, say which and why in the reply instead.");
-  writeJSON(counter, { n: sent.n + 1 });
+  writeJSON(counter, { n: sent.n + 1, total: (sent.total || 0) + 1 });
   out(p, { decision: "block", reason: lines.join("\n") });
+}
+
+/* ---- UserPromptSubmit: each new request gets its own nudge -------------------------------
+   The count limits sends per request, not per session: a follow-up that changes the page again
+   is gated again. The running total is kept for whoever measures the gate. */
+function newPrompt(p) {
+  const counter = sessionFile(p.session_id, "gate");
+  const sent = readJSON(counter, null);
+  if (sent && sent.n) { writeJSON(counter, { n: 0, total: sent.total || sent.n }); }
 }
 
 /* ---- PreToolUse Bash: the commit lint --------------------------------------------------- */
@@ -192,6 +207,7 @@ function main(raw) {
   if (ev === "PostToolUse" && /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(tool)) { track(p); }
   else if (ev === "Stop" || ev === "SubagentStop") { if (ev === "Stop") { gate(p); } }
   else if (ev === "PreToolUse" && tool === "Bash") { lint(p); }
+  else if (ev === "UserPromptSubmit") { newPrompt(p); }
 }
 
 function isMain() {

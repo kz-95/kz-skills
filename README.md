@@ -29,6 +29,9 @@ From a terminal, the same two steps are `claude plugin marketplace add kz-95/kz-
 The plugin installs and enables all thirteen skills.
 Then `/kz-flashrule` for everyday UI building, `/kz-uiuxrule` for reviews and audits, or `/kz-skill` if you are not sure which one.
 
+Optional, in Claude Code: the kz hooks make the agent run a check on every UI file it changed before it stops, and refuse a commit message with an AI trailer or an em dash.
+Clone the repository, then run `node <kz-skills>/skills/kz-skill/hooks/install.mjs` in your project; [`skills/kz-skill/hooks/README.md`](skills/kz-skill/hooks/README.md) says what each hook does.
+
 > **Warning: these skills cost time and tokens, on purpose.**
 > The agent reads rules and runs browser checks before it calls UI work done.
 > Measured with `/kz-uiuxrule` on eight tasks: 1.6x the time and 1.5x the tokens on Sonnet 5.5, 2.0x and 1.9x on Opus 5.5, in exchange for every rubric item passed and 8 and 2.5 check failures introduced against 48 and 54 without the skills.
@@ -205,6 +208,11 @@ With the skills only installed, Sonnet 5.5 called kz-fastfix in 11 of 24 runs an
 A blind screenshot judge (Opus 5.5) gave 23 of 80 pairs to the kz page, 34 to no skills and called 23 ties.
 It sided with the kz page on the chart filter and Sonnet's form, and with no skills on the table build and on the new toast task, where it preferred a dark toast that also announces a field save to the kz pages' inline "Saved" note.
 
+**The hooks** were measured on the same eight tasks with the checks at a true 390px (248 runs, `docs/benchmark.md` AFTER 4).
+With the skills only installed, Sonnet 5.5 ran a check in 20 of 24 runs with the hooks against 17 without, and introduced 0 check failures against 4 (no skills: 52), at 1.59x the time of no skills against 1.33x.
+Called as `/kz-uiuxrule` or `/kz-flashrule`, the lanes already ran checks, and the hooks changed neither the failures nor the rubric beyond noise.
+The failures left were in checks the packs did not name, so the packs now name them.
+
 Every table, the method and the limits: [`docs/benchmark.md`](docs/benchmark.md).
 To run it again, before and after a change of your own: [`scripts/bench/README.md`](scripts/bench/README.md); it spends real money on your account.
 
@@ -323,11 +331,11 @@ Yes: install `kz-uiuxrule`, `kz-engrules`, `kz-askcard` and `kz-uicheck` togethe
 No. Paste a file into the browser console.
 
 **Does it work with GPT?**
-The skills are Markdown and the hook script is host-neutral, but the hook has only been tested on Claude Code.
+The skills are Markdown and the hook scripts read a plain JSON payload, but the hooks have only been tested on Claude Code.
 
 ## Important notes
 
-- **The purpose hook is optional, and not in the plugin yet.** Nothing depends on it: the skills carry the same card and size test in their own text. On the first kz call in a session it prints the first-call card (the type of work from `packs/LOOKUP.md`, the matching one recommended, and the size), sizes `kz-uiuxrule` work before any rule is read, and asks `kz-crew021` what the run is for. Wire it by hand from [`skills/kz-askcard/hooks/README.md`](skills/kz-askcard/hooks/README.md).
+- **The hooks are optional, and not in the plugin yet.** Nothing depends on them: the skills carry the same card, size test and check step in their own text. `node skills/kz-skill/hooks/install.mjs` wires the purpose hook (the first-call card) with the done gate and the commit lint, and `--remove` takes them out; [`skills/kz-skill/hooks/README.md`](skills/kz-skill/hooks/README.md) has the details.
 - **Sample data uses Malaysian ringgit (`RM`).** It is sample data only.
 
 ---

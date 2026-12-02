@@ -989,3 +989,346 @@ Opus 5.5, against no skills, eight tasks:
 Plainly: type routing did not make the skills faster.
 It moved the reading from one core file to a lookup, a pack and a snippet, which costs about the same on small work and more on toast and table work, where the snippets are large.
 It raised the rubric to full marks in every lane and cut failures on Opus, not on Sonnet.
+
+## AFTER 4: the hooks, at true phone widths (2026-12-02)
+
+The question: do the kz hooks (the done gate, the checks log, the commit lint) change what the skills deliver, and what do they cost?
+Each lane was run with and without the hooks wired (`install.mjs --print` into the run's settings, a `.kz` folder in the work folder, `KZ_HOOKS=nudge`).
+Skills are the working tree at 9aa8b77 (the hook layer of #27 plus the per-prompt gate reset, the gate naming its runner, and check-name prefixes).
+Raw results: `scripts/bench/results/hooks-2026-12-02.json`.
+
+### Method changes
+
+- **True widths.** `run-checks.py` now runs the page in a frame of the exact size, so "390" is 390px; every earlier section's 390 was 500px. Every starter passes all fourteen checks at 1280 and 390.
+- **Fourteen checks.** `agree-check` and `colour-check` are scored as well.
+- **Conditions.** Sonnet 5.5: none, installed, installed + hooks, `/kz-uiuxrule`, `/kz-uiuxrule` + hooks, `/kz-flashrule`, `/kz-flashrule` + hooks, 3 runs per task. Opus 5.5: the same without the installed pair, 2 runs per task. `/kz-fastfix` was not rerun.
+- **Hook counts per run.** `gate_nudges` is how often the done gate sent the agent back; `checks_logged` is how many check runs the agent's own runs wrote to `.kz/checks.jsonl` (counted before scoring, which also logs).
+- 248 agent runs, Claude Code 2.1.334, 4 at a time, shuffled with seed 20261014. No judge this time; scoring uses no model.
+
+### What the numbers say
+
+1. **Installed, the hooks closed the gap.** With the skills only installed, Sonnet ran a check in 17 of 24 runs without hooks and 20 of 24 with them; the gate sent the agent back in 10 runs. Failures introduced went from 4 to 0 (no skills: 52). The cost: 1.33x to 1.59x wall time, 1.20x to 1.70x tokens, 1.65x to 1.69x cost.
+2. **On the slash lanes the hooks changed little.** `/kz-uiuxrule` and `/kz-flashrule` already run checks (21 of 24 Sonnet runs, 16 of 16 Opus runs), so the gate fired in 2 to 4 runs per lane. With hooks every run ran a check (24 of 24), but failures introduced did not move beyond noise: Sonnet `/kz-uiuxrule` 8 and 8, `/kz-flashrule` 6 and 8; Opus 4 and 4.5, 9 and 10. Time rose 0.1x to 0.2x on Sonnet and was flat on Opus.
+3. **What the gate cannot see.** The gate asks for a passing run of the checks the agent ran, and agents run the pack's checks. The failures left are in checks the pack does not name: `motion-check` on Sonnet `/kz-uiuxrule` chart and form pages (a bar that transitions `width`, chips with no `:active`), and `modal-check` `UNTESTED` on the undo-toast confirm dialog in all 10 `/kz-flashrule` runs, hooks or not (the feedback pack asks for a confirm before a delete, S2, but names only `toast-check`, and the Delete button that opens the dialog has no `aria-haspopup="dialog"`, so the check finds no opener). In the chart-filter runs the log shows `table-check` and `layout-audit` passing, so the gate let the agent stop.
+4. **True widths barely moved the no-skill count.** No skills introduced 52 (Sonnet) and 55 (Opus) failures at a true 390, against 48 and 54 at 500px in AFTER 3; the extra ones are `layout-audit` and `typing-check` findings narrower than 500px.
+5. **The rubric is unchanged by the hooks.** Every Sonnet kz lane passed 43 of 43, hooks or not (no skills 36); Opus kz lanes passed 41 to 42.5 (no skills 39).
+
+Plainly: the hooks are worth wiring where the skills are only installed and the model decides, which is how most people use them; there they turned "usually checked" into "checked" and took failures to zero, for about a quarter more time. Where a person already calls a kz lane, the lane's own instructions already make the agent check, and the hooks add a little time for no measured gain. The next gain was in the packs, not the gate, and this change makes it: the feedback pack now names `modal-check` beside `toast-check`, and every pack lists the checks to add when the work also added a transition (`motion-check`), a dialog (`modal-check`) or a figure shown twice (`agree-check`).
+On one of the `/kz-flashrule` undo-toast pages, marking the Delete button `aria-haspopup="dialog"` turns `modal-check` from `UNTESTED` into a real finding: the page behind the confirm dialog still scrolls (`SCROLL`, N2).
+
+### Limits
+
+- Two or three runs per cell; a factor moves 0.2x to 0.3x between batches, and a difference of 2 failures in a cell is one run.
+- The benchmark agent cannot ignore a gate it never meets: `nudge` sends it back once, and here that was enough every time it fired.
+- The commit lint was not exercised; no task commits.
+- Spend: USD 66.81 for 248 agent runs (90.6M tokens_total).
+
+### Sonnet 5.5 (claude-sonnet-5-5)
+
+#### Summary
+
+| condition | skills | tasks | wall time vs none | tokens_total vs none | cost vs none | kz-check failures introduced | rubric | axe serious+critical | Lighthouse a11y | judge: kz preferred (W-L-T) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 8 | 1.00x (1.00x-1.00x) | 1.00x (1.00x-1.00x) | 1.00x (1.00x-1.00x) | 52 | 36/43 | 1 | 1.00 | - |
+| installed | after | 8 | 1.33x (0.95x-1.83x) | 1.20x (1.09x-2.58x) | 1.65x (0.98x-2.50x) | 4 | 43/43 | 0 | 1.00 | - |
+| installed + hooks | after | 8 | 1.59x (0.72x-3.10x) | 1.70x (1.08x-2.42x) | 1.69x (0.88x-2.09x) | 0 | 43/43 | 0 | 1.00 | - |
+| /kz-uiuxrule | after | 8 | 1.58x (0.83x-3.90x) | 1.66x (0.95x-3.79x) | 1.92x (0.98x-3.65x) | 8 | 43/43 | 0 | 1.00 | - |
+| /kz-uiuxrule + hooks | after | 8 | 1.81x (0.79x-2.67x) | 1.66x (0.95x-2.52x) | 2.24x (0.97x-3.12x) | 8 | 43/43 | 0 | 1.00 | - |
+| /kz-flashrule | after | 8 | 1.40x (0.82x-3.39x) | 1.48x (0.91x-4.46x) | 1.81x (1.04x-3.61x) | 6 | 43/43 | 0 | 1.00 | - |
+| /kz-flashrule + hooks | after | 8 | 1.52x (0.87x-3.55x) | 1.64x (0.94x-4.49x) | 1.86x (1.03x-3.89x) | 8 | 43/43 | 0 | 1.00 | - |
+
+#### Per task
+
+Medians over the runs in each cell (n); wall time range in brackets.
+Failures are those the agent introduced (run minus starter), at 1280 + 390.
+LH is Lighthouse mobile accessibility / best practices.
+
+##### trivial-label
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 6 (6-7) | 3 | 112k | 0.037 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 7 (6-9) | 3 | 121k | 0.050 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| installed + hooks | after | 3 | 14 (14-17) | 5 | 205k | 0.068 | 1.2 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 8 (7-9) | 3 | 133k | 0.070 | 7.9 | 0 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| /kz-uiuxrule + hooks | after | 3 | 14 (13-14) | 5 | 224k | 0.086 | 9.0 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 8 (7-8) | 3 | 132k | 0.067 | 7.3 | 0 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| /kz-flashrule + hooks | after | 3 | 13 (11-15) | 5 | 222k | 0.085 | 8.3 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+
+##### small-column
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 9 (8-10) | 4 | 159k | 0.063 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 13 (13-14) | 7 | 186k | 0.105 | 6.9 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| installed + hooks | after | 3 | 16 (14-16) | 8 | 185k | 0.099 | 7.3 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 13 (12-15) | 5 | 150k | 0.110 | 10.6 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 14 (13-14) | 5 | 151k | 0.112 | 10.7 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 10 (10-12) | 4 | 147k | 0.101 | 7.6 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 10 (10-12) | 5 | 149k | 0.107 | 7.6 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+
+##### dark-mode
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 18 (16-19) | 3 | 130k | 0.090 | 0.0 | 0 | 6/6 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 30 (26-36) | 8 | 311k | 0.161 | 14.9 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| installed + hooks | after | 3 | 27 (27-31) | 8 | 313k | 0.161 | 14.9 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 32 (31-33) | 5 | 213k | 0.161 | 33.6 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 26 (24-31) | 5 | 213k | 0.159 | 18.4 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 27 (23-35) | 5 | 212k | 0.161 | 13.3 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 28 (26-28) | 5 | 206k | 0.144 | 12.8 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+
+##### table-build
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 26 (25-31) | 4 | 161k | 0.093 | 0.0 | 16 | 2/5 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 29 (27-61) | 9 | 254k | 0.169 | 33.4 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| installed + hooks | after | 3 | 32 (23-33) | 8 | 256k | 0.185 | 34.4 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 38 (34-49) | 6 | 324k | 0.184 | 41.5 | 2 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 40 (37-54) | 6 | 219k | 0.198 | 37.7 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 26 (24-29) | 6 | 212k | 0.165 | 34.5 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 30 (26-32) | 5 | 213k | 0.172 | 34.5 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+
+##### chart-filter
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 41 (35-51) | 8 | 232k | 0.163 | 0.0 | 14 | 2/5 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 38 (28-46) | 8 | 287k | 0.159 | 17.3 | 4 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| installed + hooks | after | 3 | 29 (25-75) | 8 | 287k | 0.143 | 15.8 | 0 | 5/5 | 0 | 1.00/0.96 | 2/3 |
+| /kz-uiuxrule | after | 3 | 34 (31-37) | 8 | 255k | 0.159 | 18.8 | 4 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 32 (32-44) | 8 | 255k | 0.159 | 18.6 | 4 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 33 (29-34) | 6 | 212k | 0.170 | 33.5 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 36 (31-40) | 5 | 262k | 0.168 | 32.7 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+
+##### form-build
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 13 (12-13) | 4 | 114k | 0.053 | 0.0 | 8 | 5/5 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 23 (20-32) | 3 | 126k | 0.085 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 1/3 |
+| installed + hooks | after | 3 | 40 (36-42) | 6 | 259k | 0.110 | 1.7 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 32 (28-35) | 4 | 190k | 0.130 | 17.6 | 2 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 31 (29-35) | 4 | 191k | 0.130 | 17.7 | 4 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 33 (33-38) | 5 | 190k | 0.138 | 15.0 | 0 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 38 (35-40) | 5 | 192k | 0.148 | 14.4 | 2 | 5/5 | 0 | 1.00/0.96 | 3/3 |
+
+##### undo-toast
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 19 (18-20) | 5 | 157k | 0.073 | 0.0 | 4 | 5/6 | 0 | 1.00/0.96 | 0/3 |
+| installed | after | 3 | 35 (32-42) | 11 | 405k | 0.183 | 25.7 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| installed + hooks | after | 3 | 19 (18-22) | 4 | 170k | 0.089 | 0.0 | 0 | 6/6 | 0 | 1.00/0.96 | 0/3 |
+| /kz-uiuxrule | after | 3 | 74 (67-101) | 10 | 594k | 0.267 | 43.5 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 51 (31-59) | 7 | 396k | 0.228 | 38.9 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 64 (52-70) | 13 | 700k | 0.264 | 29.7 | 4 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 67 (42-96) | 14 | 704k | 0.284 | 31.3 | 4 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+
+##### iterate-html
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 3 | 48 (45-54) | 11 | 338k | 0.139 | 0.0 | 10 | 6/6 | 1 | 0.95/0.96 | 0/3 |
+| installed | after | 3 | 58 (51-66) | 12 | 371k | 0.175 | 0.0 | 0 | 6/6 | 0 | 1.00/0.96 | 1/3 |
+| installed + hooks | after | 3 | 80 (70-103) | 13 | 611k | 0.200 | 2.8 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule | after | 3 | 83 (81-84) | 14 | 603k | 0.267 | 22.1 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-uiuxrule + hooks | after | 3 | 102 (73-160) | 17 | 804k | 0.325 | 24.8 | 0 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule | after | 3 | 80 (75-83) | 14 | 696k | 0.276 | 23.4 | 2 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+| /kz-flashrule + hooks | after | 3 | 72 (66-91) | 11 | 607k | 0.259 | 17.8 | 2 | 6/6 | 0 | 1.00/0.96 | 3/3 |
+
+#### Iteration loop, per turn (medians over runs)
+
+| condition | skills | turn | prompt | wall s | turns | tokens_total | cost USD | skill KB |
+|---|---|---|---|---|---|---|---|---|
+| none | - | 1 | Build a single HTML page in index | 22 | 2 | 80k | 0.070 | 0.0 |
+| none | - | 2 | Make the filter remember its value on reload | 7 | 3 | 83k | 0.020 | 0.0 |
+| none | - | 3 | Add a dark mode toggle | 13 | 4 | 87k | 0.033 | 0.0 |
+| none | - | 4 | The detail panel should close on Escape | 6 | 2 | 88k | 0.015 | 0.0 |
+| installed | after | 1 | Build a single HTML page in index | 28 | 2 | 87k | 0.092 | 0.0 |
+| installed | after | 2 | Make the filter remember its value on reload | 7 | 3 | 91k | 0.022 | 0.0 |
+| installed | after | 3 | Add a dark mode toggle | 13 | 4 | 95k | 0.036 | 0.0 |
+| installed | after | 4 | The detail panel should close on Escape | 7 | 2 | 98k | 0.016 | 0.0 |
+| installed + hooks | after | 1 | Build a single HTML page in index | 36 | 5 | 222k | 0.113 | 1.5 |
+| installed + hooks | after | 2 | Make the filter remember its value on reload | 12 | 4 | 101k | 0.029 | 0.1 |
+| installed + hooks | after | 3 | Add a dark mode toggle | 16 | 2 | 105k | 0.032 | 0.2 |
+| installed + hooks | after | 4 | The detail panel should close on Escape | 9 | 2 | 101k | 0.018 | 0.1 |
+| /kz-uiuxrule | after | 1 | /kz-uiuxrule Build a single HTML page in index | 48 | 5 | 252k | 0.177 | 21.5 |
+| /kz-uiuxrule | after | 2 | Make the filter remember its value on reload | 11 | 4 | 116k | 0.034 | 0.1 |
+| /kz-uiuxrule | after | 3 | Add a dark mode toggle | 16 | 2 | 120k | 0.034 | 0.4 |
+| /kz-uiuxrule | after | 4 | The detail panel should close on Escape | 8 | 2 | 122k | 0.018 | 0.0 |
+| /kz-uiuxrule + hooks | after | 1 | /kz-uiuxrule Build a single HTML page in index | 44 | 6 | 308k | 0.185 | 21.9 |
+| /kz-uiuxrule + hooks | after | 2 | Make the filter remember its value on reload | 16 | 3 | 194k | 0.050 | 0.8 |
+| /kz-uiuxrule + hooks | after | 3 | Add a dark mode toggle | 17 | 2 | 121k | 0.038 | 0.3 |
+| /kz-uiuxrule + hooks | after | 4 | The detail panel should close on Escape | 26 | 4 | 253k | 0.063 | 2.2 |
+| /kz-flashrule | after | 1 | /kz-flashrule Build a single HTML page in inde | 40 | 6 | 254k | 0.162 | 23.2 |
+| /kz-flashrule | after | 2 | Make the filter remember its value on reload | 10 | 2 | 118k | 0.027 | 0.2 |
+| /kz-flashrule | after | 3 | Add a dark mode toggle | 14 | 2 | 122k | 0.036 | 0.2 |
+| /kz-flashrule | after | 4 | The detail panel should close on Escape | 9 | 3 | 186k | 0.032 | 0.7 |
+| /kz-flashrule + hooks | after | 1 | /kz-flashrule Build a single HTML page in inde | 36 | 5 | 199k | 0.162 | 17.5 |
+| /kz-flashrule + hooks | after | 2 | Make the filter remember its value on reload | 10 | 2 | 113k | 0.029 | 0.1 |
+| /kz-flashrule + hooks | after | 3 | Add a dark mode toggle | 15 | 2 | 115k | 0.035 | 0.2 |
+| /kz-flashrule + hooks | after | 4 | The detail panel should close on Escape | 16 | 3 | 181k | 0.043 | 0.1 |
+
+#### Routing and asking
+
+| condition | skills | runs | skills the model invoked (runs) | runs that asked | runs with a permission denial | runs that ran kz-uicheck | median kz-uicheck calls |
+|---|---|---|---|---|---|---|---|
+| none | - | 24 | dataviz (3) | 0 | 0 | 0 | 0 |
+| installed | after | 24 | kz-fastfix (15); kz-flashrule (3) | 0 | 0 | 17 | 1 |
+| installed + hooks | after | 24 | kz-fastfix (8); kz-flashrule (3) | 0 | 0 | 20 | 1 |
+| /kz-uiuxrule | after | 24 | none | 3 | 0 | 21 | 1 |
+| /kz-uiuxrule + hooks | after | 24 | none | 2 | 0 | 24 | 1 |
+| /kz-flashrule | after | 24 | none | 1 | 0 | 21 | 1 |
+| /kz-flashrule + hooks | after | 24 | none | 0 | 0 | 24 | 1 |
+
+#### Hooks
+
+| condition | skills | runs | runs the gate sent back | gate nudges | runs with a check logged | median checks logged |
+|---|---|---|---|---|---|---|
+| installed + hooks | after | 24 | 10 | 10 | 20 | 3 |
+| /kz-uiuxrule + hooks | after | 24 | 4 | 4 | 24 | 4 |
+| /kz-flashrule + hooks | after | 24 | 2 | 2 | 24 | 2 |
+
+### Opus 5.5 (claude-opus-5-5)
+
+#### Summary
+
+| condition | skills | tasks | wall time vs none | tokens_total vs none | cost vs none | kz-check failures introduced | rubric | axe serious+critical | Lighthouse a11y | judge: kz preferred (W-L-T) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 8 | 1.00x (1.00x-1.00x) | 1.00x (1.00x-1.00x) | 1.00x (1.00x-1.00x) | 55 | 39/43 | 2.5 | 1.00 | - |
+| /kz-uiuxrule | after | 8 | 1.73x (1.13x-2.37x) | 1.71x (1.04x-3.90x) | 1.89x (1.36x-3.06x) | 4 | 42.5/43 | 0 | 1.00 | - |
+| /kz-uiuxrule + hooks | after | 8 | 1.68x (0.88x-1.96x) | 1.60x (0.74x-2.33x) | 1.92x (1.14x-2.36x) | 4.5 | 41.5/43 | 0 | 1.00 | - |
+| /kz-flashrule | after | 8 | 1.39x (0.83x-2.06x) | 1.47x (0.78x-1.90x) | 1.59x (0.86x-3.59x) | 9 | 42/43 | 0 | 1.00 | - |
+| /kz-flashrule + hooks | after | 8 | 1.50x (1.10x-2.06x) | 1.51x (0.97x-2.57x) | 1.72x (1.18x-2.37x) | 10 | 41/43 | 0 | 1.00 | - |
+
+#### Per task
+
+Medians over the runs in each cell (n); wall time range in brackets.
+Failures are those the agent introduced (run minus starter), at 1280 + 390.
+LH is Lighthouse mobile accessibility / best practices.
+
+##### trivial-label
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 10 (10-11) | 3.5 | 112k | 0.077 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 19 (19-20) | 4.5 | 178k | 0.158 | 8.2 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 17 (16-18) | 4.5 | 179k | 0.159 | 8.3 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 18 (16-20) | 4.5 | 155k | 0.278 | 7.6 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 20 (20-21) | 4 | 133k | 0.147 | 7.6 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+
+##### small-column
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 15 (15-16) | 4 | 127k | 0.147 | 0.0 | 0 | 5/5 | 0 | 1.00/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 28 (25-32) | 5.5 | 207k | 0.263 | 23.6 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 28 (26-30) | 5 | 204k | 0.262 | 31.0 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 22 (21-22) | 5 | 198k | 0.223 | 23.4 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 25 (25-26) | 6.5 | 220k | 0.246 | 9.2 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+
+##### dark-mode
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 39 (38-40) | 5 | 227k | 0.248 | 0.0 | 0 | 6/6 | 0 | 1.00/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 60 (57-64) | 10.5 | 335k | 0.408 | 13.7 | 0 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 64 (63-64) | 15 | 335k | 0.426 | 8.3 | 0 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 56 (47-66) | 5.5 | 300k | 0.378 | 32.4 | 0 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 48 (46-50) | 6 | 264k | 0.344 | 22.9 | 0 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+
+##### table-build
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 106 (84-128) | 14.5 | 549k | 0.511 | 0.0 | 18 | 4/5 | 0.5 | 0.97/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 120 (109-132) | 10.5 | 569k | 0.696 | 39.8 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 94 (85-103) | 9 | 408k | 0.580 | 41.7 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 96 (92-100) | 8 | 436k | 0.586 | 21.8 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 117 (107-126) | 11.5 | 533k | 0.681 | 21.3 | 0 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+
+##### chart-filter
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 132 (126-138) | 19 | 653k | 0.700 | 0.0 | 13 | 3.5/5 | 1 | 0.95/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 190 (190-190) | 18 | 1170k | 1.033 | 58.1 | 3 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 158 (114-202) | 14.5 | 1011k | 0.874 | 50.0 | 0 | 3.5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 110 (104-115) | 10.5 | 512k | 0.602 | 11.4 | 2 | 4/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 169 (81-258) | 13.5 | 849k | 0.826 | 25.3 | 2 | 3.5/5 | 0 | 1.00/0.96 | 2/2 |
+
+##### form-build
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 47 (46-48) | 4.5 | 182k | 0.205 | 0.0 | 8 | 5/5 | 0 | 1.00/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 112 (111-112) | 13.5 | 711k | 0.626 | 24.9 | 0 | 4.5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 88 (82-94) | 8.5 | 424k | 0.483 | 28.0 | 2 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 97 (97-97) | 7.5 | 345k | 0.496 | 7.8 | 2 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 97 (95-99) | 9 | 468k | 0.485 | 20.4 | 4 | 5/5 | 0 | 1.00/0.96 | 2/2 |
+
+##### undo-toast
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 63 (60-66) | 7 | 256k | 0.278 | 0.0 | 2 | 4.5/6 | 0 | 1.00/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 108 (96-119) | 10.5 | 614k | 0.622 | 43.0 | 0 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 108 (100-115) | 9.5 | 577k | 0.602 | 44.1 | 2 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 87 (80-94) | 8.5 | 413k | 0.538 | 35.8 | 4 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 97 (95-98) | 11 | 461k | 0.598 | 40.4 | 4 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+
+##### iterate-html
+
+| condition | skills | n | wall s | turns | tokens_total | cost USD | skill KB | failures introduced | rubric | axe s+c | LH a11y/bp | ran kz-uicheck |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | - | 2 | 140 (139-140) | 22.5 | 753k | 0.579 | 0.0 | 14 | 6/6 | 1 | 0.95/0.96 | 0/2 |
+| /kz-uiuxrule | after | 2 | 247 (228-265) | 33.5 | 1513k | 1.155 | 40.1 | 1 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-uiuxrule + hooks | after | 2 | 275 (275-275) | 30.5 | 1750k | 1.250 | 41.0 | 0.5 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule | after | 2 | 190 (182-199) | 23 | 1280k | 0.958 | 14.0 | 1 | 6/6 | 0 | 1.00/0.96 | 2/2 |
+| /kz-flashrule + hooks | after | 2 | 207 (200-214) | 29.5 | 1293k | 1.015 | 33.5 | 0 | 5.5/6 | 0 | 1.00/0.96 | 2/2 |
+
+#### Iteration loop, per turn (medians over runs)
+
+| condition | skills | turn | prompt | wall s | turns | tokens_total | cost USD | skill KB |
+|---|---|---|---|---|---|---|---|---|
+| none | - | 1 | Build a single HTML page in index | 69 | 6.5 | 228k | 0.279 | 0.0 |
+| none | - | 2 | Make the filter remember its value on reload | 15 | 4 | 139k | 0.067 | 0.0 |
+| none | - | 3 | Add a dark mode toggle | 34 | 7.5 | 177k | 0.144 | 0.0 |
+| none | - | 4 | The detail panel should close on Escape | 23 | 4.5 | 210k | 0.089 | 0.0 |
+| /kz-uiuxrule | after | 1 | /kz-uiuxrule Build a single HTML page in index | 114 | 13 | 455k | 0.568 | 28.5 |
+| /kz-uiuxrule | after | 2 | Make the filter remember its value on reload | 43 | 7.5 | 339k | 0.186 | 2.7 |
+| /kz-uiuxrule | after | 3 | Add a dark mode toggle | 66 | 10 | 467k | 0.298 | 8.5 |
+| /kz-uiuxrule | after | 4 | The detail panel should close on Escape | 23 | 3 | 252k | 0.103 | 0.4 |
+| /kz-uiuxrule + hooks | after | 1 | /kz-uiuxrule Build a single HTML page in index | 121 | 10 | 495k | 0.598 | 30.9 |
+| /kz-uiuxrule + hooks | after | 2 | Make the filter remember its value on reload | 64 | 10 | 565k | 0.274 | 1.7 |
+| /kz-uiuxrule + hooks | after | 3 | Add a dark mode toggle | 52 | 7 | 395k | 0.232 | 7.6 |
+| /kz-uiuxrule + hooks | after | 4 | The detail panel should close on Escape | 37 | 3.5 | 295k | 0.146 | 0.7 |
+| /kz-flashrule | after | 1 | /kz-flashrule Build a single HTML page in inde | 96 | 8.5 | 468k | 0.560 | 12.9 |
+| /kz-flashrule | after | 2 | Make the filter remember its value on reload | 23 | 3.5 | 209k | 0.102 | 0.2 |
+| /kz-flashrule | after | 3 | Add a dark mode toggle | 36 | 5.5 | 256k | 0.151 | 0.3 |
+| /kz-flashrule | after | 4 | The detail panel should close on Escape | 35 | 5.5 | 347k | 0.145 | 0.6 |
+| /kz-flashrule + hooks | after | 1 | /kz-flashrule Build a single HTML page in inde | 97 | 6.5 | 337k | 0.524 | 27.1 |
+| /kz-flashrule + hooks | after | 2 | Make the filter remember its value on reload | 28 | 5.5 | 235k | 0.127 | 1.9 |
+| /kz-flashrule + hooks | after | 3 | Add a dark mode toggle | 44 | 10.5 | 312k | 0.181 | 0.8 |
+| /kz-flashrule + hooks | after | 4 | The detail panel should close on Escape | 39 | 7 | 408k | 0.182 | 3.7 |
+
+#### Routing and asking
+
+| condition | skills | runs | skills the model invoked (runs) | runs that asked | runs with a permission denial | runs that ran kz-uicheck | median kz-uicheck calls |
+|---|---|---|---|---|---|---|---|
+| none | - | 16 | dataviz (2) | 1 | 0 | 0 | 0 |
+| /kz-uiuxrule | after | 16 | none | 0 | 0 | 16 | 2.5 |
+| /kz-uiuxrule + hooks | after | 16 | none | 0 | 0 | 16 | 2 |
+| /kz-flashrule | after | 16 | none | 0 | 0 | 16 | 1.5 |
+| /kz-flashrule + hooks | after | 16 | none | 0 | 0 | 16 | 1.5 |
+
+#### Hooks
+
+| condition | skills | runs | runs the gate sent back | gate nudges | runs with a check logged | median checks logged |
+|---|---|---|---|---|---|---|
+| /kz-uiuxrule + hooks | after | 16 | 2 | 2 | 16 | 5.5 |
+| /kz-flashrule + hooks | after | 16 | 4 | 4 | 16 | 2 |
+

@@ -6,7 +6,7 @@ Two rows match: read both packs. None matches: `../rules/INDEX.md`.
 
 | Words in the task | Pack | Checks |
 |---|---|---|
-| toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm | [feedback](feedback.md) | toast-check |
+| toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm | [feedback](feedback.md) | toast-check, modal-check |
 | tooltip, icon button, [?], hint, help, explainer, hover, halo | [explain](explain.md) | explain-check |
 | table, list, grid, rows, column, filter, sort, search, pagination, total, balance, budget, split, money | [table](table.md) | table-check, popover-check, agree-check |
 | chart, graph, plot, legend, axis, series, KPI, dashboard, data viz | [chart](chart.md) | table-check, layout-audit |

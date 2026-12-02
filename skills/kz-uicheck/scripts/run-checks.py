@@ -140,10 +140,16 @@ def main():
     page = os.path.abspath(a.page)
     names = [n.strip().replace(".js", "") for n in a.checks.split(",") if n.strip()]
     sources = {}
+    known = sorted(f[:-3] for f in os.listdir(CHECKS_DIR) if f.endswith(".js"))
+    for i, n in enumerate(names):
+        if n not in known:
+            # "layout" for layout-audit, "contrast" for contrast-check: a unique prefix is enough
+            hits = [k for k in known if k.startswith(n)]
+            if len(hits) != 1:
+                sys.exit("no such check: %s (the checks are: %s)" % (n, ", ".join(known)))
+            names[i] = hits[0]
     for n in names:
         p = os.path.join(CHECKS_DIR, n + ".js")
-        if not os.path.exists(p):
-            sys.exit("no such check: " + n)
         sources[n] = open(p, encoding="utf-8").read()
 
     raw = open(page, encoding="utf-8", errors="replace").read()

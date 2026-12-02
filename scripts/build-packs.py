@@ -35,7 +35,10 @@ PACKS = [
                    ("ui-rules.md", "### The same message twice"),
                    ("ui-rules.md", "### Appearance and stacking")],
          snippets=["toast-stack.html", "saved-note.html"],
-         checks=[("toast-check", "light", "")], wait='".toast"'),
+         checks=[("toast-check", "light", ""),
+                 ("modal-check", "light", "When a delete asks first (S2): give its button `aria-haspopup=\"dialog\"`, "
+                                          "so the check can find the opener, and run this.")],
+         wait='".toast"'),
     dict(name="explain", title="Buttons and their explainers",
          keywords="tooltip, icon button, [?], hint, help, explainer, hover, halo",
          full=["B1", "B2", "B3", "B4", "M6"], brief=[],
@@ -117,6 +120,12 @@ PACKS = [
          wait='"svg"'),
 ]
 
+# Checks a pack's own list does not name, for what the work added on the way. The hooks benchmark
+# (docs/benchmark.md, AFTER 4) found the failures left after the pack's checks passed were here.
+ALSO = [("a transition or an animation", "motion-check"),
+        ("a dialog, or a confirm before a destructive action (give its opener `aria-haspopup=\"dialog\"`)", "modal-check"),
+        ("a figure shown in two places, or parts that add up to a total (mark them, V4)", "agree-check")]
+
 OK = "<!-- ascii-ok -->"  # validate.py lets a line carrying this marker quote non-ASCII
 ROW = re.compile(r"^\| ([A-Z]\d+[a-z]?) \| (.*) \|\s*(<!-- ascii-ok -->)?\s*$")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -185,6 +194,12 @@ def pack(p, rules, texts):
     out += ["- Point it at that screen: `--hash ROUTE`, `--tap \"#tab,#open\"` (clicked in order), "
             "`--wait %s` (must be visible first), `--storage FILE`, `--expect TEXT`." % p["wait"],
             "- " + WRONG, "- After a fix, re-run only the check that failed.", ""]
+    own = ",".join(c[0] for c in p["checks"]).split(",")
+    also = [(what, c) for what, c in ALSO if c not in own]
+    if also:
+        out += ["When the work also added one of these, run its check too:", ""]
+        out += ["- %s: `%s`" % (what[0].upper() + what[1:], c) for what, c in also]
+        out.append("")
     if p["snippets"]:
         out += ["## Start from", ""]
         out += ["- `../snippets/%s`" % s for s in p["snippets"]]

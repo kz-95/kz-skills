@@ -11,6 +11,7 @@
    What it wires (each entry runs a plain Node script; nothing else is installed):
      UserPromptSubmit, PreToolUse(Skill)   kz-askcard/hooks/ui-rule-purpose.mjs: the first-call
                                            card and the kz-reflect reminder
+     UserPromptSubmit                      kz-hook.mjs: a new request gets its own done-gate nudge
      PostToolUse(Edit|Write|MultiEdit)     kz-hook.mjs: remembers which UI files changed
      PreToolUse(Bash)                      kz-hook.mjs: the commit lint
      Stop                                  kz-hook.mjs: the done gate
@@ -35,7 +36,7 @@ function cmd(script) { return "node \"" + script + "\""; }
 function entry(script, timeout) { return { type: "command", command: cmd(script), timeout }; }
 
 export const BLOCK = {
-  UserPromptSubmit: [{ hooks: [entry(PURPOSE, 5)] }],
+  UserPromptSubmit: [{ hooks: [entry(PURPOSE, 5), entry(HOOK, 5)] }],
   PreToolUse: [{ matcher: "Skill", hooks: [entry(PURPOSE, 5)] }, { matcher: "Bash", hooks: [entry(HOOK, 5)] }],
   PostToolUse: [{ matcher: "Edit|Write|MultiEdit|NotebookEdit", hooks: [entry(HOOK, 5)] }],
   Stop: [{ hooks: [entry(HOOK, 10)] }],

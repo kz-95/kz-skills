@@ -16,6 +16,11 @@ Run only these, once, on the screen the work is on, from this folder:
 - A run that reports WRONG SCREEN is a failure, not a clean result: the check never saw the work. Fix `--hash`, `--tap` or `--wait` and run it again.
 - After a fix, re-run only the check that failed.
 
+When the work also added one of these, run its check too:
+
+- A transition or an animation: `motion-check`
+- A dialog, or a confirm before a destructive action (give its opener `aria-haspopup="dialog"`): `modal-check`
+
 ## Start from
 
 - `../snippets/filter-table.html`
