@@ -4,6 +4,14 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Fixed (importable checks)
+- **`run-checks.py` measured every narrow width at 500px.** Headless Chrome will not size a window below 500px, so `--width 375` and `--width 390` ran on a 500px page and reported clean on defects that exist only on a phone. The page now runs in a frame of exactly the asked size, so its width, height and media queries are exact on any Chrome; the frame is focused, so `focus-check` still runs. Every "375px" and "390px" result produced before this was a 500px result, the benchmark's included (`docs/benchmark.md` says so). Re-run at true widths, the reference page, `docs/index.html` and the four snippets pass all twelve checks at 375 and 1280, both themes.
+- **`layout-audit` measures HTML text running into HTML text** (`TEXT OVERLAP`). The code existed only for SVG text, while `kz-flashrule`'s V3 line said overlap was caught. Two flex sides that will not shrink, a label laid over a long name: each text node's own box, kerning ignored, an overlay with its own background not counted. Found by the offline currency app session, whose 320px "By method" overlap survived several reviews; it fails now, and 309 benchmark pages at a true 375px raise no false positive.
+
+### Added (importable checks)
+- **`kz-uicheck/scripts/kz-checks.mjs`**: `runChecks(page, names)` and `assertClean(results)` run the checks inside a Playwright page your test already drove into the state the bug lives in; the checks that type or press run last.
+- **`run-checks.py --setup FILE`**: a script run after load and before the taps, to seed records through the page's own functions; a setup that throws fails the run with `WRONG SCREEN`.
+
 ### Changed (lessons from the offline currency app session)
 - **A scratch probe is allowed for reproducing a bug.** `kz-flashrule`, `kz-fastfix`, `kz-skill` and rule 29e said "write no harness, test or scratch copy of your own", which forbade the end-to-end reproduction a bug fix starts with. Now: nothing goes into the user's project unasked; a probe outside it, removed after, is right for reproducing a reported bug or reaching a state no check can, and never a second copy of a check that covers the change.
 - **Delegating to subagents** (`kz-skill`). A copy-paste brief block for every UI builder or reviewer, so helpers read kz-flashrule and the one pack instead of rules copied from memory; money, totals and anything that must add up get a reviewer that did not build it. `kz-crew021` points at it.
