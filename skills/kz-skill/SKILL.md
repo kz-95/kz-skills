@@ -104,6 +104,16 @@ seeds data, recomputes every figure from the model, and reports each mismatch wi
 and the number. In the session that taught this, a fresh reviewer found a real money bug in
 every round, and a builder reviewing its own work found none.
 
+## The hooks
+
+`hooks/install.mjs` wires the steps above that agents skip into the host, so they run every
+time: the first-call card and the `kz-reflect` reminder, a record of which UI files changed,
+**the done gate** (a changed UI file needs a check run recorded after the change, and the
+latest run must pass, before the agent may stop) and **the commit lint** (no AI or co-author
+trailer, no em dash). Check runs are logged to the project's `.kz/checks.jsonl` by
+`run-checks.py` and `kz-checks.mjs`. Optional, one command to add or remove, `KZ_HOOKS=nudge`
+(default), `strict` or `off`. Details: `hooks/README.md`.
+
 ## How they stack
 
 ```
