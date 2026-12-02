@@ -1,6 +1,6 @@
 ---
 name: kz-uiuxrule
-description: "A one-element or one-line UI change (a label, a colour, a button style, a column) goes to kz-fastfix, not here. Stack-neutral, style-neutral UI rules for building, reviewing and governing an interface beyond one element - tables, forms, charts, overlays, layout, theming, motion, diagrams, performance, accessibility. 57 UI, 6 motion, 21 chart and 10 diagram rules and 16 principles, each with the failure it prevents and its check. Sizes the work first; reads and checks only what it touches. Four modes - adopt the rules into a project, review against them, build under them, or run the full reviewer/fixer loop. Use when creating, changing, reviewing or standardising a component, a screen or a project's UI, or when a screen looks unprofessional and the reason is not obvious. UI is anything a person opens: a page, a generated report, a dashboard, an export, an email template. Not for backend-only work."
+description: "A one-element or one-line UI change (a label, a colour, a button style, a column) goes to kz-fastfix, not here. Stack-neutral, style-neutral UI rules for building, reviewing and governing an interface beyond one element - tables, forms, charts, overlays, layout, theming, motion, diagrams, performance, accessibility. 59 UI, 6 motion, 21 chart and 10 diagram rules and 16 principles, each with the failure it prevents and its check. Sizes the work first; reads and checks only what it touches. Four modes - adopt the rules into a project, review against them, build under them, or run the full reviewer/fixer loop. Use when creating, changing, reviewing or standardising a component, a screen or a project's UI, or when a screen looks unprofessional and the reason is not obvious. UI is anything a person opens: a page, a generated report, a dashboard, an export, an email template. Not for backend-only work."
 version: 2.4.0
 license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 ---
@@ -24,8 +24,8 @@ Before reading a rule, apply the speed contract in `../kz-skill/SKILL.md` (engin
 
 **The rule ledger, on the full path only.** Reading the whole corpus at once loses the rules
 in its middle, so the full path goes through it one question at a time:
-`python scripts/ledger.py init` writes every question of `rules/questions.md` (the 94 rules, then the chart types, chart
-nevers, generated-UI tells, things not to do and principles, 179 in all) into `.kz/ledger.md`
+`python scripts/ledger.py init` writes every question of `rules/questions.md` (the 96 rules, then the chart types, chart
+nevers, generated-UI tells, things not to do and principles, 181 in all) into `.kz/ledger.md`
 in the project; mark each row Applies yes / no from its "Applies when" alone, read the full text
 only of the rules marked yes (by `rules/INDEX.md` or the pack that holds them), and before
 saying done give each yes a Verdict and its Evidence (the check and what it printed, or the file
