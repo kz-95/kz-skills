@@ -25,3 +25,4 @@ jobs:
         run: |
           for f in skills/kz-uicheck/checks/*.js docs/reference/*.js; do node --check "$f"; done
           node --check skills/kz-askcard/hooks/ui-rule-purpose.mjs
+          for f in skills/kz-skill/hooks/*.mjs skills/kz-uicheck/scripts/*.mjs; do node --check "$f"; done

@@ -42,6 +42,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,6 +74,33 @@ def find_chrome():
         if shutil.which(name):
             return shutil.which(name)
     sys.exit("Chrome or Chromium not found. Set the CHROME environment variable to its path.")
+
+
+def find_kz(*dirs):
+    """The nearest .kz folder at or above any of dirs, or None. The log is written only where a
+    project already keeps one (kz-skill/hooks/install.mjs creates it), never uninvited."""
+    for d in dirs:
+        d = os.path.abspath(d)
+        while True:
+            k = os.path.join(d, ".kz")
+            if os.path.isdir(k):
+                return k
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    return None
+
+
+def log_run(kz, entry):
+    """One line per check run in .kz/checks.jsonl: the done gate's proof that a page was measured."""
+    if not kz:
+        return
+    try:
+        with open(os.path.join(kz, "checks.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=True) + "\n")
+    except OSError:
+        pass                          # a log that cannot be written must not fail the run
 
 
 def failed(result):
@@ -221,12 +249,17 @@ def main():
         "wait " + a.wait if a.wait else "",
         'expect "%s"' % a.expect if a.expect else ""] if x) or "first screen after load"
     bad = 0
+    kz = find_kz(os.path.dirname(page), os.getcwd())
     for scheme in schemes:
         print("%s at %dpx, %s scheme, %s pointer, screen: %s" % (os.path.basename(page), a.width, scheme, pointer, screen))
         for n in names:
             res = run_one(sources[n], scheme)
             verdict = "FAIL" if failed(res) else "ok"
             bad += verdict == "FAIL"
+            first = res[0] if isinstance(res, list) and res else (res if isinstance(res, str) else "")
+            log_run(kz, {"ts": int(time.time() * 1000), "tool": "run-checks", "page": page, "check": n,
+                         "width": a.width, "scheme": scheme, "pointer": pointer, "screen": screen,
+                         "failed": verdict == "FAIL", "first": str(first)[:160]})
             print("\n[%s] %s" % (verdict, n))
             lines = res if isinstance(res, list) else (
                 (["failures:"] + ["  " + x for x in res.get("failures", [])] + ["advisory:"] + ["  " + x for x in res.get("advisory", [])])

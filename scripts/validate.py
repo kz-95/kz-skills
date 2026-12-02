@@ -21,6 +21,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -338,6 +339,15 @@ try:
         fail("docs/llms.txt is out of date - copy llms.txt")
 except OSError as e:
     fail("docs/llms.txt is out of date - copy llms.txt (%s)" % e)
+
+# 7b. the kz hooks do what their tests say: run as a host runs them, a payload on stdin --------
+node = shutil.which("node")
+if node:
+    r = subprocess.run([node, os.path.join(skills_dir, "kz-skill", "hooks", "test.mjs")], capture_output=True, text=True, timeout=120)
+    if r.returncode:
+        fail("kz-skill/hooks/test.mjs failed:\n    " + "\n    ".join(l for l in r.stdout.splitlines() if "FAIL" in l))
+else:
+    print("note: node not found, so the kz hook tests did not run")
 
 # 8. ASCII only (engineering rule 7) in the files agents read and run -----------------------------
 # Skill text, rules, scripts and checks. A line that must quote a non-ASCII sample (a name a form

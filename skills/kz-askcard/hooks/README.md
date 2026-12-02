@@ -1,5 +1,8 @@
 # The purpose hook
 
+This is one of the kz hooks. The done gate and the commit lint live in `../../kz-skill/hooks/`,
+and `node ../../kz-skill/hooks/install.mjs` wires all of them at once.
+
 `ui-rule-purpose.mjs` points a kz skill the right way before it does anything.
 
 **The first kz call in a session gets the first-call card.** Any skill whose name starts with `kz-` triggers it once per session.

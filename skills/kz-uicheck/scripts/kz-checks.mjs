@@ -20,7 +20,7 @@
    (viewport, hasTouch, colorScheme); the checks measure what the page reports.
 
    No dependencies beyond the Playwright you already use. */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -32,6 +32,17 @@ export const CHECKS = [
   'diagram-check', 'table-check', 'popover-check', 'modal-check', 'explain-check',
   'toast-check', 'typing-check', 'form-check',
 ];
+
+/* the nearest .kz folder at or above dir; the run is logged only where a project keeps one */
+function findKz(dir) {
+  for (let d = path.resolve(dir), i = 0; i < 40; i++) {
+    try { if (statSync(path.join(d, '.kz')).isDirectory()) { return path.join(d, '.kz'); } } catch { /* keep walking */ }
+    const up = path.dirname(d);
+    if (up === d) { return null; }
+    d = up;
+  }
+  return null;
+}
 
 function verdict(result) {
   if (typeof result === 'string') { return true; }
@@ -67,6 +78,15 @@ export async function runChecks(page, names = AVAILABLE) {
       result = 'ERROR ' + (e && e.message ? e.message.split('\n')[0] : e);
     }
     out.push({ name, failed: verdict(result), lines: lines(result) });
+  }
+  const kz = findKz(process.cwd());
+  if (kz) {
+    const url = page.url(), vp = page.viewportSize() || {};
+    const file = url.startsWith('file://') ? fileURLToPath(url.split('#')[0]) : url;
+    try {
+      appendFileSync(path.join(kz, 'checks.jsonl'), out.map((r) => JSON.stringify({ ts: Date.now(), tool: 'kz-checks', page: file,
+        check: r.name, width: vp.width, failed: r.failed, first: String(r.lines[0] || '').slice(0, 160) })).join('\n') + '\n');
+    } catch { /* a log that cannot be written must not fail the test */ }
   }
   return out;
 }
