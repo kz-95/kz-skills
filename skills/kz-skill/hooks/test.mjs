@@ -32,8 +32,11 @@ try {
   fs.writeFileSync(css, "body{}");
   const edit = (f, id = sid) => run({ hook_event_name: "PostToolUse", tool_name: "Edit", session_id: id, cwd: root, tool_input: { file_path: f } });
   const stop = (env, id = sid) => run({ hook_event_name: "Stop", session_id: id, cwd: root }, env);
+  /* runs are stamped just after now, and every scenario below edits its own page, so a run logged
+     for one scenario can never count for another, however fast the machine is */
   const logRun = (p, extra) => fs.appendFileSync(path.join(root, ".kz", "checks.jsonl"),
-    JSON.stringify({ ts: Date.now() + 5, tool: "test", page: p, check: "layout-audit", failed: false, ...(extra || {}) }) + "\n");
+    JSON.stringify({ ts: Date.now() + 1, tool: "test", page: p, check: "layout-audit", failed: false, ...(extra || {}) }) + "\n");
+  const own = (name) => { const f = path.join(root, name + ".html"); fs.writeFileSync(f, "<!doctype html><title>t</title>"); return f; };
 
   console.log("done gate");
   ok("no UI change: the agent may stop", stop() === null);
@@ -50,27 +53,27 @@ try {
   r = stop({}, sid2);
   ok("a run on another page clears the stylesheet but not this page", r && /index\.html/.test(r.reason) && !/app\.css/.test(r.reason), JSON.stringify(r));
 
-  const sid3 = sid + "-c";
-  edit(page, sid3);
-  logRun(page);
+  const sid3 = sid + "-c", p3 = own("p3");
+  edit(p3, sid3);
+  logRun(p3);
   ok("a run on this page after the edit clears it", stop({}, sid3) === null);
 
-  const sid6 = sid + "-f";
-  edit(page, sid6);
-  logRun(page, { failed: true, first: "SMALL TOUCH TARGET | button" });
+  const sid6 = sid + "-f", p6 = own("p6");
+  edit(p6, sid6);
+  logRun(p6, { failed: true, first: "SMALL TOUCH TARGET | button" });
   r = stop({}, sid6);
   ok("a run that still fails sends the agent back", r && /still fails/.test(r.reason) && /layout-audit/.test(r.reason), JSON.stringify(r));
-  const sid7 = sid + "-g";
-  edit(page, sid7);
-  logRun(page, { failed: true });
-  logRun(page, { failed: false, ts: Date.now() + 50 });
+  const sid7 = sid + "-g", p7 = own("p7");
+  edit(p7, sid7);
+  logRun(p7, { failed: true });
+  logRun(p7, { failed: false, ts: Date.now() + 50 });
   ok("a later passing run of the same check clears it", stop({}, sid7) === null);
 
-  const sid4 = sid + "-d";
-  edit(page, sid4);
+  const sid4 = sid + "-d", p4 = own("p4");
+  edit(p4, sid4);
   ok("strict sends it back up to three times", [1, 2, 3, 4].map(() => stop({ KZ_HOOKS: "strict" }, sid4)).filter(Boolean).length === 3);
-  const sid5 = sid + "-e";
-  edit(page, sid5);
+  const sid5 = sid + "-e", p5 = own("p5");
+  edit(p5, sid5);
   ok("off says nothing", stop({ KZ_HOOKS: "off" }, sid5) === null);
 
   console.log("commit lint");
