@@ -36,13 +36,15 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | T2 | Every column gets a filter, computed ones too; materialise the value onto the row. | `table-check` `NOFILTER`. |
 | F8 | Typing never rebuilds the field, moves its caret, moves it on screen or zooms (inputs 16px or more on a phone). | `typing-check` `REBUILT`, `CARET`, `MOVED`, `ZOOM`, at 375px. |
 | F9 | Enter moves to the next field; only the last submits. | `typing-check` `ENTER`. |
+| F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. | `form-check` `KEYBOARD`. |
 | N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
-| V3 | The layout holds at 375px with touch: nothing overflows, clips or overlaps (text into text included); tap targets are 44px. | `layout-audit` `OVERFLOW`, `CLIPPED`, `TEXT OVERLAP`, `SMALL TOUCH TARGET`. |
+| V3 | The layout holds at 375px with touch: nothing overflows, clips or overlaps (text into text included); tap targets are 44px; a bottom bar never covers the last row (L8); prose stays under 75 characters a line, capped in `em` (Y1). | `layout-audit` `OVERFLOW`, `CLIPPED`, `TEXT OVERLAP`, `SMALL TOUCH TARGET`, `BAR COVERS`, `LONG LINE`. |
 | L5 | Controls in one row share one height. | `layout-audit` `RAGGED ROW`. |
 | Y2 | Text meets 4.5:1 (3:1 large) on its real background, in both themes. | `contrast-check` `LOW`, with `--scheme both`. |
 | Y3 | A theme is derived from tokens and covers the chrome, scrollbar included; no undefined `var(--x)`. | `layout-audit` `UNDEFINED TOKEN`; `contrast-check` in the other theme. |
 | Y4 | A colour means one thing: status colours only for status, the accent only on what can be acted on, identity colours 30 degrees from status and delta-E 18 apart, stored with the record. | `colour-check` `ACCENT STATIC`, `NEAR STATUS`, `TOO CLOSE`, both themes. |
+| Y5 | An amount stays on one line with its sign, currency and unit (`white-space: nowrap`), at a size capped to fit its box. | `layout-audit` `AMOUNT WRAP`, at 375px. |
 | V4 | One quantity shows one value on every screen, read from one function; shown parts add up to the shown total (round the parts, derive the last). Mark them `data-quantity`, `data-total`, `data-part-of`. | `agree-check` `DISAGREE`, `SUM`. |
 | M1 | Motion explains a state change or is absent; reduced motion keeps the change; never a layout property. | `motion-check` `LAYOUTPROP`, `NOREDUCE`. |
 | M3 | Nothing enters from `scale(0)`; a popover grows from the side facing its trigger. | `motion-check` `SCALE0`, `ORIGIN`. |

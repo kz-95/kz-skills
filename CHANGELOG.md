@@ -4,6 +4,16 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (four phone-layout gaps)
+- **F10: a field opens the keyboard for what it takes.** A card number, a code or a PIN takes `type="text"` with `inputmode="numeric"`, never `type="number"` (which drops a leading zero and scrolls with the wheel); an amount takes `inputmode="decimal"`; `autocomplete` says what the field is. `form-check` reports a field that states it takes digits or an amount (autocomplete, a digits-only pattern, its label) with no `inputmode`, and a code set as `type="number"` (`KEYBOARD`).
+- **Y5: an amount is one piece.** A sign, a currency, the figure and its unit never break across lines; the amount stays on one line at a size capped to fit its box. `layout-audit` reports any element whose whole text is one amount laid out on more than one line (`AMOUNT WRAP`).
+- **Y1's line length gets its check.** Y1 already said 45 to 75 characters a line; `layout-audit` now measures every paragraph of three lines or more (characters times the widest line's share of the line widths) and fails past 80 (`LONG LINE`). Y1 now says to cap prose in `em`: a `ch` is a zero, wider than an average letter, so `65ch` runs past 80.
+- **L8's bottom bar gets its check.** `layout-audit` finds a bar laid over a scroller (fixed to the window or absolute over a panel), scrolls the scroller to its end, and fails any text or control still under the bar (`BAR COVERS`); scroll positions are put back. Section 14's `COVERED` skips full-width bars by design, so this failure had no check.
+- Wrong/right samples for all four on the reference page (`l8-bar`, `f10-keyboard`, `y1-measure`, `y5-amount`), asserted in `rules-check.js`, wrong halves included. 98 rules (61 UI); the ledger writes 183 questions. `kz-flashrule` carries F10 and Y5, and its layout line names `BAR COVERS` and `LONG LINE`; the form pack has F10, the theme pack Y5, the chart pack Y5 in brief.
+
+### Fixed (found by the new checks)
+- **The reference page and the landing page broke Y1.** Their lede, rule and note paragraphs ran 82 to 100 characters a line at desktop width, `ch` caps included; they are capped at 34em now. The hero GIF and the "loads" banner are redrawn with the new count.
+
 ### Measured (the hooks, at true phone widths)
 - **AFTER 4 in `docs/benchmark.md`**: every lane with and without the hooks, 248 runs on Sonnet 5.5 and Opus 5.5, checks at a true 390px. With the skills only installed, the hooks raised the runs that ran a check from 17 to 20 of 24 and took check failures introduced from 4 to 0 (no skills: 52), at 1.59x the time of no skills against 1.33x. On `/kz-uiuxrule` and `/kz-flashrule`, which already ran checks, they made no measurable difference. `report.py` reads the hooks conditions and prints how often the gate sent the agent back and how many runs were logged; `run.py --plan hooks` reruns it.
 

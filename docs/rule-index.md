@@ -8,7 +8,7 @@ the check that catches it, is in [`ui-rules.md`](../skills/kz-uiuxrule/rules/ui-
 [`chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md). To find a rule by the words of your task rather
 than its letter, use the keyword router, [`INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md).
 
-96 rules. Each category links to its live wrong/right samples.
+98 rules. Each category links to its live wrong/right samples.
 
 ## D - Fitting the design system
 
@@ -78,6 +78,7 @@ Live samples: [Forms and input](https://kz-95.github.io/kz-skills/reference/ui-r
 | F7 | Every field states what it accepts, as one pattern, and that one pattern is used everywhere the value is checked. |
 | F8 | Typing is never interrupted. |
 | F9 | Enter moves to the next field, and only the last one submits. |
+| F10 | A field opens the keyboard for what it takes. |
 
 ## A - Actions and feedback
 
@@ -112,6 +113,7 @@ Live samples: [Type, colour and theming](https://kz-95.github.io/kz-skills/refer
 | Y2 | Text over a variable background needs a contrast decision, and there are only two. |
 | Y3 | A theme is derived from tokens, and it covers the chrome as well as the content. |
 | Y4 | A colour means one thing. |
+| Y5 | An amount is one piece. |
 
 ## M - Motion
 

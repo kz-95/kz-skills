@@ -4,7 +4,7 @@ Instructions for any AI agent that **uses** or **works in** this repository: Cla
 
 ## What this repository is
 
-Thirteen skills, each a folder under `skills/` with a `SKILL.md`. The core is `kz-uiuxrule`: stack-neutral, style-neutral UI rules (59 UI rules, 6 motion rules, 21 chart rules, 10 diagram rules, 16 principles), each with the failure it prevents and a browser check that catches it. `skills/kz-uiuxrule/packs/LOOKUP.md` sends each type of work to one generated pack: the rules it needs, a snippet and the exact checks. `kz-uicheck` holds the fourteen checks as paste-in console scripts.
+Thirteen skills, each a folder under `skills/` with a `SKILL.md`. The core is `kz-uiuxrule`: stack-neutral, style-neutral UI rules (61 UI rules, 6 motion rules, 21 chart rules, 10 diagram rules, 16 principles), each with the failure it prevents and a browser check that catches it. `skills/kz-uiuxrule/packs/LOOKUP.md` sends each type of work to one generated pack: the rules it needs, a snippet and the exact checks. `kz-uicheck` holds the fourteen checks as paste-in console scripts.
 
 ## Using the skills when you are not Claude Code
 
