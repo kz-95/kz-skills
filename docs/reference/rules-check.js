@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the agreeing figures in V4, the colour meanings in Y4, the modal in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the modal in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
@@ -904,6 +904,63 @@
     ok('D6 (wrong sample)', stripe($('d6Bad')), 'the wrong sample no longer draws a side stripe, so it no longer shows the defect');
     ok('D6 (wrong sample)', $('d6Bad').getAttribute('data-layout-check') === 'skip',
        'the wrong sample is not opted out, so layout-audit.js fails the reference page itself');
+  })();
+
+  /* ---- L8 / F10 / Y1 / Y5: the bottom bar, the keyboard, the line, the amount ----- */
+  (function () {
+    function lineBoxes(el) {
+      var rg = document.createRange(); rg.selectNodeContents(el);
+      var out = [];
+      Array.prototype.forEach.call(rg.getClientRects(), function (q) {
+        if (q.width < 1) { return; }
+        var last = out[out.length - 1];
+        if (last && q.top < last.bottom - q.height / 2) { last.right = Math.max(last.right, q.right); last.left = Math.min(last.left, q.left); return; }
+        out.push({ top: q.top, bottom: q.bottom, left: q.left, right: q.right });
+      });
+      return out;
+    }
+    /* the measure layout-audit.js uses for LONG LINE */
+    function cpl(el) {
+      var ls = lineBoxes(el), w = ls.map(function (l) { return l.right - l.left; });
+      var sum = w.reduce(function (a, b) { return a + b; }, 0);
+      return Math.round(el.textContent.replace(/\s+/g, ' ').trim().length * Math.max.apply(null, w) / sum);
+    }
+    /* L8: scrolled to its end, the last row is under the bar (wrong) or above it (right) */
+    function lastRowUnderBar(id) {
+      var box = $(id), list = box.querySelector('.l8list'), bar = box.querySelector('.l8bar');
+      box.scrollIntoView({ block: 'center' });          /* elementFromPoint sees only what is on screen */
+      list.scrollTop = list.scrollHeight;
+      var row = list.lastElementChild.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      var hit = document.elementFromPoint(row.left + row.width / 2, Math.min(row.bottom, b.bottom) - 4);
+      return row.bottom > b.top + 1 && !!hit && bar.contains(hit);
+    }
+    ok('L8', !lastRowUnderBar('l8Good'), 'scrolled to the end, the right sample\'s last row is still under its bar');
+    ok('L8 (wrong sample)', lastRowUnderBar('l8Bad'), 'the wrong sample\'s last row is no longer under the bar, so it no longer shows the defect');
+    ok('L8 (wrong sample)', $('l8Bad').getAttribute('data-layout-check') === 'skip', 'the wrong sample is not opted out of layout-audit.js');
+
+    /* F10: the keyboard each field opens */
+    var g = { card: $('f10g-card'), cvc: $('f10g-cvc'), amt: $('f10g-amt') }, w = { card: $('f10b-card'), cvc: $('f10b-cvc'), amt: $('f10b-amt') };
+    ok('F10', g.card.type === 'text' && g.card.inputMode === 'numeric' && g.card.autocomplete === 'cc-number', 'the right card number is not text + inputmode numeric + cc-number');
+    ok('F10', g.cvc.type === 'text' && g.cvc.inputMode === 'numeric', 'the right security code is not text + inputmode numeric');
+    ok('F10', g.amt.inputMode === 'decimal', 'the right amount does not open the decimal pad');
+    ok('F10 (wrong sample)', !w.card.hasAttribute('inputmode') && /cc-number/.test(w.card.autocomplete), 'the wrong card number no longer opens letters');
+    ok('F10 (wrong sample)', w.cvc.type === 'number', 'the wrong security code is no longer type="number"');
+    ok('F10 (wrong sample)', !w.amt.hasAttribute('inputmode'), 'the wrong amount no longer opens letters');
+    ok('F10 (wrong sample)', w.card.closest('[data-form-check="skip"]'), 'the wrong sample is not opted out of form-check.js');
+
+    /* Y1: at a desktop width the wrong column runs past 80 characters a line; the right one never does */
+    $('y1Good').querySelectorAll('p').forEach(function (p) { ok('Y1', cpl(p) <= 80, 'a right-sample paragraph holds ' + cpl(p) + ' characters a line'); });
+    if ($('y1Bad').clientWidth >= 440) {
+      ok('Y1 (wrong sample)', cpl($('y1Bad').querySelector('p')) > 80, 'the wrong paragraph holds ' + cpl($('y1Bad').querySelector('p')) + ' characters a line, so it no longer shows the defect');
+    }
+    ok('Y1 (wrong sample)', $('y1Bad').getAttribute('data-layout-check') === 'skip', 'the wrong sample is not opted out of layout-audit.js');
+
+    /* Y5: the amount on one line and inside its tile */
+    var gf = $('y5GoodFig'), tile = gf.parentElement.getBoundingClientRect();
+    ok('Y5', lineBoxes(gf).length === 1, 'the right amount breaks over ' + lineBoxes(gf).length + ' lines');
+    ok('Y5', gf.scrollWidth <= gf.clientWidth + 1 && lineBoxes(gf)[0].right <= tile.right, 'the right amount runs out of its tile');
+    ok('Y5 (wrong sample)', lineBoxes($('y5BadFig')).length > 1, 'the wrong amount no longer wraps, so it no longer shows the defect');
+    ok('Y5 (wrong sample)', $('y5Bad').getAttribute('data-layout-check') === 'skip', 'the wrong sample is not opted out of layout-audit.js');
   })();
 
   /* ---- V4: one quantity, one value, and the parts add up ------------------ */

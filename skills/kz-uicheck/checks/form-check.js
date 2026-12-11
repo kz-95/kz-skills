@@ -1,4 +1,4 @@
-/* form-check.js - paste into the browser console on any page (rules F1, F2).
+/* form-check.js - paste into the browser console on any page (rules F1, F2, F10).
 
    Reads every form's fields, then exercises them the way a person would, and reports:
 
@@ -6,6 +6,8 @@
                 aria-labelledby. A placeholder is not a label; it disappears when the person types. (F2)
      TYPE       a field about an email, phone or address that is type="text", so the phone shows the wrong
                 keyboard and autofill offers nothing. (F2)
+     KEYBOARD   a field that takes digits (a card number, a code, a PIN) or an amount opens the letter keyboard: no
+                inputmode, or a code as type="number". (F10)
      EAGER      the field flags an error while it is still being typed into: one character and it is red. (F2)
      NONUDGE    a required field was left empty on the way out and nothing changed: no mark, no message. (F1)
      SUBMIT     submitting with required fields empty did not put the cursor in the first empty one. (F1)
@@ -84,6 +86,18 @@
       if (el.tagName === 'INPUT' && el.type === 'text') {
         var want = /e-?mail/.test(hay) ? 'email' : /\b(phone|mobile|tel|whatsapp)\b/.test(hay) ? 'tel' : /\b(url|website)\b/.test(hay) ? 'url' : '';
         if (want) { problems.push('TYPE | ' + fname + ' ' + name(el) + ' | looks like a ' + want + ' field but is type="text": wrong keyboard, no autofill (use type="' + want + '")'); }
+      }
+      /* F10: a field that takes digits opens the number pad. Only fields that state it - their autocomplete,
+         a digits-only pattern, or their label - and only when nothing chose a keyboard (any inputmode is a choice). */
+      var ac = (el.getAttribute('autocomplete') || '').toLowerCase(), pat = el.getAttribute('pattern') || '';
+      var ident = /\bcc-(number|csc|exp)|one-time-code/.test(ac) || /^\^?(\[0-9\]|\\d)/.test(pat) ||
+        /\b(card number|card no|cvc|cvv|security code|one-time code|otp|verification code|pin)\b/.test(hay);
+      var amount = /transaction-amount/.test(ac) || /\b(amount|price|cost|quantity|qty)\b/.test(hay);
+      if (el.tagName === 'INPUT' && el.type === 'text' && !el.hasAttribute('inputmode') && (ident || amount)) {
+        problems.push('KEYBOARD | ' + fname + ' ' + name(el) + ' | takes ' + (ident ? 'digits' : 'an amount') + ' but opens the letter keyboard (add inputmode="' + (ident ? 'numeric' : 'decimal') + '")');
+      }
+      if (el.tagName === 'INPUT' && el.type === 'number' && ident) {
+        problems.push('KEYBOARD | ' + fname + ' ' + name(el) + ' | a card number or code as type="number" drops leading zeros and scrolls with the wheel (use type="text" inputmode="numeric")');
       }
       if (required.length) {
         var isReq = required.indexOf(el) > -1;

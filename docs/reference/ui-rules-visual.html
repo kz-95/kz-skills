@@ -93,7 +93,7 @@ body{margin:0;background:var(--bg);color:var(--text);
   padding:var(--s6) var(--s4)}
 .wrap{max-width:1060px;margin:0 auto}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 var(--s3);letter-spacing:-.02em}
-.lede{color:var(--muted);margin:0;max-width:62ch}
+.lede{color:var(--muted);margin:0;max-width:34em}
 .crumbs{margin:var(--s3) 0 0;font-size:14px;color:var(--muted)}
 .crumbs a{color:var(--accent-ink);text-underline-offset:2px}
 @media (hover:none),(pointer:coarse){.crumbs a{display:inline-flex;align-items:center;min-height:44px}}
@@ -109,7 +109,7 @@ button{font:inherit;cursor:pointer}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 section{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s5)}
 h2{font-size:22px;margin:0 0 var(--s1);letter-spacing:-.01em}
-.rule{color:var(--muted);font-size:14px;margin:0 0 var(--s4);max-width:72ch}
+.rule{color:var(--muted);font-size:14px;margin:0 0 var(--s4);max-width:34em}
 .panel{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
   overflow:hidden}
 .panel-hd{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);
@@ -545,7 +545,7 @@ tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0;
 /* A note inside a demo box is content, so it is inset like the content above it. With
    no horizontal padding it sat 1px from the border while its sibling .body was inset by
    --s4, which gave one box two different left edges (rule L2). */
-.note{font-size:13px;color:var(--muted);margin:var(--s3) 0 0}
+.note{font-size:13px;color:var(--muted);margin:var(--s3) 0 0;max-width:34em}
 .demo>.note{padding:0 var(--s4) var(--s4);margin-top:var(--s3)}
 .demo .body+.note{margin-top:0}
 footer{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s4);
@@ -1016,7 +1016,7 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
     padding-bottom:5px;align-items:flex-start}
   .jump a .k{margin-top:1px}
 }
-.grp-lede{margin:0 0 var(--s4);color:var(--muted);font-size:13px;max-width:70ch}
+.grp-lede{margin:0 0 var(--s4);color:var(--muted);font-size:13px;max-width:34em}
 .plaintbl{width:100%;border-collapse:collapse;font-size:12px}
 .plaintbl th,.plaintbl td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .plaintbl th{color:var(--muted);font-weight:600}
@@ -1068,6 +1068,25 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .good-dir .swatch{inset-inline-start:11px}
 .d6card{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) var(--s4);border:1px solid var(--line);
   border-radius:var(--r);background:var(--surface-2);align-self:stretch}
+/* L8 bottom bar, F10 keyboards, Y1 line length, Y5 amounts */
+.l8phone{position:relative;height:230px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  background:var(--bg);display:flex;flex-direction:column;align-self:stretch}
+.l8list{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none}
+.l8list li{display:flex;justify-content:space-between;gap:var(--s3);padding:10px var(--s3);border-bottom:1px solid var(--line)}
+.l8list li b{font-variant-numeric:tabular-nums;font-weight:600}
+.l8bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);
+  border-top:1px solid var(--line);background:var(--surface)}
+.l8over .l8bar{position:absolute;left:0;right:0;bottom:0}
+.kbhint{font-size:12px;color:var(--muted);margin:0 0 6px}
+.y1copy{margin:0;line-height:1.55}
+.y1copy+.y1copy{margin-top:var(--s2)}
+.y1wide{font-size:12px}
+.y1fit{font-size:14px;max-width:34em}
+.y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
+.y5tile{width:150px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.y5tile p{margin:0;font-size:12px;color:var(--muted)}
+.y5tile .y5big{margin:2px 0;font-size:40px;line-height:1.1;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.y5tile .y5fit{white-space:nowrap;font-size:30px}
 .d6card b{display:block}
 .d6card p{margin:2px 0 0;color:var(--muted)}
 .d6bad{border-left:4px solid var(--c2)}
@@ -1776,6 +1795,59 @@ section[id]{scroll-margin-top:56px}
 <h2 class="grp-hd" id="b">B - Buttons and their explainers</h2>
 
 <p class="grp-lede">The controls a user presses, and how each says what it does.</p>
+
+<section id="l8-bar">
+  <h2>Rule L8: a bottom bar never covers the last row</h2>
+  <p class="rule">A scrolling phone screen is bars and one scroller. The bars are siblings of the
+  content, not layers over it; where a bar must overlay, the content is padded by the bar's
+  measured height, so the last row can always be scrolled clear.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the bar is laid over the list</div>
+      <div class="body stack">
+        <div class="l8phone l8over" id="l8Bad" data-layout-check="skip">
+          <ul class="l8list">
+            <li><span>CR-0142 Abbey Road bridge</span><b>&euro;18,000</b></li>
+            <li><span>CR-0154 Depot roof</span><b>&euro;473,028</b></li>
+            <li><span>CR-0151 Ecology survey</span><b>&euro;359,271</b></li>
+            <li><span>CR-0161 Rail rebooking</span><b>&euro;98,461</b></li>
+            <li><span>CR-0163 Signal upgrade</span><b>&euro;21,400</b></li>
+            <li><span>CR-0170 Drainage works</span><b>&euro;64,900</b></li>
+          <li><span>CR-0177 Last row, never reachable</span><b>&euro;7,250</b></li>
+          </ul>
+          <div class="l8bar"><span>2 selected</span><button class="btn btn-primary" type="button">Approve selected</button></div>
+        </div>
+      </div>
+      <p class="note">Scroll the list to the end: the last change request stays under the bar.
+      <code>layout-audit.js</code> scrolls each list under a bottom bar to its end and reports
+      what is still covered as <code>BAR COVERS</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the bar is a sibling of the list</div>
+      <div class="body stack">
+        <div class="l8phone" id="l8Good">
+          <ul class="l8list">
+            <li><span>CR-0142 Abbey Road bridge</span><b>&euro;18,000</b></li>
+            <li><span>CR-0154 Depot roof</span><b>&euro;473,028</b></li>
+            <li><span>CR-0151 Ecology survey</span><b>&euro;359,271</b></li>
+            <li><span>CR-0161 Rail rebooking</span><b>&euro;98,461</b></li>
+            <li><span>CR-0163 Signal upgrade</span><b>&euro;21,400</b></li>
+            <li><span>CR-0170 Drainage works</span><b>&euro;64,900</b></li>
+          <li><span>CR-0177 Last row, in reach</span><b>&euro;7,250</b></li>
+          </ul>
+          <div class="l8bar"><span>2 selected</span><button class="btn btn-primary" type="button">Approve selected</button></div>
+        </div>
+      </div>
+      <p class="note">The list and the bar share a flex column, so the list ends where the bar
+      begins. On a real phone the bar also adds <code>env(safe-area-inset-bottom)</code> below its
+      buttons for the home indicator.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* L8: open both lists at their end, where the wrong one hides its last row */
+document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l) { l.scrollTop = l.scrollHeight; });
+</script>
 
 <section id="b1-icons">
   <h2>Rules B1 and B2: Icon first, label when it fits, always explainable</h2>
@@ -2562,6 +2634,52 @@ section[id]{scroll-margin-top:56px}
   </div>
 </section>
 
+<section id="f10-keyboard">
+  <h2>Rule F10: a field opens the keyboard for what it takes</h2>
+  <p class="rule">Digits that are an identifier take <code>inputmode="numeric"</code>, never
+  <code>type="number"</code>; an amount takes <code>inputmode="decimal"</code>; and
+  <code>autocomplete</code> says what the field is, so autofill and the keyboard agree.</p>
+  <div class="pair">
+    <div class="demo wrong" data-form-check="skip" data-typing-check="skip">
+      <div class="tag">Wrong: the letter keyboard for numbers</div>
+      <div class="body stack">
+        <form id="f10BadForm" class="formstack" novalidate onsubmit="return false">
+          <label for="f10b-card">Card number</label>
+          <input id="f10b-card" class="field" type="text" autocomplete="cc-number" placeholder="1234 5678 9012 3456">
+          <p class="kbhint">Opens: letters</p>
+          <label for="f10b-cvc">Security code</label>
+          <input id="f10b-cvc" class="field" type="number" autocomplete="cc-csc" placeholder="123">
+          <p class="kbhint">Opens: numbers, with spinner arrows</p>
+          <label for="f10b-amt">Amount</label>
+          <input id="f10b-amt" class="field" type="text" placeholder="0.00">
+          <p class="kbhint">Opens: letters</p>
+        </form>
+      </div>
+      <p class="note">On a phone the card number and the amount open letters, and the security
+      code as <code>type="number"</code> loses a leading zero and grows spinner arrows.
+      <code>form-check.js</code> reports each as <code>KEYBOARD</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the number pad, and the field says what it is</div>
+      <div class="body stack">
+        <form id="f10GoodForm" class="formstack" novalidate onsubmit="return false">
+          <label for="f10g-card">Card number</label>
+          <input id="f10g-card" class="field" type="text" inputmode="numeric" autocomplete="cc-number" enterkeyhint="next" placeholder="1234 5678 9012 3456">
+          <p class="kbhint">Opens: number pad</p>
+          <label for="f10g-cvc">Security code</label>
+          <input id="f10g-cvc" class="field" type="text" inputmode="numeric" autocomplete="cc-csc" enterkeyhint="next" placeholder="123" maxlength="4">
+          <p class="kbhint">Opens: number pad</p>
+          <label for="f10g-amt">Amount</label>
+          <input id="f10g-amt" class="field" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0.00">
+          <p class="kbhint">Opens: number pad with a decimal point</p>
+        </form>
+      </div>
+      <p class="note">Digits get the number pad, the amount gets a pad with a decimal point, and
+      the keyboard's Enter key says Next until the last field.</p>
+    </div>
+  </div>
+</section>
+
 <h2 class="grp-hd" id="a">A - Actions and feedback</h2>
 
 <p class="grp-lede">What happens after a press, and how it is reported.</p>
@@ -3129,6 +3247,32 @@ section[id]{scroll-margin-top:56px}
   </div>
 </section>
 
+<section id="y1-measure">
+  <h2>Rule Y1: prose stays between 45 and 75 characters a line</h2>
+  <p class="rule">Past about 75 characters the eye loses its way back to the next line. Cap the
+  text in <code>em</code>, not the page: a <code>ch</code> is the width of a zero, wider than an
+  average letter, so <code>65ch</code> runs past 80.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: small type, full-width lines</div>
+      <div class="body" id="y1Bad" data-layout-check="skip">
+        <p class="y1copy y1wide">Most readers skim before they commit. A long line makes the eye travel too far and then hunt for the start of the next one, and that small hunt repeats on every line of the page, so the text feels harder than it is.</p>
+        <p class="y1copy y1wide">Short lines feel lighter and people keep reading. Narrow the column of text, not the window. Short lines feel lighter and people keep reading. Narrow the column of text, not the window.</p>
+      </div>
+      <p class="note">At a desktop width each line holds 90 characters or more.
+      <code>layout-audit.js</code> reports it as <code>LONG LINE</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: a column capped in em</div>
+      <div class="body" id="y1Good">
+        <p class="y1copy y1fit">Most readers skim before they commit. A long line makes the eye travel too far and then hunt for the start of the next one, and that small hunt repeats on every line of the page, so the text feels harder than it is.</p>
+        <p class="y1copy y1fit">Short lines feel lighter and people keep reading. Narrow the column of text, not the window. Short lines feel lighter and people keep reading. Narrow the column of text, not the window.</p>
+      </div>
+      <p class="note">The text is capped at 34em, about 70 characters, whatever the window does.</p>
+    </div>
+  </div>
+</section>
+
 <section id="y2-plate">
   <h2>Rule Y2: text over a variable background needs a contrast decision</h2>
   <p class="rule">And there are only two: raise the contrast of the text or the background,
@@ -3191,6 +3335,31 @@ section[id]{scroll-margin-top:56px}
       </div>
       <p class="note">The figure is in the text colour; the accent is on the one thing you can
       press. The three identities sit well clear of green and red and of each other.</p>
+    </div>
+  </div>
+</section>
+
+<section id="y5-amount">
+  <h2>Rule Y5: an amount is one piece</h2>
+  <p class="rule">A sign, a currency, the figure and its unit never break across lines. Keep the
+  amount on one line and give it a size that fits its box, never a smaller box of wrapped text.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the plus sign lands alone</div>
+      <div class="body y5row" id="y5Bad" data-layout-check="skip">
+        <div class="y5tile"><p>Forecast vs budget</p><p class="y5big" id="y5BadFig">+ &euro;5.3M</p><p>on &euro;199.7M budgeted</p></div>
+      </div>
+      <p class="note">Set at 40px in a 150px tile, the sign wraps onto its own line and the
+      figure below reads as &euro;5.3M, not a gain of it. <code>layout-audit.js</code> reports
+      <code>AMOUNT WRAP</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: one line, a capped size</div>
+      <div class="body y5row" id="y5Good">
+        <div class="y5tile"><p>Forecast vs budget</p><p class="y5big y5fit" id="y5GoodFig">+&euro;5.3M</p><p>on &euro;199.7M budgeted</p></div>
+      </div>
+      <p class="note"><code>white-space: nowrap</code> and a 30px cap keep the sign with the
+      figure in the same tile.</p>
     </div>
   </div>
 </section>
@@ -12141,6 +12310,8 @@ function enterMovesOn(form) {
   var good = document.getElementById('f9GoodForm'), goodOut = document.getElementById('f9GoodOut');
   enterMovesOn(good);
   good.addEventListener('submit', function (e) { e.preventDefault(); goodOut.textContent = 'job created'; });
+
+  enterMovesOn(document.getElementById('f10GoodForm'));      /* F10's right form keeps F9 too */
 
   var sens = document.getElementById('f9SensForm'), sensOut = document.getElementById('f9SensOut');
   enterMovesOn(sens);

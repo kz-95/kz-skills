@@ -1,6 +1,8 @@
 /* Layout audit: run after every visual change, at more than one width.
    Behaviour tests pass while layout silently breaks, so this checks the geometry.
-   Includes COVERED: a fixed or sticky rail sitting on the content it should leave room for. */
+   Includes COVERED: a fixed or sticky rail sitting on the content it should leave room for; AMOUNT WRAP:
+   an amount broken over lines (Y5); LONG LINE: prose past 80 characters a line (Y1); BAR COVERS: a bottom
+   bar still over the last row when scrolled to the end (L8). */
 (function () {
   var problems = [];
   function note(kind, el, detail) {
@@ -565,6 +567,154 @@
           JSON.stringify(c.n.nodeValue.trim().slice(0, 18)) + ' by ' + Math.round(ox) + 'x' + Math.round(oy) + 'px');
       }
     }
+  })();
+
+  /* lines a node's text is laid out on: its client rects grouped by vertical overlap */
+  function lineCount(node) { return lines(node).length; }
+  function lines(node) {
+    var rg = document.createRange(); rg.selectNodeContents(node);
+    var rs = Array.prototype.filter.call(rg.getClientRects(), function (q) { return q.width > 0.5 && q.height > 0.5; })
+      .sort(function (a, b) { return a.top - b.top; });
+    var lines = [];
+    rs.forEach(function (q) {
+      var last = lines[lines.length - 1];
+      if (last && q.top < last.bottom - Math.min(q.height, last.bottom - last.top) / 2) {
+        last.bottom = Math.max(last.bottom, q.bottom); last.left = Math.min(last.left, q.left); last.right = Math.max(last.right, q.right); return;
+      }
+      lines.push({ top: q.top, bottom: q.bottom, left: q.left, right: q.right });
+    });
+    return lines;
+  }
+  function shown(el) {
+    var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && parseFloat(cs.opacity) !== 0;
+  }
+  var SKIP = 'svg, script, style, noscript, template, [data-layout-check="skip"], [aria-hidden="true"]';
+
+  /* 17. an amount is one piece (rule Y5). A sign, a currency, a figure and its unit are read as one
+     value: when "+EUR5.3M" breaks so the "+" or the "M" sits on a line of its own, the number on
+     the line below reads as a different value, and a KPI tile is where it happens, because its
+     figure is set large in a narrow box. Any element whose whole text is one amount (an optional
+     sign, a currency symbol or code, digits, an optional unit) and that is laid out on more than
+     one line. The fix is white-space: nowrap and a size that fits, never a smaller box of wrapped
+     text. Opt a deliberately wrong sample out with data-layout-check="skip". */
+  (function () {
+    var AMOUNT = /^[+\-\u2212\u00b1~\u2248]?\s*(?:\p{Sc}|RM|[A-Z]{3}\b)?\s*[+\-\u2212]?\s*\d[\d.,\s\u00a0\u202f']*\s*(?:%|[kKMBT]\b|bn\b|km\b|kg\b|ms\b|px\b|pts?\b)?$/u;
+    var seen = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+      if (seen >= 10 || el.closest(SKIP) || /^(INPUT|TEXTAREA|SELECT|OPTION|BUTTON)$/.test(el.tagName)) { return; }
+      var t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length < 2 || t.length > 24 || !/\d/.test(t) || !AMOUNT.test(t)) { return; }
+      if (!/[^\d\s.,]/.test(t) && t.replace(/\D/g, '').length < 4) { return; }      /* a bare "12" is a count, not an amount */
+      if (Array.prototype.some.call(el.children, function (c) { return c.textContent.replace(/\s+/g, ' ').trim() === t; })) { return; }
+      /* one run of text: everything inside is inline, so a row of cells is not read as one figure */
+      if (Array.prototype.some.call(el.querySelectorAll('*'), function (c) { return !/^(inline|contents)/.test(getComputedStyle(c).display); })) { return; }
+      if (!shown(el) || lineCount(el) < 2) { return; }
+      seen++;
+      note('AMOUNT WRAP', el, JSON.stringify(t) + ' breaks over ' + lineCount(el) +
+        ' lines - keep an amount on one line (white-space: nowrap) and size it to fit its box');
+    });
+  })();
+
+  /* 18. a line of prose fits the eye (rule Y1). Past about 75 characters a line makes the eye travel
+     too far and hunt for the start of the next one. Paragraphs, list items and quotes of at least
+     three lines are measured; characters per line is the text's length times the widest line's
+     share of all the line widths. Over 80 fails (the rule's 75, with room for a word that did not fit). Code
+     and preformatted text are not prose. Opt out with data-layout-check="skip". */
+  (function () {
+    var seen = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('p, li, dd, blockquote, figcaption'), function (el) {
+      if (seen >= 5 || el.closest(SKIP + ', pre, code, nav, table')) { return; }
+      var cs = getComputedStyle(el);
+      if (/^pre/.test(cs.whiteSpace) || parseFloat(cs.fontSize) >= 24 || !shown(el)) { return; }
+      if (Array.prototype.some.call(el.children, function (c) { return /^(P|UL|OL|DIV|LI|BLOCKQUOTE|TABLE)$/.test(c.tagName); })) { return; }
+      var t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length < 160) { return; }
+      var ls = lines(el), n = ls.length;
+      if (n < 3) { return; }
+      /* the widest line's share of all the line widths, times the characters: the last line counts as long as it is */
+      var widths = ls.map(function (l) { return l.right - l.left; }), sum = widths.reduce(function (a, b) { return a + b; }, 0);
+      var cpl = Math.round(t.length * Math.max.apply(null, widths) / sum);
+      if (cpl <= 80) { return; }
+      seen++;
+      note('LONG LINE', el, 'about ' + cpl + ' characters per line over ' + n +
+        ' lines - keep prose to 45-75 (max-width about 34em on the text; a ch is a zero, wider than an average letter, so 65ch runs past 80)');
+    });
+  })();
+
+  /* 19. a bar over a scroller never covers its last row (rule L8, Appendix O). A bottom bar laid
+     over the content - fixed to the window, or absolute over a scrolling panel - covers the end of
+     the list unless the content leaves room for it; scrolled all the way down, the last row is
+     still under the bar and can never be reached. Each such bar is found by its place (the bottom
+     edge of a scroller, at least 60% of its width, under 40% of its height), the scroller is
+     scrolled to its end, and any text or control still under the bar is reported. Scroll
+     positions are put back. Overlays (a dialog, a toast, a status region) are exempt. Opt out
+     with data-layout-check="skip". */
+  (function () {
+    var OVER = 'dialog, [popover], [role="dialog"], [role="alertdialog"], [role="tooltip"], ' +
+      '[role="status"], [role="alert"], [aria-live], [aria-modal="true"]';
+    var vw = document.documentElement.clientWidth, vh = innerHeight;
+    var root = document.scrollingElement || document.documentElement;
+    var scrollers = [root].concat(Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) {
+      return /^(auto|scroll)$/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 2;
+    }));
+    function view(s) {
+      if (s === root) { return { left: 0, top: 0, right: vw, bottom: vh, width: vw, height: vh }; }
+      var r = s.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.left + s.clientWidth, bottom: r.top + s.clientHeight,
+        width: s.clientWidth, height: s.clientHeight };
+    }
+    var saved = scrollers.map(function (s) { return s.scrollTop; });
+    var bars = Array.prototype.filter.call(document.querySelectorAll('body *'), function (b) {
+      var p = getComputedStyle(b).position;
+      return (p === 'fixed' || p === 'absolute') && shown(b) && !b.closest(SKIP + ', ' + OVER) && !b.matches(OVER);
+    });
+    var seen = 0;
+    bars.forEach(function (bar) {
+      var fixed = getComputedStyle(bar).position === 'fixed';
+      scrollers.forEach(function (s) {
+        if (seen >= 5 || bar.contains(s) || (!fixed && s.contains(bar))) { return; }
+        if (s === root && !fixed) { return; }                          /* an absolute bar scrolls with the page */
+        if (s.scrollHeight <= s.clientHeight + 2) { return; }
+        var v = view(s), r = bar.getBoundingClientRect();
+        var w = Math.min(r.right, v.right) - Math.max(r.left, v.left);
+        if (w < v.width * 0.6 || r.height > v.height * 0.4 || Math.abs(r.bottom - v.bottom) > 2 || r.top < v.top) { return; }
+        s.scrollTop = s.scrollHeight;
+        r = bar.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > vh) {                     /* elementFromPoint sees only the screen */
+          bar.scrollIntoView({ block: 'nearest' }); r = bar.getBoundingClientRect();
+        }
+        var under = [];
+        var cand = s === root ? document.body : s;
+        Array.prototype.forEach.call(cand.querySelectorAll('*'), function (e) {
+          if (under.length >= 3 || bar.contains(e) || e.contains(bar) || e.closest(SKIP + ', ' + OVER)) { return; }
+          var boxes = [];
+          if (/^(A|BUTTON|INPUT|SELECT|TEXTAREA|IMG|VIDEO|CANVAS)$/.test(e.tagName)) { boxes = [e.getBoundingClientRect()]; }
+          else {
+            Array.prototype.forEach.call(e.childNodes, function (n) {
+              if (n.nodeType !== 3 || !n.nodeValue.trim()) { return; }
+              var rg = document.createRange(); rg.selectNodeContents(n);
+              boxes = boxes.concat(Array.prototype.slice.call(rg.getClientRects()));
+            });
+          }
+          boxes.some(function (q) {
+            var x0 = Math.max(q.left, r.left), x1 = Math.min(q.right, r.right);
+            var y0 = Math.max(q.top, r.top), y1 = Math.min(q.bottom, r.bottom);
+            if (x1 - x0 < 2 || y1 - y0 < 2) { return false; }
+            var hit = document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2);
+            if (hit && bar.contains(hit)) { under.push(e); return true; }
+            return false;
+          });
+        });
+        if (under.length) {
+          seen++;
+          note('BAR COVERS', bar, 'scrolled to the end, the last content is still under this ' + Math.round(r.height) +
+            'px bar (e.g. ' + under.map(function (e) { return JSON.stringify((e.textContent || e.tagName).trim().slice(0, 24)); }).join(', ') +
+            ') - make the bar a sibling of the scroller, or pad the content by the bar\'s measured height');
+        }
+      });
+    });
+    scrollers.forEach(function (s, i) { s.scrollTop = saved[i]; });
   })();
 
   return problems.length ? problems : ['clean'];

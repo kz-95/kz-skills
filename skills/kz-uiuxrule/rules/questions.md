@@ -56,7 +56,7 @@ fails when a rule has no question here or a question names no rule.
 | L5 | controls share a row | Do the buttons, inputs, selects and chips in one row share one height? | layout-audit RAGGED ROW |
 | L6 | a growing region sits beside something else | Is the table, list, log or feed beside it capped, scrolling, and given an expand control? | read |
 | L7 | content is data-driven | Does the layout hold with long names, 0 items, very many items and translated strings? | layout-audit with long and empty content |
-| L8 | it runs on a phone | Is a scrolling phone screen bars plus one scroller, with no content hidden under a bar? | layout-audit COVERED at 375 |
+| L8 | it runs on a phone | Is a scrolling phone screen bars plus one scroller, with no content hidden under a bar? | layout-audit COVERED, BAR COVERS at 375 |
 | L9 | a decision offers several actions or options | Does any one decision show at most about seven choices, with one primary? | read |
 | L10 | a control strip may not fit across | Does a strip that cannot fit across turn down the side, by measurement, rather than squeeze or hide its items? | layout-audit COVERED; read |
 | L11 | items read in order (versions, steps, a timeline) | Does the sequence wrap only while all of it stays in view, and scroll sideways otherwise? | layout-audit WRAPPED SEQUENCE |
@@ -92,6 +92,7 @@ fails when a rule has no question here or a question names no rule.
 | F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | read |
 | F8 | there is a field | Can typing go on without the field being rebuilt, its caret moving, the field moving, or the page zooming? | typing-check REBUILT, CARET, MOVED, ZOOM |
 | F9 | a form has several single-line fields | Does Enter move to the next field, with only the last one submitting? | typing-check ENTER |
+| F10 | a field takes digits or an amount (a card number, a code, a PIN, a price, a quantity) | Does each such field open the number pad (inputmode numeric or decimal, never type=number for a code) and say what it is in autocomplete? | form-check KEYBOARD |
 
 ## A - Actions and feedback
 
@@ -116,10 +117,11 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, figures tabular where numbers stack? | read |
+| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack? | layout-audit LONG LINE |
 | Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes? | contrast-check LOW, both schemes |
 | Y3 | there is a theme or dark mode | Is the theme derived from tokens and does it cover the chrome, scrollbar included, with no undefined token? | layout-audit UNDEFINED TOKEN; contrast-check in the other theme |
 | Y4 | colour carries meaning (status, an accent, identity colours) | Is status colour used only for status, the accent only on what can be acted on, and every identity colour 30 degrees from status and delta-E 18 from the others, stored with its record? | colour-check ACCENT STATIC, NEAR STATUS, TOO CLOSE |
+| Y5 | an amount is shown (a total, a price, a KPI figure) | Does every amount stay on one line with its sign, currency and unit, at a size that fits its box? | layout-audit AMOUNT WRAP |
 
 ## P - Performance and resilience
 

@@ -51,6 +51,7 @@ When the work also added one of these, run its check too:
 | C20 | **A legend entry acts on the marks it names.** (brief) |
 | C21 | **One orientation for every label in a set, and the share goes inside the mark while the name goes outside it.** (brief) |
 | T1 | **A filter on a dimension is a panel, not a single input - wherever it sits: a table column, a chart toolbar, a dashboard header; up to six values, visible chips with a count and a clear may stand in.** (brief) |
+| Y5 | **An amount is one piece.** (brief) |
 
 A row marked (brief) is the rule's first sentence only; the full rule is in [chart-rules.md](../rules/chart-rules.md) and [ui-rules.md](../rules/ui-rules.md).
 

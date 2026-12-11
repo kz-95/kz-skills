@@ -2,9 +2,9 @@
 
 **Your agent learns what any interface must do, what breaks when it does not, and runs a browser check that proves it.**
 
-<a href="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html"><img src="docs/assets/hero.gif" alt="kz-skills, set as a poster headline on a blue panel: UI rules for AI coding agents, each with a browser check that measures it. Tables, rule T1: a bare text box under each column, table-check.js reports BOX (3 of 3 column filters are a bare text box), the filters become buttons with an open value panel, and the check reports no failures. Contrast, rule Y2, dark theme: a card label at 1.05:1, contrast-check.js reports LOW in dark, the label takes the dark-theme token at 7.84:1, and the check is clean in both themes. Charts, rule C5: a focused donut wedge ringed by its bounding box, layout-audit.js reports FOCUS BOX, the ring follows the wedge and shows its value, and the audit is clean. Diagrams, rule G6: the WRITE label sits on its line, diagram-check.js reports LABEL ON LINE, the label moves beside the line, and the check is clean. Closing card: 96 rules. 14 checks. Any stack. npx skills add kz-95/kz-skills." width="100%"></a>
+<a href="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html"><img src="docs/assets/hero.gif" alt="kz-skills, set as a poster headline on a blue panel: UI rules for AI coding agents, each with a browser check that measures it. Tables, rule T1: a bare text box under each column, table-check.js reports BOX (3 of 3 column filters are a bare text box), the filters become buttons with an open value panel, and the check reports no failures. Contrast, rule Y2, dark theme: a card label at 1.05:1, contrast-check.js reports LOW in dark, the label takes the dark-theme token at 7.84:1, and the check is clean in both themes. Charts, rule C5: a focused donut wedge ringed by its bounding box, layout-audit.js reports FOCUS BOX, the ring follows the wedge and shows its value, and the audit is clean. Diagrams, rule G6: the WRITE label sits on its line, diagram-check.js reports LABEL ON LINE, the label moves beside the line, and the check is clean. Closing card: 98 rules. 14 checks. Any stack. npx skills add kz-95/kz-skills." width="100%"></a>
 
-96 rules (59 UI, 6 motion, 21 chart, 10 diagram) and 16 principles, in thirteen skills, with fourteen browser checks.
+98 rules (61 UI, 6 motion, 21 chart, 10 diagram) and 16 principles, in thirteen skills, with fourteen browser checks.
 A 2 KB lookup sends each type of work to one short generated pack: the rules it needs, a snippet to start from and the exact checks to run.
 Stack-neutral and style-neutral: they work with any framework and any look.
 Plain Markdown, so any agent that reads files can use them.
@@ -76,7 +76,7 @@ The checks are `.js` files you paste into a browser console, so they need no hos
 
 </details>
 
-[Live reference](https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html) | [All 96 rules](docs/rule-index.md) | [For agents: llms.txt](llms.txt) | [Changelog](CHANGELOG.md)
+[Live reference](https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html) | [All 98 rules](docs/rule-index.md) | [For agents: llms.txt](llms.txt) | [Changelog](CHANGELOG.md)
 
 **On this page:** [Ask in plain words](#ask-your-agent-in-plain-words) | [Why](#why-this-exists) | [What it covers](#what-it-covers) | [How it compares](#how-it-compares) | [Measured](#measured-speed-tokens-and-quality) | [The skills](#the-thirteen-skills) | [What loads when](#what-loads-when) | [Most missed](#the-rules-most-often-missed) | [FAQ](#faq) | [Contributing](#contributing) | [License](#license)
 
@@ -238,7 +238,7 @@ Each skill, and when to reach for it:
 
 Plus [`ui-glance`](skills/kz-uiuxrule/skills/ui-glance/SKILL.md), a child of `kz-uiuxrule`: a screenshot reviewed in one pass against a 22-point checklist.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/banners/loads-dark.png"><img src="docs/assets/banners/loads-light.png" alt="96 rules to 1 pack" width="640"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/banners/loads-dark.png"><img src="docs/assets/banners/loads-light.png" alt="98 rules to 1 pack" width="640"></picture></p>
 
 ## What loads when
 
@@ -262,7 +262,7 @@ A one-line edit goes to `kz-fastfix`, a component reads LOOKUP and the one pack 
 | "Draw our checkout flow" | `kz-diagramrule` SKILL.md, `diagram-rules.md`, then `diagram-check.js` at a wide width and at 375px |
 | "Review this signup form" | `kz-uiuxrule` SKILL.md (review mode), then the `form` pack (F1-F9 and the form appendix), then `form-check.js` and `typing-check.js` |
 | "Is this chart right?" | `kz-uiuxrule` SKILL.md (review mode), then the `chart` pack (the core C rules in full, the rest one line each), `chart-rules.md` only for the appendix of that chart, then `table-check.js` and `layout-audit.js` |
-| "Audit the whole UI" or "Make it production" | `kz-uiuxrule` SKILL.md and `references/modes.md`, then the rule ledger: every rule, chart type, generated-UI tell, lesson and principle as one yes/no question, 181 in all (`rules/questions.md`, written to `.kz/ledger.md` by `scripts/ledger.py`), the full text only of the rules that apply, then all fourteen checks at both widths and in both themes; done when `ledger.py status` prints `complete` |
+| "Audit the whole UI" or "Make it production" | `kz-uiuxrule` SKILL.md and `references/modes.md`, then the rule ledger: every rule, chart type, generated-UI tell, lesson and principle as one yes/no question, 183 in all (`rules/questions.md`, written to `.kz/ledger.md` by `scripts/ledger.py`), the full text only of the rules that apply, then all fourteen checks at both widths and in both themes; done when `ledger.py status` prints `complete` |
 | "What's wrong with this screenshot?" | `ui-glance` SKILL.md only: one read, no rule files |
 | "Is this ready to ship?" | `kz-flashrule` SKILL.md, then the checks its lines name |
 | "Check the error messages" | `kz-judge` SKILL.md and `scripts/judge.py` |
@@ -291,7 +291,7 @@ After the first-call card, the agent asks a question only when the request is ge
 `rules-check.js` runs against the [reference page](docs/reference/README.md): it proves each right sample passes and each wrong sample still fails.
 The fourteen checks in `kz-uicheck` run on any page.
 
-All 96 rules, one line each: [`docs/rule-index.md`](docs/rule-index.md).
+All 98 rules, one line each: [`docs/rule-index.md`](docs/rule-index.md).
 
 ## It's working if...
 
@@ -352,7 +352,7 @@ skills/                          the thirteen skills, each a direct child of ski
     packs/LOOKUP.md              task words to one pack and its checks: the first read
     packs/                       ten generated packs, one per type of work (generated)
     rules/INDEX.md               task words to the rule sections, when no pack covers the work
-    rules/ui-rules.md            59 UI rules and their appendices, Appendix Z lessons
+    rules/ui-rules.md            61 UI rules and their appendices, Appendix Z lessons
     rules/motion-rules.md        M1-M6, the one copy of the motion rules
     rules/chart-rules.md         C1-C21, choosing and wiring charts
     rules/diagram-rules.md       G1-G10, boxes, lines, labels and the budget
