@@ -1083,7 +1083,7 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .y1wide{font-size:12px}
 .y1fit{font-size:14px;max-width:34em}
 .y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
-.y5tile{width:170px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.y5tile{width:150px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .y5tile p{margin:0;font-size:12px;color:var(--muted)}
 .y5tile .y5big{margin:2px 0;font-size:40px;line-height:1.1;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .y5tile .y5fit{white-space:nowrap;font-size:30px}
@@ -1807,13 +1807,13 @@ section[id]{scroll-margin-top:56px}
       <div class="body stack">
         <div class="l8phone l8over" id="l8Bad" data-layout-check="skip">
           <ul class="l8list">
-            <li><span>Taman Sri Indah P2</span><b>RM412,000</b></li>
-            <li><span>Bandar Baru Lot 14</span><b>RM96,500</b></li>
-            <li><span>Seri Kembangan D3</span><b>RM1,240,000</b></li>
-            <li><span>Jalan Ampang 9</span><b>RM238,000</b></li>
-            <li><span>Bukit Jalil Block C</span><b>RM57,800</b></li>
-            <li><span>Puchong Utama 6</span><b>RM132,000</b></li>
-          <li><span>Kepong Baru 2</span><b>RM44,900</b></li>
+            <li><span>Taman Sri Indah P2</span><b>$412,000</b></li>
+            <li><span>Bandar Baru Lot 14</span><b>$96,500</b></li>
+            <li><span>Seri Kembangan D3</span><b>$1,240,000</b></li>
+            <li><span>Jalan Ampang 9</span><b>$238,000</b></li>
+            <li><span>Bukit Jalil Block C</span><b>$57,800</b></li>
+            <li><span>Puchong Utama 6</span><b>$132,000</b></li>
+          <li><span>Kepong Baru 2</span><b>$44,900</b></li>
           </ul>
           <div class="l8bar"><span>7 sites this week</span><button class="btn btn-primary" type="button">Plan visits</button></div>
         </div>
@@ -1827,13 +1827,13 @@ section[id]{scroll-margin-top:56px}
       <div class="body stack">
         <div class="l8phone" id="l8Good">
           <ul class="l8list">
-            <li><span>Taman Sri Indah P2</span><b>RM412,000</b></li>
-            <li><span>Bandar Baru Lot 14</span><b>RM96,500</b></li>
-            <li><span>Seri Kembangan D3</span><b>RM1,240,000</b></li>
-            <li><span>Jalan Ampang 9</span><b>RM238,000</b></li>
-            <li><span>Bukit Jalil Block C</span><b>RM57,800</b></li>
-            <li><span>Puchong Utama 6</span><b>RM132,000</b></li>
-          <li><span>Kepong Baru 2</span><b>RM44,900</b></li>
+            <li><span>Taman Sri Indah P2</span><b>$412,000</b></li>
+            <li><span>Bandar Baru Lot 14</span><b>$96,500</b></li>
+            <li><span>Seri Kembangan D3</span><b>$1,240,000</b></li>
+            <li><span>Jalan Ampang 9</span><b>$238,000</b></li>
+            <li><span>Bukit Jalil Block C</span><b>$57,800</b></li>
+            <li><span>Puchong Utama 6</span><b>$132,000</b></li>
+          <li><span>Kepong Baru 2</span><b>$44,900</b></li>
           </ul>
           <div class="l8bar"><span>7 sites this week</span><button class="btn btn-primary" type="button">Plan visits</button></div>
         </div>
@@ -3347,16 +3347,16 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
     <div class="demo wrong">
       <div class="tag">Wrong: the minus wraps away from the figure</div>
       <div class="body y5row" id="y5Bad" data-layout-check="skip">
-        <div class="y5tile"><p>Left on the contract</p><p class="y5big" id="y5BadFig">&minus; RM18K</p><p>Taman Sri Indah P2</p></div>
+        <div class="y5tile"><p>Left on the contract</p><p class="y5big" id="y5BadFig">&minus; $18K</p><p>Taman Sri Indah P2</p></div>
       </div>
       <p class="note">Set at 40px in a narrow tile, the minus drops onto a line of its own, and
-      what is left reads as RM18K still to spend when the job is RM18K over.
+      what is left reads as $18K still to spend when the job is $18K over.
       <code>layout-audit.js</code> reports <code>AMOUNT WRAP</code>.</p>
     </div>
     <div class="demo right">
       <div class="tag">Right: one line, a capped size</div>
       <div class="body y5row" id="y5Good">
-        <div class="y5tile"><p>Left on the contract</p><p class="y5big y5fit" id="y5GoodFig">&minus;RM18K</p><p>Taman Sri Indah P2</p></div>
+        <div class="y5tile"><p>Left on the contract</p><p class="y5big y5fit" id="y5GoodFig">&minus;$18K</p><p>Taman Sri Indah P2</p></div>
       </div>
       <p class="note"><code>white-space: nowrap</code> and a 30px cap keep the minus on the
       figure, in the same tile.</p>

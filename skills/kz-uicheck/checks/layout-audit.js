@@ -592,7 +592,7 @@
   var SKIP = 'svg, script, style, noscript, template, [data-layout-check="skip"], [aria-hidden="true"]';
 
   /* 17. an amount is one piece (rule Y5). A sign, a currency, a figure and its unit are read as one
-     value: when "-RM18K" breaks so the minus or the "K" sits on a line of its own, the number on
+     value: when "-$18K" breaks so the minus or the "K" sits on a line of its own, the number on
      the line below reads as a different value, and a KPI tile is where it happens, because its
      figure is set large in a narrow box. Any element whose whole text is one amount (an optional
      sign, a currency symbol or code, digits, an optional unit) and that is laid out on more than
