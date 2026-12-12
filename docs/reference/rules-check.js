@@ -1,7 +1,7 @@
 /* Rules check: the wrong/right pairs in ui-rules-visual.html, asserted.
 
    state-check.js drives the charts and the tables bound to them. This one covers the
-   rule demonstrations that have behaviour of their own - the tables in T, the clear in
+   rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
    A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
@@ -52,6 +52,37 @@
       ok('T3', helped >= ths.length,
          id + ': ' + helped + ' explainers for ' + ths.length + ' columns');
     });
+  })();
+
+  /* ---- S1 search bar, in a suggestion list (typing-check NOMATCH, DEADENTER) ----
+     The right list marks the letters typed in every result, keeps each result's text in one
+     span, and opens the first result on Enter. The wrong one (opted out of typing-check) must
+     still mark nothing and open nothing, or the pair shows nothing. */
+  (function () {
+    function typed(id, text) {
+      var q = $(id), out = $(id + 'Out');
+      q.value = text; q.dispatchEvent(new Event('input'));
+      var opts = $(id + 'List').querySelectorAll('[role="option"]');
+      var res = {
+        n: opts.length,
+        marked: Array.prototype.filter.call(opts, function (o) {
+          var m = o.querySelector('mark'); return m && m.textContent.toLowerCase() === text;
+        }).length,
+        spans: Array.prototype.every.call(opts, function (o) {
+          return o.children.length === 1 && o.firstElementChild.tagName === 'SPAN';
+        })
+      };
+      q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      res.opened = out.textContent;
+      q.value = ''; q.dispatchEvent(new Event('input')); out.textContent = 'nothing opened';
+      return res;
+    }
+    var g = typed('s1SugGood', 'inv'), b = typed('s1SugBad', 'inv');
+    ok('S1', g.n === 5 && g.marked === g.n, 'the right suggestion list marks ' + g.marked + ' of ' + g.n + ' results for "inv"');
+    ok('S1', g.spans, 'a right suggestion result is not one span, so a flex row drops the space beside its mark');
+    ok('F9', g.opened === 'Opened: Invoices', 'Enter on the right suggestion list did not open the first result: ' + g.opened);
+    ok('S1 (wrong sample)', b.n === 5 && b.marked === 0, 'the wrong suggestion list now marks ' + b.marked + ' of ' + b.n + ' results, so the pair shows nothing');
+    ok('F9 (wrong sample)', b.opened === 'nothing opened', 'Enter on the wrong suggestion list now opens something, so the pair shows nothing');
   })();
 
   /* ---- T4: the shortcut drives the column filter, it does not hold state --- */

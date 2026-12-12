@@ -283,7 +283,7 @@ Required parts:
 
 | Part | Behavior |
 |---|---|
-| Search bar | Spans every column, substring, case-insensitive. Highlights the hit with `<mark>`. |
+| Search bar | Spans every column, substring, case-insensitive. Highlights the hit with `<mark>`. The same holds for any search that shows results - a suggestion list, a command palette, a filtered list: every result marks the letters typed, so the reader sees why it is there without reading it twice. Wrap each result's text in one `<span>`: in a flex row every loose run of text becomes its own item, and the space beside the `<mark>` is dropped (`New invoice` shows as `Newinvoice`). `typing-check.js` reports results that mark nothing as `NOMATCH`. |
 | Clear | Resets search **and** every column filter in one action. |
 | Result count | `5 items` when unfiltered, `2 of 5` when narrowed. `aria-live="polite"`. |
 | Column label | Click or Enter/Space to sort; click again to reverse. `tabindex="0"` on the header. |
@@ -1806,7 +1806,7 @@ not been reached yet.
 | A single-line field that is not the last | Moves to the next field, as Tab does; selects its value if it is digit-only (F5) |
 | The last single-line field | Submits - or, in a form that cannot be undone, moves to the confirming button |
 | A textarea | Inserts a line (F4). Ctrl or Cmd with Enter may submit |
-| A select, or a field with a suggestion list open | Chooses; it is the control's own key |
+| A select, or a field with a suggestion list open | Chooses; it is the control's own key. In a suggestion list (a combobox or a listbox) the first result is selected as soon as results appear, so Enter opens it; with nothing selected, Enter does nothing and the user cannot tell whether it was heard (`typing-check.js` `DEADENTER`) |
 | A button | Activates it |
 | During an IME composition | Nothing: it belongs to the composition (`event.isComposing`) |
 

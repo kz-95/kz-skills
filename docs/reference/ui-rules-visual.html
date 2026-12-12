@@ -1349,6 +1349,10 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 .f7grid .fld{max-width:none}
 .f7grid .chip{justify-self:start}
 .f8list{margin:var(--s2) 0;padding-left:1.2em;font-size:13px;line-height:1.6}
+/* S1 search bar in a suggestion list: a flex row, so each result's text is one <span> */
+.sug{list-style:none;margin:var(--s2) 0;padding:0;font-size:13px;max-width:260px}
+.sug li{display:flex;align-items:center;min-height:var(--ctl);padding:0 var(--s2);border-radius:6px;cursor:pointer}
+.sug li[aria-selected="true"]{background:var(--accent-soft)}
 /* F8 and Appendix Q: a field under 16px makes a phone zoom the page when it takes focus.
    A floor, so it wins over every component's own size - hence the one !important. */
 @media (max-width: 767px), (pointer: coarse) {
@@ -2143,6 +2147,33 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       live, the search and the filters combine, and emptying the result shows a no-matches
       state rather than a blank body. Try <code>Clear filters</code>: it clears the search
       and every panel, which is rule A3 - a control that claims to clear, clears.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong" data-typing-check="skip">
+      <div class="tag">Wrong: results that do not say why, and a dead Enter</div>
+      <div class="body">
+        <label class="fld"><span>Go to</span>
+          <input type="search" id="s1SugBad" aria-controls="s1SugBadList" aria-autocomplete="list" autocomplete="off"></label>
+        <ul class="sug" id="s1SugBadList" role="listbox" aria-label="Pages"></ul>
+        <span class="chip" id="s1SugBadOut">nothing opened</span>
+      </div>
+      <p class="note">Type <code>inv</code>. Five results, and nothing in them shows what
+      matched, so each one has to be read to see why it is there. Press Enter: no result is
+      selected, so nothing opens, and there is no sign the key was heard.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the letters typed are marked, Enter opens the first</div>
+      <div class="body">
+        <label class="fld"><span>Go to</span>
+          <input type="search" id="s1SugGood" aria-controls="s1SugGoodList" aria-autocomplete="list" autocomplete="off"></label>
+        <ul class="sug" id="s1SugGoodList" role="listbox" aria-label="Pages"></ul>
+        <span class="chip" id="s1SugGoodOut">nothing opened</span>
+      </div>
+      <p class="note">Every result marks the letters typed with <code>&lt;mark&gt;</code>, and
+      the first one is selected as soon as results appear, so Enter opens it. Each result's
+      text sits in one <code>&lt;span&gt;</code>: the row is flex, and a loose run of text
+      beside a <code>&lt;mark&gt;</code> would lose its space.</p>
     </div>
   </div>
 </section>
@@ -11527,6 +11558,50 @@ document.getElementById('cfTrig').onclick = function (e) {
 };
 cfApi.draw();
 
+/* S1 search bar, in a suggestion list. Both halves filter the same pages and take the arrow
+   keys; the wrong one marks nothing and starts with nothing selected, so Enter right after
+   typing opens nothing. The right one marks the hit and selects the first result. */
+(function () {
+  var PAGES = ['Invoices', 'New invoice', 'Invoice #1042', 'Inventory', 'Invite a teammate',
+               'Site reports', 'Settings'];
+  function esc(t) { return t.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function wire(id, good) {
+    var q = document.getElementById(id), list = document.getElementById(id + 'List');
+    var out = document.getElementById(id + 'Out'), shown = [], sel = -1;
+    function pick(i) {
+      sel = i;
+      Array.prototype.forEach.call(list.children, function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i < 0) { q.removeAttribute('aria-activedescendant'); } else { q.setAttribute('aria-activedescendant', id + 'O' + i); }
+    }
+    function open(i) { out.textContent = 'Opened: ' + shown[i]; }
+    q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase();
+      shown = v ? PAGES.filter(function (p) { return p.toLowerCase().indexOf(v) >= 0; }) : [];
+      list.innerHTML = shown.map(function (p, i) {
+        var at = p.toLowerCase().indexOf(v);
+        var text = good ? esc(p.slice(0, at)) + '<mark>' + esc(p.slice(at, at + v.length)) + '</mark>' +
+          esc(p.slice(at + v.length)) : esc(p);
+        return '<li role="option" id="' + id + 'O' + i + '" aria-selected="false"><span>' + text + '</span></li>';
+      }).join('');
+      pick(good && shown.length ? 0 : -1);
+    });
+    q.addEventListener('keydown', function (e) {
+      if (!shown.length) { return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        pick(e.key === 'ArrowDown' ? (sel + 1) % shown.length : (sel <= 0 ? shown.length : sel) - 1);
+      }
+      if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); open(sel); }
+    });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('li');
+      if (li) { open(Array.prototype.indexOf.call(list.children, li)); }
+    });
+  }
+  wire('s1SugBad', false);
+  wire('s1SugGood', true);
+})();
+
 
 /* ---------- N: overlays and navigation -------------------------------------- */
 /* N1. The leaky one opens with showModal and stops there. The sealed one also locks
@@ -12591,8 +12666,13 @@ document.getElementById('v3Run').onclick = function () {
   function renderGood() {
     var m = match(good.value);
     count.textContent = m.length + ' of ' + ROOMS.length + ' rooms match';
+    var q = good.value.trim().toLowerCase();
     list.replaceChildren.apply(list, m.map(function (r) {
-      var li = document.createElement('li'); li.textContent = r; return li;
+      var li = document.createElement('li'), at = r.toLowerCase().indexOf(q), hit = document.createElement('mark');
+      if (!q) { li.textContent = r; return li; }
+      hit.textContent = r.slice(at, at + q.length);   /* the search bar of Appendix A: the hit is marked */
+      li.append(r.slice(0, at), hit, r.slice(at + q.length));
+      return li;
     }));
   }
   good.addEventListener('input', renderGood);

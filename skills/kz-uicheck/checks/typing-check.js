@@ -1,4 +1,4 @@
-/* typing-check.js - paste into the browser console on any page (rule F8).
+/* typing-check.js - paste into the browser console on any page (rules F8, F9, and the search bar of S1).
 
    Types into the MIDDLE of every visible text field and asserts that typing was never
    interrupted:
@@ -12,7 +12,18 @@
               to the next one (rule F9): it submits the form half-filled, or does nothing.
      ZOOM     at phone width, a field's text is under 16px, so the browser zooms the page
               when it takes focus (the floor is in Appendix Q).
+     NOMATCH  a search shows results for what was typed, and the results do not mark the
+              letters typed (the search bar of Appendix A, in any search that shows results).
+     DEADENTER  in a suggestion list - a combobox, or a field that controls a listbox - Enter
+              with results showing selects or opens nothing: no result was selected (rule F9).
 
+   The search probe: the query is the first three characters of the first word of the first
+   result showing before typing ("a" when none shows). The results are the items of the list or
+   table the field controls, or else the nearest one around it, when the typing redrew it and
+   the item holds the query; a "No matching..." row is not a result. A result is marked when an
+   element inside it holds only typed letters: a <mark>,
+   or a <b> or <span> doing its job. Anything Enter changes - the page, the address, the focus,
+   the value, a submit - is an answer; a navigation it starts is cancelled, so the check lives.
    Why the middle: typing at the end hides the caret defect, because "jumped to the end"
    and "stayed at the end" look the same. Why the native value setter: frameworks that
    track the last value they rendered ignore a plain `el.value = ...`, and the check would
@@ -130,6 +141,88 @@
       var lab = function (el) { return el.id ? '#' + el.id : el.name || el.getAttribute('aria-label') || el.type; };
       note('ENTER', form, 'Enter does not go to the next field in ' + missed.length + ' of ' + (singles.length - 1) +
            ' places (first: ' + lab(missed[0]) + '): it will submit the form half-filled, or do nothing');
+    }
+  }
+
+
+  /* NOMATCH and DEADENTER: a search answers what was typed. Wrong samples opt out with
+     data-typing-check="skip", like the rest. */
+  function controlled(el) {
+    var id = (el.getAttribute('aria-controls') || el.getAttribute('aria-owns') || '').split(/\s+/)[0];
+    return id ? document.getElementById(id) : null;
+  }
+  function isList(box) { return !!box && box.getAttribute('role') === 'listbox'; }
+  var searches = fields.filter(function (el) {
+    return el.isConnected && el.tagName === 'INPUT' &&
+      (el.matches('[type=search], [role=searchbox], [role=combobox], [role=search] input, search input') || isList(controlled(el)));
+  });
+  for (var qi = 0; qi < searches.length; qi++) {
+    var sf = searches[qi], set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set, was = sf.value;
+    var box = controlled(sf);
+    for (var up = sf.parentElement, k = 0; !box && up && k < 4; up = up.parentElement, k++) {
+      box = up.querySelector('[role=listbox], table, ul, ol, [role=list], [role=grid]');
+    }
+    if (!box) { continue; }
+    var items = function () {
+      return Array.prototype.filter.call(box.querySelectorAll('[role=option], tbody tr, li, [role=listitem]'),
+        function (r) { return r.getClientRects().length > 0; });
+    };
+    var word = (((items()[0] || {}).innerText || '').match(/[A-Za-z0-9]+/) || [])[0];   /* innerText: cells apart */
+    var q = word ? word.slice(0, 3).toLowerCase() : 'a';
+    sf.scrollIntoView({ block: 'center', behavior: 'instant' });
+    sf.focus();
+    await wait(30);
+    var redrawn = false, mo = new MutationObserver(function () { redrawn = true; });
+    mo.observe(box, { childList: true, subtree: true, characterData: true, attributes: true });
+    set.call(sf, '');
+    for (var c = 0; c < q.length; c++) {
+      set.call(sf, sf.value + q[c]);
+      sf.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: q[c] }));
+      await wait(40);
+    }
+    await wait(200);                                  /* a debounced search lands here */
+    if (mo.takeRecords().length) { redrawn = true; }
+    mo.disconnect();
+    /* a list that did not change with the typing is not answering it, and "No matching rows" is
+       not a result */
+    var hits = redrawn ? items().filter(function (r) {
+      var t = r.textContent.trim().toLowerCase();
+      return t.indexOf(q) >= 0 && !/^\W*(no|nothing)\b/.test(t);
+    }) : [];
+    if (hits.length) {
+      var plain = hits.filter(function (r) {
+        return !Array.prototype.some.call(r.querySelectorAll('*'), function (m) {
+          var t = m.textContent.trim().toLowerCase();
+          return t && q.indexOf(t) >= 0;
+        });
+      });
+      if (plain.length) {
+        note('NOMATCH', sf, plain.length + ' of ' + hits.length + ' results for "' + q + '" do not mark the letters typed: wrap them in <mark> (Appendix A)');
+      }
+      if (sf.getAttribute('role') === 'combobox' || isList(controlled(sf))) {
+        var answered = false, href = location.href, v0 = sf.value;
+        var seen = new MutationObserver(function () { answered = true; });
+        var stop = function (e) { answered = true; if (e.cancelable) { e.preventDefault(); } };
+        seen.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
+        if (window.navigation) { navigation.addEventListener('navigate', stop); }
+        window.addEventListener('submit', stop, true);
+        ['keydown', 'keypress', 'keyup'].forEach(function (t) {
+          sf.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+        });
+        await wait(200);
+        if (seen.takeRecords().length) { answered = true; }
+        seen.disconnect();
+        if (window.navigation) { navigation.removeEventListener('navigate', stop); }
+        window.removeEventListener('submit', stop, true);
+        if (!answered && location.href === href && sf.value === v0 && document.activeElement === sf) {
+          note('DEADENTER', sf, 'Enter with ' + hits.length + ' result(s) showing selected and opened nothing: select the first result as soon as results appear (rule F9)');
+        }
+      }
+    }
+    if (sf.isConnected) {
+      set.call(sf, was);
+      sf.dispatchEvent(new Event('input', { bubbles: true }));
+      sf.blur();
     }
   }
 
