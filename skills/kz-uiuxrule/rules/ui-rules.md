@@ -155,7 +155,7 @@ What claims the screen, what dismisses it, and what survives coming back.
 
 | # | Rule |
 |---|---|
-| N1 | **A modal claims the whole screen, and that is four separate things.** Nothing behind it scrolls, takes focus, or takes a click, and Escape closes it with focus returning to whatever opened it. `<dialog>.showModal()` gives you three of the four; the background scroll is the one it leaves, and the one that ships. A non-modal popover is the opposite contract and must lock nothing. See Appendix N. |
+| N1 | **A modal claims the whole screen, and that is four separate things.** Nothing behind it scrolls, takes focus, or takes a click, and Escape closes it with focus returning to whatever opened it. `<dialog>.showModal()` gives you three of the four; the background scroll is the one it leaves, and the one that ships. A non-modal popover is the opposite contract and must lock nothing. The backdrop closes it only when both the press and the release land on the backdrop; a press that starts inside the box and is released outside never closes it. See Appendix N. |
 | N2 | **A dropdown closes on choose only when the choice is single, and every panel can be closed by every route.** Multi-select and editable popovers stay open until the user dismisses them, so the ways to dismiss one are not optional: **tapping its own trigger again closes it** (a trigger that only opens is a trap: nothing else may be reachable, and a phone has no Escape), an outside tap closes it, Escape closes it and returns focus to the trigger, and on touch a visible **Done** at 44px, because a panel can cover its own trigger. Do not open the on-screen keyboard over a panel on touch by auto-focusing its search. **A panel is never dismissed by a scroll it caused itself**: applying a choice can empty the region behind it, the page reflows, and a dismiss-on-scroll handler reads that reflow as a user scroll. A fixed panel follows its trigger on scroll instead of closing, and closes only when that trigger leaves the viewport. Check: `popover-check.js` opens every panel, clears it, picks a value, and closes it each way. See Appendix J. |
 | N3 | **When there are more destinations than slots, the user picks which ones and in what order.** Four or five slots plus a menu holding **every** destination, not just the leftovers. The bar and the menu do different jobs, and it is the menu being complete that makes a five slot bar safe. **The complete menu is the rule; the editable arrangement is not.** Where the destination set is large and which destinations matter differs by user, the arrangement becomes a preference, edited by dragging, with a keyboard route to the same thing. Where every user has the same job - a fixed-role internal tool - fixed slots plus the complete menu is the whole rule, and building the editor is two weeks spent on a preference nobody sets. See Appendix O. |
 | N5 | **The mark showing where you are belongs to the thing it marks.** A highlight built as a separate element - a sliding pill, an underline, a bar positioned by `left` and `width` from a measurement - is a second thing that has to agree with the first, and it drifts: it is measured before the font loads and sits a few pixels off forever, it is not recomputed when the container scrolls or the window resizes, it is measured against the wrong offset parent, or it animates to where the item *was*. The item's own background, border or weight cannot drift, because there is nothing to keep in sync. Where a moving indicator is genuinely wanted, it is derived from the marked element's box on every paint, and the paint runs on resize, on the container's own scroll, and after fonts settle - not once at load. This is rule T4 at the scale of a single control: one mechanism, not two that must be reconciled. See Appendix W. |
@@ -678,7 +678,7 @@ tooltip cannot replace it.
 
 - A real `<button type="button">` with `aria-expanded` and an `aria-label` of its own.
 - Opens a small popover: a short title and one or two sentences.
-- Closes on outside click, Escape (returning focus to the `[?]`), and scroll.
+- Closes on outside click (a press that started inside does not count), Escape (returning focus to the `[?]`), and scroll.
 - Sits **beside** the thing it explains, never replacing a label.
 - Reserve it for genuine domain terms - a `[?]` on every field is noise, and signals the
   labels themselves are not doing their job (rule K1).
@@ -917,7 +917,7 @@ popover will otherwise fire for clicks on the panel's own contents.
   updates as you go. That combination is the reason to keep it open.
 - **The last tick cannot be removed** where zero would be meaningless. Disable it rather
   than allowing an empty state that renders a blank frame.
-- Escape closes and returns focus to the trigger. Outside click closes.
+- Escape closes and returns focus to the trigger. Outside click closes: judge the press as well as the release, so a press that started inside and is released outside does not close it (Appendix N, drag-out).
 - The trigger caption reports the state: the single name when one is chosen, a count when
   several are.
 
@@ -1418,6 +1418,18 @@ The fourth is not free, and nothing warns you:
 | Nothing behind takes a click | Yes | `elementFromPoint` over a background element returns the dialog or its backdrop |
 | Escape closes, focus returns | Yes | guaranteed by `dlg.matches(':modal')` |
 | **Background does not scroll** | **No** | see below, and it is not what you would expect |
+
+### A press that starts inside never closes it (drag-out)
+
+A modal, dialog, sheet or drawer closes on its backdrop only when **both** the press
+(`pointerdown`/`mousedown`) and the release (`click`) happen on the backdrop itself. A press that
+starts inside the box (selecting text, dragging a slider or scrollbar, a held click) and is
+released outside never closes it. A plain `click` handler with `ev.target === backdrop` fires on
+that release, the box closes, and the work in it (ticks, typed text) is lost. Remember whether
+`pointerdown` started on the backdrop, and close on `click` only if it did and the click's target
+is the backdrop. A native `<dialog>` with a backdrop-click close has the same trap. Popovers and
+panels that close on outside click (Appendix J) judge the press the same way. `modal-check.js`
+reports it as `DRAGOUT`.
 
 ### Locking the scroll, and paying for the scrollbar
 

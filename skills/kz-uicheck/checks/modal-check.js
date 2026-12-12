@@ -12,6 +12,9 @@
                or a click on the opener's own spot still reaches the opener.
      ESCAPE    Escape is cancelled (the cancel event is default-prevented) or does not close it.
      RETURN    after closing, focus is not back on the opener.
+     DRAGOUT   a press inside the box released on the backdrop closed it. Close only when the press and the
+               release both land on the backdrop. Tested on a native <dialog>, or an aria-modal box whose
+               parent is the full-screen backdrop.
 
    Finds openers: any visible button or link with aria-haspopup="dialog", aria-controls pointing at a
    dialog, or data-modal-check. A modal that opens from elsewhere: put data-modal-check on its opener.
@@ -135,6 +138,26 @@
       problems.push('RETURN | ' + name + ' | after closing, focus is on ' + (document.activeElement ? label(document.activeElement) : 'nothing') + ', not the opener');
     }
     if (isOpen(dlg)) { await closeIt(dlg, op); }
+
+    /* 6. a press inside released on the backdrop must not close it (reopen: step 4 closed it) */
+    tap(op); await wait(160);
+    var d2 = surfaces().filter(function (d) { return before.indexOf(d) < 0; })[0];
+    if (d2 && isModal(d2)) {
+      var bd = d2.matches('dialog') ? d2 : d2.parentElement, inner = d2.firstElementChild;
+      if (bd && inner && (bd === d2 || (bd.getBoundingClientRect().width >= window.innerWidth - 1 && bd.getBoundingClientRect().height >= window.innerHeight - 1))) {
+        ['pointerdown', 'mousedown'].forEach(function (t) {
+          var C = t === 'pointerdown' ? PointerEvent : MouseEvent;
+          inner.dispatchEvent(new C(t, { bubbles: true, cancelable: true, view: window, pointerType: 'mouse', button: 0 }));
+        });
+        ['pointerup', 'mouseup', 'click'].forEach(function (t) {
+          var C = t === 'pointerup' ? PointerEvent : MouseEvent;
+          bd.dispatchEvent(new C(t, { bubbles: true, cancelable: true, view: window, pointerType: 'mouse', button: 0 }));
+        });
+        await wait(100);
+        if (!isOpen(d2)) { problems.push('DRAGOUT | ' + name + ' | a press inside released on the backdrop closed it'); }
+      }
+      if (isOpen(d2)) { await closeIt(d2, op); }
+    }
   }
 
   if (problems.length) {

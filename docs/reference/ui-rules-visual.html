@@ -2928,6 +2928,35 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
     <p>Scroll now. Nothing behind moves, and nothing behind can be focused or clicked.</p>
     <div class="dlgbtns"><button class="btn" type="button" data-close="n1Good">Close</button></div>
   </dialog>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the release alone closes it</div>
+      <div class="body">
+        <button class="btn" id="n1DragBadOpen" type="button" aria-haspopup="dialog" data-modal-check="skip" data-tip="The dialog that closes when a drag ends outside it">Open the jumpy one</button>
+        <p class="note" style="margin-top:var(--s2)">Select the text inside, and let go a
+        little past the edge. The release lands on the backdrop, so it closes, and whatever
+        was typed or picked goes with it.</p>
+      </div>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: press and release both on the backdrop</div>
+      <div class="body">
+        <button class="btn" id="n1DragGoodOpen" type="button" aria-haspopup="dialog" data-modal-check data-tip="The dialog that ignores a drag that started inside it">Open the steady one</button>
+        <p class="note" style="margin-top:var(--s2)">Same drag, and it stays open. A click
+        that starts and ends on the backdrop still closes it.</p>
+      </div>
+    </div>
+  </div>
+  <dialog id="n1DragBad" class="dlg" data-modal-check="skip">
+    <h3>Jumpy dialog</h3>
+    <p>Select this sentence and let go outside the box.</p>
+    <div class="dlgbtns"><button class="btn" type="button" data-close="n1DragBad">Close</button></div>
+  </dialog>
+  <dialog id="n1DragGood" class="dlg">
+    <h3>Steady dialog</h3>
+    <p>Select this sentence and let go outside the box.</p>
+    <div class="dlgbtns"><button class="btn" type="button" data-close="n1DragGood">Close</button></div>
+  </dialog>
 </section>
 
 <section>
@@ -11235,6 +11264,8 @@ function n1Lock() {
   document.body.style.overflow = 'hidden';
 }
 function n1Unlock() {
+  /* `close` lands a frame late: if the next N1 dialog is already up, its lock stays */
+  if (document.querySelector('#n1Good[open], #n1DragGood[open]')) { return; }
   document.body.style.overflow = '';
   document.body.style.paddingRight = '';
 }
@@ -11255,6 +11286,19 @@ document.getElementById('n1GoodOpen').onclick = function () {
     .observe(dlg, { attributes: true, attributeFilter: ['open'] });
   dlg.addEventListener('close', n1Unlock);   /* kept: it fires for form-method dialogs */
   dlg.addEventListener('cancel', n1Unlock);  /* Escape */
+})();
+/* N1 drag-out. A click fires on the nearest common ancestor of press and release, so a press
+   on the text and a release on the backdrop reaches the dialog as a click on itself. The
+   wrong one trusts that click; the right one also asks where the press began. */
+(function () {
+  var bad = document.getElementById('n1DragBad'), good = document.getElementById('n1DragGood'), downOnBackdrop = false;
+  document.getElementById('n1DragBadOpen').onclick = function () { bad.showModal(); };
+  document.getElementById('n1DragGoodOpen').onclick = function () { n1Lock(); good.showModal(); };
+  new MutationObserver(function () { if (!good.open) { n1Unlock(); } })
+    .observe(good, { attributes: true, attributeFilter: ['open'] });
+  bad.addEventListener('click', function (e) { if (e.target === bad) { bad.close(); } });
+  good.addEventListener('pointerdown', function (e) { downOnBackdrop = e.target === good; });
+  good.addEventListener('click', function (e) { if (e.target === good && downOnBackdrop) { good.close(); } downOnBackdrop = false; });
 })();
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
   b.onclick = function () { document.getElementById(b.dataset.close).close(); };
