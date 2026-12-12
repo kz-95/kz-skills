@@ -30,7 +30,7 @@ Every finding code and skip attribute (`data-*-check="skip"`) in full: `referenc
 | `checks/typing-check.js` | A field rebuilt mid-word, a caret thrown to the end, a field that moves while typed into, text under 16px that zooms on focus | `F8` |
 | `checks/popover-check.js` | A panel that cannot be closed: trigger only opens (`STUCK`), Escape or outside click does nothing, no Done on touch | `N2` |
 | `checks/contrast-check.js` | Text under 4.5:1 (3:1 large) on its real background, layers composited, both themes; gradients `UNKNOWN` | `Y2` |
-| `checks/modal-check.js` | `SCROLL`, `SHIFT`, no focus taken, `BACKDROP`, Escape cancelled, focus not returned | `N1` |
+| `checks/modal-check.js` | `SCROLL`, `SHIFT`, no focus taken, `BACKDROP`, Escape cancelled, focus not returned, `DRAGOUT` | `N1` |
 | `checks/focus-check.js` | `NOFOCUS`, `WEAK` (under 3:1), `tabindex` above 0, unreachable by keyboard. Needs the page focused | `A` |
 | `checks/motion-check.js` | `ALL`, `EASEIN`, `LAYOUTPROP`, `SCALE0`, `ORIGIN`, `NOPRESS`; no reduced-motion query is an advisory | `M1` `M3`-`M5` |
 | `checks/diagram-check.js` | `BUDGET`, `DIAGONAL`, `CORNER`, `STACKED`, `SHARED PORT`, `BEHIND BOX`, `LABEL ON LINE`, `LABEL GAP`, `PLATE UNDER BOX`, `KEY INSIDE`, `SHRUNK`, `PAGE SCROLL`, `CLIPPED`, `NO CUE`, `NO NAME`, `DUP ID`, `EMPHASIS`. Wide width and 375px | `G1`-`G10` |

@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the modal in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
@@ -244,6 +244,28 @@
        'the leaky dialog now locks the scroll, so it shows nothing');
     $('n1Bad').close();
     document.body.style.overflow = b; document.documentElement.style.overflow = h;
+  })();
+
+  /* N1 drag-out: a press on the text released on the backdrop. The right dialog stays open,
+     the wrong one (opted out of modal-check) must still close, or the pair shows nothing. */
+  (function () {
+    function drag(d) {
+      var inner = d.querySelector('p');
+      ['pointerdown', 'mousedown'].forEach(function (t) {
+        inner.dispatchEvent(new (t === 'pointerdown' ? PointerEvent : MouseEvent)(t, { bubbles: true, button: 0 }));
+      });
+      ['pointerup', 'mouseup', 'click'].forEach(function (t) {
+        d.dispatchEvent(new (t === 'pointerup' ? PointerEvent : MouseEvent)(t, { bubbles: true, button: 0 }));
+      });
+    }
+    var b = document.body.style.overflow;
+    $('n1DragGoodOpen').click(); drag($('n1DragGood'));
+    ok('N1', $('n1DragGood').open, 'the steady dialog closed on a press inside released on the backdrop');
+    $('n1DragGood').close();
+    $('n1DragBadOpen').click(); drag($('n1DragBad'));
+    ok('N1 (wrong sample)', !$('n1DragBad').open, 'the jumpy dialog no longer closes on a drag-out, so it shows nothing');
+    if ($('n1DragBad').open) { $('n1DragBad').close(); }
+    document.body.style.overflow = b;
   })();
 
   /* ---- X1: the wrong half's field has no label (it opts out of form-check) */

@@ -74,7 +74,7 @@ tooltip cannot replace it.
 
 - A real `<button type="button">` with `aria-expanded` and an `aria-label` of its own.
 - Opens a small popover: a short title and one or two sentences.
-- Closes on outside click, Escape (returning focus to the `[?]`), and scroll.
+- Closes on outside click (a press that started inside does not count), Escape (returning focus to the `[?]`), and scroll.
 - Sits **beside** the thing it explains, never replacing a label.
 - Reserve it for genuine domain terms - a `[?]` on every field is noise, and signals the
   labels themselves are not doing their job (rule K1).
