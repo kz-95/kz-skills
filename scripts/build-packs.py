@@ -67,8 +67,8 @@ PACKS = [
                   "table-check fails a chart filter built as a select, a text box or chips past 6 values (`CHARTBOX`).")],
          wait='"svg, canvas"'),
     dict(name="form", title="Forms and input",
-         keywords="form, field, input, validation, required, submit, draft, wizard, amount, typing",
-         full=["F1", "F2", "F3", "F8", "F9", "F10"], brief=["F4", "F5", "F6", "F7", "K1"],
+         keywords="form, field, input, validation, required, submit, draft, wizard, amount, typing, checkout, payment, pricing, subscription",
+         full=["F1", "F2", "F3", "F8", "F9", "F10", "H1"], brief=["F4", "F5", "F6", "F7", "K1"],
          appendix=[("ui-rules.md", "## Appendix P: A required field"),
                    ("ui-rules.md", "### The mark"),
                    ("ui-rules.md", "### The block")],
@@ -76,8 +76,8 @@ PACKS = [
          checks=[("form-check,typing-check", "light", "Run at 375px: `typing-check` `ZOOM` only shows on a phone width.")],
          wait='"form"'),
     dict(name="overlay", title="Overlays and navigation",
-         keywords="modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link",
-         full=["N1", "N2", "N4"], brief=["N3", "N5"],
+         keywords="modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link, cookie banner, consent",
+         full=["N1", "N2", "N4", "H1"], brief=["N3", "N5"],
          appendix=[("ui-rules.md", "### The four, and who provides them"),
                    ("ui-rules.md", "### Locking the scroll, and paying for the scrollbar"),
                    ("ui-rules.md", "### What has to survive")],
@@ -124,7 +124,8 @@ PACKS = [
 # (docs/benchmark.md, AFTER 4) found the failures left after the pack's checks passed were here.
 ALSO = [("a transition or an animation", "motion-check"),
         ("a dialog, or a confirm before a destructive action (give its opener `aria-haspopup=\"dialog\"`)", "modal-check"),
-        ("a figure shown in two places, or parts that add up to a total (mark them, V4)", "agree-check")]
+        ("a figure shown in two places, or parts that add up to a total (mark them, V4)", "agree-check"),
+        ("a paid extra the person can tick, or a consent choice (H1)", "form-check")]
 
 OK = "<!-- ascii-ok -->"  # validate.py lets a line carrying this marker quote non-ASCII
 ROW = re.compile(r"^\| ([A-Z]\d+[a-z]?) \| (.*) \|\s*(<!-- ascii-ok -->)?\s*$")

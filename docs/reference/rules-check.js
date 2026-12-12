@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
@@ -169,6 +169,36 @@
        'two undoable toasts with the same words were merged, so the first undo is lost');
     ok('A1', host.children.length <= 3, 'the stack holds ' + host.children.length + ' toasts, past three');
     Array.prototype.slice.call(host.children).forEach(function (n) { n.remove(); });
+  })();
+
+  /* ---- H1: a buying flow chooses nothing that costs money, and no sits beside yes ----
+     The reading form-check.js makes (PRETICK, UNEVEN), on both halves. */
+  (function () {
+    var money = /[$\u20ac\u00a3\u00a5\u20b9]\s?\d|\b(RM|USD|EUR|GBP|MYR)\s?\d/;
+    function preticked(box) {
+      return Array.prototype.some.call(box.querySelectorAll('input[type="checkbox"]'), function (c) {
+        return c.checked && money.test(((c.labels && c.labels[0]) || c.parentElement).textContent);
+      });
+    }
+    function btn(box, re) {
+      return Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return re.test(b.textContent.trim()); })[0];
+    }
+    function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
+    var good = $('h1Good'), wrong = $('h1Bad'), yes = btn(good, /^Accept all$/), no = btn(good, /^Reject all$/);
+    ok('H1', !preticked(good), 'the right sample ticks a paid extra on load');
+    ok('H1', !!yes && !!no && yes.parentElement === no.parentElement, 'the right sample\'s Reject all is not beside its Accept all');
+    ok('H1', !!yes && !!no && Math.abs(area(no) - area(yes)) <= 0.1 * area(yes) && cs(no).backgroundColor === cs(yes).backgroundColor,
+       'the right sample\'s Reject all is not the same size and weight as its Accept all');
+    var ins = $('h1g-ins'), pay = $('h1g-pay');
+    ins.click();
+    ok('H1', /124\.99/.test(pay.textContent), 'ticking the right sample\'s extra did not add it to the total: ' + pay.textContent);
+    ins.click();
+    ok('H1', /120\.00/.test(pay.textContent), 'unticking the right sample\'s extra did not take it off the total: ' + pay.textContent);
+    ok('H1 (wrong sample)', preticked(wrong), 'the wrong sample no longer ticks a paid extra on load, so it no longer shows the defect');
+    ok('H1 (wrong sample)', !!btn(wrong, /^Accept all$/) && !btn(wrong, /^(reject|decline)/i),
+       'the wrong sample now offers a refusal beside Accept all, so it no longer shows the defect');
+    ok('H1 (wrong sample)', wrong.getAttribute('data-form-check') === 'skip',
+       'the wrong sample is not opted out, so form-check.js fails the reference page itself');
   })();
 
   /* ---- B2: an icon button explains itself on hover and on focus (explain-check.js) ----

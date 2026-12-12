@@ -149,6 +149,14 @@ What happens after a press, and how it is reported.
 | A3 | **A control that claims to clear, clears everything it claims, and its label is derived from what it clears.** "Clear filters" that leaves a hidden series hidden, a measure unticked and four marks selected is rule A1 in reverse: an action reporting more than it did. See Appendix M. |
 | A4 | **Ship every applicable state**: loading, empty, error, partial, overflow, no-permission. The state you skip is the one the user hits first. |
 
+### H: Honest buying flows
+
+What a screen that sells, charges, subscribes or asks consent chooses for the user.
+
+| # | Rule |
+|---|---|
+| H1 | **In a buying flow, nothing that costs money is chosen for the user, and refusing is as easy as accepting.** On a checkout, a pricing page, a subscription and a consent prompt, an add-on, insurance, a donation or an upgrade starts unticked, and the total grows only when the person adds it. A ticked extra they never chose is a charge they find on the statement, and the refund, the chargeback and the lost customer follow it. A consent choice offers accepting and refusing as equals: the same size and weight, side by side, the same number of steps. "Reject all" sits beside "Accept all"; a refusal moved behind "Manage options", a screen and a dozen switches away, is consent nobody gave, and in the EU it is a legal exposure as well. Outside a buying flow this rule says nothing. `form-check.js` fails a checkbox or switch ticked on load whose label or row carries a price (`PRETICK`), and reports an Accept, Allow or Agree control with no Reject or Decline of comparable size beside it as an advisory (`UNEVEN`), since how equal two controls look is judged by eye. |
+
 ### N: Overlays and navigation
 
 What claims the screen, what dismisses it, and what survives coming back.

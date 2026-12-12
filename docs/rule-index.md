@@ -8,7 +8,7 @@ the check that catches it, is in [`ui-rules.md`](../skills/kz-uiuxrule/rules/ui-
 [`chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md). To find a rule by the words of your task rather
 than its letter, use the keyword router, [`INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md).
 
-98 rules. Each category links to its live wrong/right samples.
+99 rules. Each category links to its live wrong/right samples.
 
 ## D - Fitting the design system
 
@@ -90,6 +90,14 @@ Live samples: [Actions and feedback](https://kz-95.github.io/kz-skills/reference
 | A2 | A repeated message counts, it does not restack. |
 | A3 | A control that claims to clear, clears everything it claims, and its label is derived from what it clears. |
 | A4 | Ship every applicable state |
+
+## H - Honest buying flows
+
+Live samples: [Honest buying flows](https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html#h)
+
+| ID | Rule |
+|---|---|
+| H1 | In a buying flow, nothing that costs money is chosen for the user, and refusing is as easy as accepting. |
 
 ## N - Overlays and navigation
 

@@ -1108,6 +1108,22 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .v4parts{display:flex;gap:var(--s3);color:var(--muted);font-variant-numeric:tabular-nums}
 .y4sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .y4bad-total{color:var(--accent)}
+/* H1 honest buying flows */
+.h1sum{display:flex;flex-direction:column;gap:var(--s2);align-self:stretch}
+.h1sum .row{align-items:center}
+.h1sum b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.h1add{cursor:pointer}
+.h1add span{display:flex;align-items:center;gap:var(--s2)}
+/* a switch, drawn on the checkbox itself: a native box is under layout-audit's 60px input floor */
+.h1add input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:60px;height:32px;border-radius:999px;
+  border:0;cursor:pointer;background:radial-gradient(circle closest-side,var(--surface) 92%,transparent) 3px 50%/26px 26px no-repeat var(--muted)}
+.h1add input:checked{background-color:var(--accent);background-position:calc(100% - 3px) 50%}
+.h1add input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.h1ask{align-self:stretch;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.h1ask p{margin:0 0 var(--s2);font-size:13px}
+.h1btns{display:flex;gap:var(--s2);align-items:center}
+.h1btns .btn{flex:1;justify-content:center}
+.h1link{background:none;border:0;padding:0;height:var(--ctl);color:var(--accent-ink);text-decoration:underline;font-size:13px}
 .rhythm-bad h3,.rhythm-bad p{margin:0 0 var(--s3)}
 .rhythm-good h3{margin:var(--s5) 0 var(--s2)}
 .rhythm-good h3:first-child{margin-top:0}
@@ -1406,6 +1422,7 @@ section[id]{scroll-margin-top:56px}
     <a href="#t"><span class="k">T</span>Tables</a>
     <a href="#f"><span class="k">F</span>Forms</a>
     <a href="#a"><span class="k">A</span>Actions</a>
+    <a href="#h"><span class="k">H</span>Honest</a>
     <a href="#n"><span class="k">N</span>Overlays</a>
     <a href="#y"><span class="k">Y</span>Type &amp; theme</a>
     <a href="#m"><span class="k">M</span>Motion</a>
@@ -2924,6 +2941,54 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">The label is derived from what is actually set - it reads
       <code>Clear 2 filters</code> when two are set, and disables itself when none are,
       so the control cannot claim work it has none of.</p>
+    </div>
+  </div>
+</section>
+
+<h2 class="grp-hd" id="h">H - Honest buying flows</h2>
+
+<p class="grp-lede">What a screen that sells, charges, subscribes or asks consent chooses for the user.</p>
+
+<section id="h1-honest">
+  <h2>Rule H1: nothing that costs money is chosen for the user, and no sits beside yes</h2>
+  <p class="rule">On a checkout, a pricing page, a subscription or a consent prompt, an extra that
+  costs money starts unticked and the total grows only when the person adds it. Refusing sits
+  beside accepting, the same size, one tap each.</p>
+  <div class="pair">
+    <div class="demo wrong" id="h1Bad" data-form-check="skip">
+      <div class="tag">Wrong: the extra is ticked, and no is a detour</div>
+      <div class="body stack">
+        <div class="h1sum">
+          <div class="row"><span>Flight KUL to PEN</span><b>RM 120.00</b></div>
+          <label class="row h1add" for="h1b-ins"><span><input type="checkbox" role="switch" id="h1b-ins" checked> Travel insurance</span><b>+RM 4.99</b></label>
+          <button class="btn btn-primary" type="button">Pay RM 124.99</button>
+        </div>
+        <div class="h1ask">
+          <p>We and our 842 partners use cookies.</p>
+          <div class="h1btns"><button class="btn btn-primary" type="button">Accept all</button><button class="h1link" type="button">Manage options</button></div>
+        </div>
+      </div>
+      <p class="note">The insurance is in the total before anyone chose it, and the only way to
+      refuse the cookies is a screen of switches behind Manage options. <code>form-check.js</code>
+      reports the switch as <code>PRETICK</code> and the banner as <code>UNEVEN</code>.</p>
+    </div>
+    <div class="demo right" id="h1Good">
+      <div class="tag">Right: the person adds it, and no sits beside yes</div>
+      <div class="body stack">
+        <div class="h1sum">
+          <div class="row"><span>Flight KUL to PEN</span><b>RM 120.00</b></div>
+          <label class="row h1add" for="h1g-ins"><span><input type="checkbox" role="switch" id="h1g-ins"> Travel insurance</span><b>+RM 4.99</b></label>
+          <button class="btn btn-primary" type="button" id="h1g-pay">Pay RM 120.00</button>
+        </div>
+        <div class="h1ask">
+          <p>We use cookies for analytics only if you say yes.</p>
+          <div class="h1btns"><button class="btn" type="button">Reject all</button><button class="btn" type="button">Accept all</button></div>
+          <button class="h1link" type="button">Manage options</button>
+        </div>
+      </div>
+      <p class="note">Turning it on adds RM 4.99 to the button, so the total is what will be
+      paid. Reject all and Accept all are one tap each and look the same; Manage options is a
+      third way, not the only no.</p>
     </div>
   </div>
 </section>
@@ -11384,6 +11449,11 @@ document.getElementById('n1GoodOpen').onclick = function () {
   bad.addEventListener('click', function (e) { if (e.target === bad) { bad.close(); } });
   good.addEventListener('pointerdown', function (e) { downOnBackdrop = e.target === good; });
   good.addEventListener('click', function (e) { if (e.target === good && downOnBackdrop) { good.close(); } downOnBackdrop = false; });
+})();
+/* H1: the total follows what the person ticked */
+(function () {
+  var ins = document.getElementById('h1g-ins'), pay = document.getElementById('h1g-pay');
+  ins.addEventListener('change', function () { pay.textContent = 'Pay RM ' + (120 + (ins.checked ? 4.99 : 0)).toFixed(2); });
 })();
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
   b.onclick = function () { document.getElementById(b.dataset.close).close(); };

@@ -4,6 +4,10 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (honest buying flows)
+- **H1: in a buying flow, nothing that costs money is chosen for the user, and refusing is as easy as accepting.** A new category, H, for checkout, pricing, subscription and consent screens only. An add-on, insurance, a donation or an upgrade starts unticked; Reject all sits beside Accept all, the same size, in the same number of steps. `form-check` fails a checkbox or switch ticked on load whose label or row carries a price (`PRETICK`), and reports an Accept, Allow or Agree control with no Reject or Decline of comparable size beside it as an advisory (`UNEVEN`), on consent words only, so a Sign in beside a Create account is never read as a yes and a no. Decoy pricing stays out.
+- The form pack carries H1 and routes checkout, payment, pricing and subscription; the overlay pack carries it for a cookie banner or consent; every other pack names `form-check` for a paid extra or a consent choice. Wrong/right sample `h1-honest` on the reference page, asserted in `rules-check.js`, wrong half included. 99 rules (62 UI); the ledger writes 184 questions.
+
 ### Added (four phone-layout gaps)
 - **F10: a field opens the keyboard for what it takes.** A card number, a code or a PIN takes `type="text"` with `inputmode="numeric"`, never `type="number"` (which drops a leading zero and scrolls with the wheel); an amount takes `inputmode="decimal"`; `autocomplete` says what the field is. `form-check` reports a field that states it takes digits or an amount (autocomplete, a digits-only pattern, its label) with no `inputmode`, and a code set as `type="number"` (`KEYBOARD`).
 - **Y5: an amount is one piece.** A sign, a currency, the figure and its unit never break across lines; the amount stays on one line at a size capped to fit its box. `layout-audit` reports any element whose whole text is one amount laid out on more than one line (`AMOUNT WRAP`).

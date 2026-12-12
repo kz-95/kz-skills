@@ -20,6 +20,7 @@ When the work also added one of these, run its check too:
 
 - A transition or an animation: `motion-check`
 - A dialog, or a confirm before a destructive action (give its opener `aria-haspopup="dialog"`): `modal-check`
+- A paid extra the person can tick, or a consent choice (H1): `form-check`
 
 ## Start from
 

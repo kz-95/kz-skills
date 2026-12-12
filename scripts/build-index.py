@@ -24,11 +24,11 @@ OUT = os.path.join(ROOT, "docs", "rule-index.md")
 
 CAT = {"D": "Fitting the design system", "L": "Layout, spacing and the mobile shell",
        "B": "Buttons and their explainers", "T": "Tables and columns", "F": "Forms and input",
-       "A": "Actions and feedback", "N": "Overlays and navigation", "Y": "Type, colour and theming",
+       "A": "Actions and feedback", "H": "Honest buying flows", "N": "Overlays and navigation", "Y": "Type, colour and theming",
        "M": "Motion", "G": "Diagrams", "P": "Performance and content", "X": "Accessibility and semantics",
        "K": "Copy", "V": "Verification", "S": "Standing rules", "C": "Charts and data"}
 # the reference page groups charts under one summary anchor
-ANCHOR = {"D": "d", "L": "l", "B": "b", "T": "t", "F": "f", "A": "a", "N": "n", "Y": "y", "M": "m", "G": "g",
+ANCHOR = {"D": "d", "L": "l", "B": "b", "T": "t", "F": "f", "A": "a", "H": "h", "N": "n", "Y": "y", "M": "m", "G": "g",
           "P": "p", "X": "x", "K": "k", "V": "v", "S": "summary", "C": "summary"}
 
 
@@ -50,7 +50,7 @@ def build():
            "[`chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md). To find a rule by the words of your task rather",
            "than its letter, use the keyword router, [`INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md).", "",
            "%d rules. Each category links to its live wrong/right samples." % total, ""]
-    for k in "DLBTFANYMGPXKVSC":
+    for k in "DLBTFAHNYMGPXKVSC":
         if k not in rules:
             continue
         out += ["## %s - %s" % (k, CAT[k]), "",

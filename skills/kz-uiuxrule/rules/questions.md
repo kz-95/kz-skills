@@ -103,6 +103,12 @@ fails when a rule has no question here or a question names no rule.
 | A3 | there is a clear or reset control | Does it clear everything it claims, with its label derived from what it clears? | read |
 | A4 | data loads, can be empty, fail or be denied | Is every applicable state shipped: loading, empty, error, partial, overflow, no permission? | read |
 
+## H - Honest buying flows
+
+| ID | Applies when | Question (yes = holds) | Check |
+|---|---|---|---|
+| H1 | the screen sells, charges, subscribes or asks consent | Does every extra that costs money (add-on, insurance, donation, upgrade) start unticked, and does refusing sit beside accepting, the same size, in the same number of steps? | form-check PRETICK, UNEVEN |
+
 ## N - Overlays and navigation
 
 | ID | Applies when | Question (yes = holds) | Check |

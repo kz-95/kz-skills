@@ -40,6 +40,7 @@ scoped out by anything.
 | chart, graph, plot, axis, legend, series, KPI, dashboard, data viz, timeline, funnel | Charts | [packs/chart.md](../packs/chart.md), then [C](#c-charts-and-data) |
 | form, input, field, validation, required, submit, draft, wizard, steps, regex, pattern, email, phone, postcode, quantity, price, calculator, math, textarea, select on focus, typing, keyboard closes, caret jumps, screen jumps, zoom on focus, re-render | Forms | [packs/form.md](../packs/form.md), then [F](#f-forms-and-input) |
 | button, delete, remove, clear, reset, save, toast, undo, confirm, loading, progress, hover, halo, clickable, affordance | Actions | [packs/feedback.md](../packs/feedback.md), then [A](#a-actions-and-feedback) |
+| checkout, payment, pricing, subscription, upgrade, add-on, donation, pre-ticked, cookie banner, consent, opt-in | Honest buying flows | [packs/form.md](../packs/form.md) (a consent banner: [packs/overlay.md](../packs/overlay.md)), then [H](#h-honest-buying-flows) |
 | modal, dialog, dropdown, popover, tooltip, sheet, drawer, menu, tab, route, back, deep link | Overlays and navigation | [packs/overlay.md](../packs/overlay.md), then [N](#n-overlays-and-navigation) |
 | layout, responsive, breakpoint, mobile, phone, safe area, bottom bar, scroll, overflow, column, horizontal, sideways, timeline, kanban, carousel, strip, stepper | Layout | [packs/layout.md](../packs/layout.md), then [L](#l-layout-spacing-and-the-mobile-shell) |
 | colour, contrast, dark mode, theme, token, font, typography, size, spacing, shadow, elevation, palette, status colour, accent | Type, colour, theming | [packs/theme.md](../packs/theme.md), then [Y](#y-type-colour-and-theming) |
@@ -113,6 +114,16 @@ is not a button), B4 (everything that acts answers the pointer with the same hal
 **Read:** Appendix B (action feedback, toast anatomy, position, stacking).
 **The trap:** the toast that reports more than the action did (A3), and re-adding a toast
 that is already on screen instead of counting it (A2).
+
+## H. Honest buying flows
+
+**Rules:** H1 (in a buying flow nothing that costs money is chosen for the user, and refusing sits
+beside accepting, the same size, in the same number of steps), plus the F rules for the checkout
+form itself, N1 when consent is asked in a modal, and Y5 for every price.
+**Check:** `../../kz-uicheck/checks/form-check.js` (`PRETICK` fails a box ticked on load whose label
+or row carries a price; `UNEVEN` is an advisory for an Accept, Allow or Agree with no equal Reject beside it).
+**The trap:** an extra ticked "for convenience" that the total quietly includes, and a cookie banner
+whose only way to say no is "Manage options".
 
 ## N. Overlays and navigation
 

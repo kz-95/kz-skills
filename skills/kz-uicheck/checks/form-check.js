@@ -1,4 +1,4 @@
-/* form-check.js - paste into the browser console on any page (rules F1, F2, F10).
+/* form-check.js - paste into the browser console on any page (rules F1, F2, F10, H1).
 
    Reads every form's fields, then exercises them the way a person would, and reports:
 
@@ -14,6 +14,11 @@
      NOCOUNT    (advisory) that submit did not say how many fields are missing. (F1)
      REQMARK    (advisory) a required field's label does not say so, or an optional one is not marked optional
                 in a form that has required ones. (F1)
+     PRETICK    a checkbox or switch ticked on load whose label or row carries a price ("+$4.99", "RM 12",
+                "5 EUR"): an extra that costs money, chosen for the person before they touched it. (H1)
+     UNEVEN     (advisory) an Accept, Allow or Agree control with no Reject, Decline or "Necessary only"
+                beside it, or one under half its size: refusing takes a detour. Consent words only, so
+                "Sign in" beside "Create account" is never read as a yes and a no. (H1)
 
    It types into and leaves fields, and attempts one submit per form with its required fields empty (the
    submit is cancelled so nothing is sent, but the page's own handler runs). Run it on a fresh page, and
@@ -61,6 +66,38 @@
   var freeze = document.createElement('style');
   freeze.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
   document.head.appendChild(freeze);
+
+  /* ---- H1: a buying flow chooses nothing that costs money, and no sits beside yes ----------------
+     Read before anything below types or submits, so a ticked box here is ticked on load. */
+  var money = /[$\u20ac\u00a3\u00a5\u20b9]\s?\d|\d\s?[\u20ac\u00a3]|\b(RM|USD|EUR|GBP|MYR|SGD|AUD|CAD|JPY|INR)\s?\d|\d\s?(USD|EUR|GBP|MYR|SGD|AUD|CAD|JPY|INR)\b/;
+  function flat(el) { return el ? (el.innerText || el.value || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : ''; }
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="checkbox"], [role="switch"]'), function (c) {
+    var on = c.tagName === 'INPUT' ? c.checked : c.getAttribute('aria-checked') === 'true';
+    var lab = (c.labels && c.labels[0]) || null;
+    if (!on || c.disabled || skipped(c) || !(visible(c) || (lab && visible(lab)))) { return; }
+    /* the option's own row: a box that also holds another control is the form, and its total is not this option's price */
+    var row = c.closest('li, tr, [role="row"], [role="listitem"]') || c.parentElement;
+    if (row && row.querySelectorAll('input, select, textarea, button, a[href], [role="switch"], [role="button"]').length > 1) { row = null; }
+    if (money.test(labelText(c) + ' ' + flat(row) + ' ' + (c.tagName === 'INPUT' ? '' : flat(c)))) {
+      problems.push('PRETICK | ' + name(c) + ' | ticked on load, and it costs money: "' + (flat(lab) || flat(row) || labelText(c)) + '" (start it unticked; the person adds it)');
+    }
+  });
+  var ctls = Array.prototype.filter.call(document.querySelectorAll('button, a[href], [role="button"], input[type="submit"], input[type="button"]'), function (el) { return visible(el) && !skipped(el); });
+  var yes = /^(i\s+)?(accept|allow|agree)\b/i;
+  var no = /^(reject|decline|deny|refuse|disagree|no,? thanks?|no thank you|don.?t allow|do not allow|continue without)\b|\b(necessary|essential)\b.*\bonly\b|\bonly\b.*\b(necessary|essential)\b/i;
+  function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
+  ctls.filter(function (a) { var t = flat(a); return t.length <= 40 && yes.test(t) && !no.test(t); }).forEach(function (a) {
+    /* beside it: the nearest box round it that holds another control (its row, else the banner) */
+    var box = a.parentElement;
+    while (box && box !== document.body && !ctls.some(function (el) { return el !== a && box.contains(el); })) { box = box.parentElement; }
+    var nos = ctls.filter(function (el) { return box && box.contains(el) && no.test(flat(el)); }).sort(function (x, y) { return area(y) - area(x); });
+    if (!nos.length) {
+      advisory.push('UNEVEN | "' + flat(a) + '" | no reject or decline control beside it, so refusing takes a detour (put "Reject all" beside it, the same size)');
+    } else if (area(nos[0]) < 0.5 * area(a)) {
+      advisory.push('UNEVEN | "' + flat(a) + '" vs "' + flat(nos[0]) + '" | the refusal is ' + Math.round(100 * area(nos[0]) / area(a)) + '% of the size of the acceptance (make them equals)');
+    }
+  });
+  /* ---- end H1 ---------------------------------------------------------------------------------- */
 
   var forms = Array.prototype.filter.call(document.querySelectorAll('form'), function (f) { return visible(f) && !skipped(f); });
   /* fields that sit in no <form> (a search box, a field wired by script) are checked as one group: they
