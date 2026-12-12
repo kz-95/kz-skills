@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
@@ -853,6 +853,24 @@
     ok('L4', /0px [1-9]/.test(cs(good).boxShadow), 'the right-hand shadow has no vertical offset');
     ok('L4 (wrong sample)', /0px 0px/.test(cs(bad2).boxShadow),
        'the wrong sample gained an offset, so it no longer shows a halo');
+  })();
+
+  /* ---- L4: a raised surface differs from its ground, in both themes ------- */
+  (function () {
+    var root = document.documentElement, was = root.getAttribute('data-theme');
+    function bg(el) { return cs(el).backgroundColor; }
+    ['light', 'dark'].forEach(function (t) {
+      root.setAttribute('data-theme', t);
+      var good = $('l4FlatGood'), wrong = $('l4FlatBad');
+      Array.prototype.forEach.call(good.querySelectorAll('.lift'), function (c) {
+        ok('L4', bg(c) !== bg(good) && cs(c).boxShadow !== 'none', t + ': a right-hand card is the colour of its ground, so only its shadow lifts it');
+      });
+      Array.prototype.forEach.call(wrong.querySelectorAll('.lift'), function (c) {
+        ok('L4 (wrong sample)', bg(c) === bg(wrong) && cs(c).boxShadow !== 'none',
+           t + ': the wrong card no longer matches its ground or lost its shadow, so it shows nothing');
+      });
+    });
+    if (was === null) { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', was); }
   })();
 
   /* ---- L6: bounded beside a neighbour ------------------------------------- */

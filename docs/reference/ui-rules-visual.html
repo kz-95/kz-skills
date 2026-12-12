@@ -1114,6 +1114,11 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .e1{box-shadow:0 1px 2px rgba(0,0,0,.28)}
 .e2{box-shadow:0 3px 8px rgba(0,0,0,.30)}
 .e3{box-shadow:0 10px 24px rgba(0,0,0,.34)}
+/* L4 in the dark: the same shadow on a card the colour of its ground, and on one a step lighter */
+.fd-ground{background:var(--bg);border-radius:var(--r);padding:var(--s4)}
+.fd-ground .lift:last-child{margin-bottom:0}
+.fd-flat{background:var(--bg)}
+.fd-lit{background:var(--surface)}
 .sidebyside{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:start}
 .pane h3{margin:0 0 var(--s2);font-size:12px}
 .loglist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
@@ -1666,6 +1671,31 @@ section[id]{scroll-margin-top:56px}
       <p class="note">One direction for the offset, blur growing with the distance, and
       three named roles rather than three numbers. The role is what a component asks for,
       so a new component cannot invent a fourth shadow.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: raised by a shadow alone</div>
+      <div class="body">
+        <div class="fd-ground" id="l4FlatBad" data-contrast-check="skip">
+          <div class="lift e2 fd-flat">Order #4821</div>
+          <div class="lift e2 fd-flat">Order #4790</div>
+        </div>
+      </div>
+      <p class="note">The cards are the colour of the ground and only the shadow lifts
+      them. Switch to the dark theme: a shadow cannot be seen on a dark ground, so the
+      cards go with it.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the surface differs from its ground</div>
+      <div class="body">
+        <div class="fd-ground" id="l4FlatGood">
+          <div class="lift e2 fd-lit">Order #4821</div>
+          <div class="lift e2 fd-lit">Order #4790</div>
+        </div>
+      </div>
+      <p class="note">The same shadow on a surface a step lighter than its ground, in both
+      themes. The shadow adds to the lift; it does not carry it.</p>
     </div>
   </div>
 </section>
