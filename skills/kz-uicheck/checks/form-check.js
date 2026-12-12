@@ -1,4 +1,4 @@
-/* form-check.js - paste into the browser console on any page (rules F1, F2, F10, H1).
+/* form-check.js - paste into the browser console on any page (rules F1, F2, F7, F10, H1).
 
    Reads every form's fields, then exercises them the way a person would, and reports:
 
@@ -19,6 +19,8 @@
      UNEVEN     (advisory) an Accept, Allow or Agree control with no Reject, Decline or "Necessary only"
                 beside it, or one under half its size: refusing takes a detour. Consent words only, so
                 "Sign in" beside "Create account" is never read as a yes and a no. (H1)
+     REFUSEDFORMAT  a phone (type="tel") or card number (autocomplete="cc-number") field takes the bare digits
+                but refuses the same digits written with spaces, dashes or brackets. Strip them, then check. (F7)
 
    It types into and leaves fields, and attempts one submit per form with its required fields empty (the
    submit is cancelled so nothing is sent, but the page's own handler runs). Run it on a fresh page, and
@@ -195,6 +197,47 @@
       }
     }
   }
+
+  /* ---- REFUSEDFORMAT (F7): a phone or card number field takes the digits as people write them ----
+     Each value is typed key by key (a key the field cancels is a filter at work, not a refusal), then
+     the field is left; refused means :invalid or aria-invalid="true". The field is compared with itself,
+     so any country works: one that refuses the bare digits too is not judged here, and nothing asks a
+     field to be strict. The value and aria-invalid are put back. */
+  await (async function refusedFormat() {
+    var TRIES = { tel: ['4155550123', '(415) 555-0123', '415-555-0123', '415 555 0123'],
+                  card: ['4242424242424242', '4242 4242 4242 4242', '4242-4242-4242-4242'] };
+    var numbers = Array.prototype.filter.call(document.querySelectorAll('input[type="tel"], input[autocomplete~="cc-number" i]'), function (el) {
+      return visible(el) && !skipped(el) && !el.disabled && !el.readOnly;
+    });
+    for (var i = 0; i < numbers.length; i++) {
+      var el = numbers[i], tries = el.type === 'tel' ? TRIES.tel : TRIES.card;
+      var was = el.value, wasInvalid = el.getAttribute('aria-invalid'), refused = [];
+      for (var t = 0; t < tries.length; t++) {
+        el.focus({ preventScroll: true });
+        setValue(el, '');
+        for (var c = 0; c < tries[t].length; c++) {
+          var ch = tries[t][c];
+          if (el.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true, cancelable: true })) &&
+              el.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: ch, bubbles: true, cancelable: true }))) {
+            setValue(el, el.value + ch);
+          }
+        }
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        el.blur();
+        if (!document.hasFocus()) { el.dispatchEvent(new FocusEvent('blur')); el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); }
+        await wait(60);
+        var no = el.matches(':invalid') || el.getAttribute('aria-invalid') === 'true';
+        if (no && t === 0) { break; }
+        if (no) { refused.push(tries[t]); }
+      }
+      setValue(el, was);
+      if (wasInvalid === null) { el.removeAttribute('aria-invalid'); } else { el.setAttribute('aria-invalid', wasInvalid); }
+      if (refused.length) {
+        problems.push('REFUSEDFORMAT | ' + name(el) + ' | takes ' + tries[0] + ' but refuses ' + refused.join(', ') +
+                      ': strip spaces, dashes and brackets before checking, never reject them (F7)');
+      }
+    }
+  })();
 
   freeze.remove();
   if (problems.length) {

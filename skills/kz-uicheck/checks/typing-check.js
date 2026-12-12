@@ -21,13 +21,16 @@
    result showing before typing ("a" when none shows). The results are the items of the list or
    table the field controls, or else the nearest one around it, when the typing redrew it and
    the item holds the query; a "No matching..." row is not a result. A result is marked when an
-   element inside it holds only typed letters: a <mark>,
-   or a <b> or <span> doing its job. Anything Enter changes - the page, the address, the focus,
-   the value, a submit - is an answer; a navigation it starts is cancelled, so the check lives.
+   element inside it holds only typed letters: a <mark>, or a <b> or <span> doing its job.
+   Anything Enter changes - the page, the address, the focus, the value, a submit - is an
+   answer; a navigation it starts is cancelled, so the check lives.
+
    Why the middle: typing at the end hides the caret defect, because "jumped to the end"
-   and "stayed at the end" look the same. Why the native value setter: frameworks that
-   track the last value they rendered ignore a plain `el.value = ...`, and the check would
-   then test nothing.
+   and "stayed at the end" look the same. An empty field is filled first - a phone number in
+   a tel field, else a word, an email, a web address or digits, whichever its own type and
+   pattern accept first - because three characters are too few for a live formatter to act
+   on. Why the native value setter: frameworks that track the last value they rendered
+   ignore a plain `el.value = ...`, and the check would then test nothing.
 
    It restores every value it touched. Returns a promise of the problem list, and logs it.
    No requestAnimationFrame: a background tab never paints, and a wait on a frame that
@@ -77,6 +80,20 @@
     el.focus();
     if (!document.hasFocus()) { el.dispatchEvent(new FocusEvent('focus')); }  /* lesson 19 */
     await wait(60);                                   /* let a focus handler (F5) finish */
+    if (!el.value) {
+      /* '123' alone is too short for a live formatter to act on, so CARET could never fire: fill
+         the field first with what its own type and pattern accept, the way a number already typed
+         is edited, and type into the middle of that */
+      var seeds = el.type === 'tel' ? ['4155550123'] : ['sample', 'name@example.com', 'https://example.com', '12345', '4155550123'];
+      var seed = seeds[0];
+      for (var s = 0; s < seeds.length; s++) {
+        setValue.call(el, seeds[s]);
+        if (!el.validity.patternMismatch && !el.validity.typeMismatch) { seed = seeds[s]; break; }
+      }
+      setValue.call(el, seed);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: seed }));
+      await wait(60);
+    }
     var start = el.value;
     var pos = Math.min(1, start.length);              /* inside the value, not at its end */
     try { el.setSelectionRange(pos, pos); } catch (e) { continue; }

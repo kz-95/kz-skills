@@ -2633,12 +2633,15 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
         <span class="chip" id="f7b-email-out"></span>
         <label class="fld"><span>Postcode</span><input type="text" id="f7b-post" value="123456"></label>
         <span class="chip" id="f7b-post-out"></span>
-        <label class="fld"><span>Phone</span><input type="text" id="f7b-phone" value="012-345 6789"></label>
+        <label class="fld"><span>Phone</span><input type="tel" id="f7b-phone" value="012-345 6789"></label>
         <span class="chip" id="f7b-phone-out"></span>
+        <label class="fld"><span>Card number</span><input type="text" inputmode="numeric" id="f7b-card" value="4242 4242 4242 4242" autocomplete="cc-number"></label>
+        <span class="chip" id="f7b-card-out"></span>
       </div>
       <p class="note">A letters-only name pattern turns away a real surname; a copied email
       pattern turns away a real address; an unanchored <code>\d{5}</code> lets a sixth digit
-      through; and a phone number is rejected for its dashes. Every verdict here is wrong.</p>
+      through; and a phone or card number is rejected for its spaces and dashes, which
+      <code>form-check.js</code> reports as <code>REFUSEDFORMAT</code>. Every verdict here is wrong.</p>
     </div>
     <div class="demo right">
       <div class="tag">Right: one anchored pattern, after normalising</div>
@@ -2651,11 +2654,13 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
         <span class="chip" id="f7g-post-out"></span>
         <label class="fld"><span>Phone</span><input type="tel" id="f7g-phone" value="012-345 6789" autocomplete="tel"></label>
         <span class="chip" id="f7g-phone-out"></span>
+        <label class="fld"><span>Card number</span><input type="text" inputmode="numeric" id="f7g-card" value="4242 4242 4242 4242" autocomplete="cc-number"></label>
+        <span class="chip" id="f7g-card-out"></span>
       </div>
-      <p class="note">The same four values. The real ones pass; the postcode, which really
+      <p class="note">The same five values. The real ones pass; the postcode, which really
       is a digit too long, is refused with the reason. Edit any field and leave it: the
-      verdict is given on leaving (F2), and the phone is checked with its punctuation
-      removed, not rejected for it.</p>
+      verdict is given on leaving (F2), and the phone and the card are checked with their
+      spaces, dashes and brackets removed, not rejected for them.</p>
     </div>
   </div>
 </section>
@@ -2689,6 +2694,30 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">The same data. The field comes first and is never redrawn; the count
       and the list below it change, and nothing above the field does. Type a word, delete
       it, type in the middle of it - the caret stays where you put it.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong" data-typing-check="skip">
+      <div class="tag">Wrong: the formatter throws the caret to the end</div>
+      <div class="body">
+        <label class="fld"><span>Phone</span>
+          <input type="tel" id="f8FmtBad" autocomplete="tel"></label>
+      </div>
+      <p class="note">Type <code>0123456789</code>, click just after the first
+      <code>1</code> and type <code>9</code>. The number is grouped as it is typed, and every
+      keystroke writes it back whole, so the caret lands at the end and the next digit goes
+      there, not where you were. <code>typing-check.js</code> fills an empty field first, so
+      it reports this as <code>CARET</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: grouped as typed, the caret stays put</div>
+      <div class="body">
+        <label class="fld"><span>Phone</span>
+          <input type="tel" id="f8FmtGood" autocomplete="tel"></label>
+      </div>
+      <p class="note">The same grouping. It writes the value only when it differs, and puts
+      the caret back after as many digits as it followed, so an edit in the middle stays in
+      the middle.</p>
     </div>
   </div>
 </section>
@@ -12585,14 +12614,17 @@ document.getElementById('v3Run').onclick = function () {
     post:  { norm: function (v) { return v.trim().toUpperCase(); }, re: /^\d{5}$/,
              need: 'is five digits', typed: /[^0-9]/g },
     phone: { norm: function (v) { return v.replace(/[\s\-().]/g, ''); }, re: /^\+?\d{7,15}$/,
-             need: 'is 7 to 15 digits', typed: /[^0-9+\s\-().]/g }
+             need: 'is 7 to 15 digits', typed: /[^0-9+\s\-().]/g },
+    card:  { norm: function (v) { return v.replace(/[\s-]/g, ''); }, re: /^\d{13,19}$/,
+             need: 'is 13 to 19 digits', typed: /[^0-9\s-]/g }
   };
   /* the patterns this rule exists to stop: strict, copied, unanchored, un-normalised */
   var WRONG = {
     name:  /^[A-Za-z ]+$/,
     email: /^[a-z0-9._]+@[a-z]+\.[a-z]{2,3}$/,
     post:  /\d{5}/,
-    phone: /^\d{10,11}$/
+    phone: /^\d{10,11}$/,
+    card:  /^\d{16}$/
   };
   Object.keys(RIGHT).forEach(function (k) {
     var g = document.getElementById('f7g-' + k), gOut = document.getElementById('f7g-' + k + '-out');
@@ -12604,7 +12636,9 @@ document.getElementById('v3Run').onclick = function () {
       gOut.textContent = ok ? 'accepted' : 'refused - ' + r.need;
     }
     function judgeWrong() {
-      bOut.textContent = WRONG[k].test(b.value) ? 'accepted' : 'refused - invalid';
+      var ok = WRONG[k].test(b.value);
+      if (ok) { b.removeAttribute('aria-invalid'); } else { b.setAttribute('aria-invalid', 'true'); }
+      bOut.textContent = ok ? 'accepted' : 'refused - invalid';
     }
     if (r.typed) {
       g.addEventListener('input', function () {
@@ -12677,6 +12711,27 @@ document.getElementById('v3Run').onclick = function () {
   }
   good.addEventListener('input', renderGood);
   renderGood();
+})();
+
+/* F8, a live formatter: both group the digits as typed (012-345 6789). The wrong one writes the
+   value back on every keystroke, so the caret goes to the end; the right one writes it only when
+   it differs, then puts the caret back after as many digits as it followed. */
+(function () {
+  function group(v) {
+    var d = v.replace(/\D/g, '').slice(0, 11);
+    return d.length > 6 ? d.slice(0, 3) + '-' + d.slice(3, 6) + ' ' + d.slice(6) :
+      d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  }
+  var bad = document.getElementById('f8FmtBad'), good = document.getElementById('f8FmtGood');
+  bad.addEventListener('input', function () { bad.value = group(bad.value); });
+  good.addEventListener('input', function () {
+    var out = group(good.value);
+    if (out === good.value) { return; }
+    var digits = good.value.slice(0, good.selectionStart).replace(/\D/g, '').length, at = 0;
+    for (var seen = 0; at < out.length && seen < digits; at++) { if (/\d/.test(out[at])) { seen++; } }
+    good.value = out;
+    good.setSelectionRange(at, at);
+  });
 })();
 
 

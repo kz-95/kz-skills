@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
@@ -511,8 +511,8 @@
       return $(id + '-out').textContent;
     }
     var real = { name: "O'Brien", email: 'ana+quotes@shop.my', post: '50450',
-                 phone: '012-345 6789' };
-    var miss = { name: '   ', email: 'ana@shop', post: '504501', phone: '012' };
+                 phone: '012-345 6789', card: '4242 4242 4242 4242' };
+    var miss = { name: '   ', email: 'ana@shop', post: '504501', phone: '012', card: '4242 4242' };
     Object.keys(real).forEach(function (k) {
       ok('F7', verdict('f7g-' + k, real[k]) === 'accepted', k + ' refused a real value: ' + real[k]);
       ok('F7', verdict('f7g-' + k, miss[k]).indexOf('refused - ') === 0,
@@ -527,9 +527,32 @@
     ok('F7 (wrong sample)', verdict('f7b-email', 'ana+quotes@shop.my') !== 'accepted', 'wrong email pattern now accepts');
     ok('F7 (wrong sample)', verdict('f7b-post', '123456') === 'accepted', 'wrong postcode pattern is now anchored');
     ok('F7 (wrong sample)', verdict('f7b-phone', '012-345 6789') !== 'accepted', 'wrong phone pattern now normalises');
+    ok('F7 (wrong sample)', verdict('f7b-card', '4242 4242 4242 4242') !== 'accepted', 'wrong card pattern now normalises');
     /* leave the page as it loads */
     verdict('f7g-name', "O'Brien"); verdict('f7g-email', 'ana+quotes@shop.my');
     verdict('f7g-post', '123456'); verdict('f7g-phone', '012-345 6789');
+    verdict('f7g-card', '4242 4242 4242 4242');
+  })();
+
+  /* ---- F7 separators (form-check REFUSEDFORMAT): the right phone and card take every way
+     people write the same digits; the wrong ones (opted out of form-check) must still take the
+     bare digits and refuse a written form, or the pair shows nothing ---------------------- */
+  (function () {
+    var TRIES = { phone: ['4155550123', '(415) 555-0123', '415-555-0123', '415 555 0123'],
+                  card: ['4242424242424242', '4242 4242 4242 4242', '4242-4242-4242-4242'] };
+    function refused(el, v) {
+      el.value = v;
+      el.dispatchEvent(new Event('input'));
+      el.dispatchEvent(new Event('change'));
+      return el.matches(':invalid') || el.getAttribute('aria-invalid') === 'true';
+    }
+    Object.keys(TRIES).forEach(function (k) {
+      var g = $('f7g-' + k), b = $('f7b-' + k), gv = g.value, bv = b.value;
+      TRIES[k].forEach(function (v) { ok('F7', !refused(g, v), 'the right ' + k + ' refused ' + v); });
+      ok('F7 (wrong sample)', !refused(b, TRIES[k][0]) && TRIES[k].slice(1).every(function (v) { return refused(b, v); }),
+         'the wrong ' + k + ' no longer takes ' + TRIES[k][0] + ' and refuses it written with separators, so REFUSEDFORMAT has nothing to show');
+      refused(g, gv); refused(b, bv);
+    });
   })();
 
   /* ---- F8: typing is never interrupted (the full sweep is typing-check.js) -- */
@@ -555,6 +578,27 @@
     ok('F8 (wrong sample)', !b.isConnected, 'the wrong sample no longer rebuilds its field');
     var b2 = $('f8Bad');
     set.call(b2, ''); b2.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  })();
+
+  /* ---- F8 live formatter (typing-check CARET, on a field it fills first): a digit typed into
+     the middle of a grouped number stays where it was typed on the right; the wrong one (opted
+     out of typing-check) must still throw the caret to the end ---------------------------- */
+  (function () {
+    function edit(el) {
+      el.value = '4155550123'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      var v = el.value;
+      el.value = v.slice(0, 1) + '9' + v.slice(1);
+      el.setSelectionRange(2, 2);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '9' }));
+      var res = { value: el.value, at: el.selectionStart };
+      el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true }));
+      return res;
+    }
+    var g = edit($('f8FmtGood')), b = edit($('f8FmtBad'));
+    ok('F8', g.value === '491-555 50123' && g.at === 2,
+       'the right formatter gave ' + g.value + ' with the caret at ' + g.at + ', not 491-555 50123 at 2');
+    ok('F8 (wrong sample)', b.value === '491-555 50123' && b.at === b.value.length,
+       'the wrong formatter no longer throws the caret to the end (' + b.value + ', caret ' + b.at + ')');
   })();
 
   /* ---- B4: the halo is one cue, on state, and never moves the item -------------

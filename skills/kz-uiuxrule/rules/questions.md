@@ -89,7 +89,7 @@ fails when a rule has no question here or a question names no rule.
 | F4 | a field takes text written in lines | Is the field more than one line high, growing as typed to a cap? | read |
 | F5 | a field takes digits only | Does entering the field select its value? | read |
 | F6 | a field holds an amount | Does the field accept the arithmetic that produces it (`12*24`)? | read |
-| F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | read |
+| F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | form-check REFUSEDFORMAT; read |
 | F8 | there is a field | Can typing go on without the field being rebuilt, its caret moving, the field moving, or the page zooming? | typing-check REBUILT, CARET, MOVED, ZOOM |
 | F9 | a form has several single-line fields | Does Enter move to the next field, with only the last one submitting? | typing-check ENTER, DEADENTER |
 | F10 | a field takes digits or an amount (a card number, a code, a PIN, a price, a quantity) | Does each such field open the number pad (inputmode numeric or decimal, never type=number for a code) and say what it is in autocomplete? | form-check KEYBOARD |
