@@ -37,7 +37,7 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | F8 | Typing never rebuilds the field, moves its caret, moves it on screen or zooms (inputs 16px or more on a phone). | `typing-check` `REBUILT`, `CARET`, `MOVED`, `ZOOM`, at 375px. |
 | F9 | Enter moves to the next field; only the last submits. | `typing-check` `ENTER`. |
 | F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. | `form-check` `KEYBOARD`. |
-| N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`. |
+| N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger; the backdrop closes it only when press and release both land on it. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`, `DRAGOUT`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
 | V3 | The layout holds at 375px with touch: nothing overflows, clips or overlaps (text into text included); tap targets are 44px; a bottom bar never covers the last row (L8); prose stays under 75 characters a line, capped in `em` (Y1). | `layout-audit` `OVERFLOW`, `CLIPPED`, `TEXT OVERLAP`, `SMALL TOUCH TARGET`, `BAR COVERS`, `LONG LINE`. |
 | L5 | Controls in one row share one height. | `layout-audit` `RAGGED ROW`. |

@@ -4,6 +4,12 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (modal drag-out)
+- **N1: a press that starts inside a modal never closes it.** The backdrop closes a modal, dialog, sheet or drawer only when both the press and the release land on it; a plain `click` with `target === backdrop` also fires when someone selects text or drags a slider inside and lets go outside, and the work in the box is lost. Appendix N says how (remember where `pointerdown` began), and outside-click popovers judge the press the same way. `modal-check` reports it as `DRAGOUT`; a wrong/right pair on the reference page, asserted in `rules-check.js`. The reference page's scroll unlock no longer fires for one dialog while the next is open.
+
+### Changed (docs sweep)
+- `kz-flashrule`'s N1 line and the N1 ledger question name the drag-out and `DRAGOUT`. The drag-out wrong sample locks the scroll like the right one, so it fails only `DRAGOUT`, not `SCROLL` too. The README's measured section says which skills it measured (type routing, November 2026) rather than "the current skills"; `kz-crew021` no longer quotes a version number the repository never had.
+
 ### Added (four phone-layout gaps)
 - **F10: a field opens the keyboard for what it takes.** A card number, a code or a PIN takes `type="text"` with `inputmode="numeric"`, never `type="number"` (which drops a leading zero and scrolls with the wheel); an amount takes `inputmode="decimal"`; `autocomplete` says what the field is. `form-check` reports a field that states it takes digits or an amount (autocomplete, a digits-only pattern, its label) with no `inputmode`, and a code set as `type="number"` (`KEYBOARD`).
 - **Y5: an amount is one piece.** A sign, a currency, the figure and its unit never break across lines; the amount stays on one line at a size capped to fit its box. `layout-audit` reports any element whose whole text is one amount laid out on more than one line (`AMOUNT WRAP`).

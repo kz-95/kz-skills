@@ -11265,7 +11265,7 @@ function n1Lock() {
 }
 function n1Unlock() {
   /* `close` lands a frame late: if the next N1 dialog is already up, its lock stays */
-  if (document.querySelector('#n1Good[open], #n1DragGood[open]')) { return; }
+  if (document.querySelector('#n1Good[open], #n1DragGood[open], #n1DragBad[open]')) { return; }
   document.body.style.overflow = '';
   document.body.style.paddingRight = '';
 }
@@ -11292,7 +11292,10 @@ document.getElementById('n1GoodOpen').onclick = function () {
    wrong one trusts that click; the right one also asks where the press began. */
 (function () {
   var bad = document.getElementById('n1DragBad'), good = document.getElementById('n1DragGood'), downOnBackdrop = false;
-  document.getElementById('n1DragBadOpen').onclick = function () { bad.showModal(); };
+  /* the wrong one locks the scroll too, so the drag-out is the only thing it gets wrong */
+  document.getElementById('n1DragBadOpen').onclick = function () { n1Lock(); bad.showModal(); };
+  new MutationObserver(function () { if (!bad.open) { n1Unlock(); } })
+    .observe(bad, { attributes: true, attributeFilter: ['open'] });
   document.getElementById('n1DragGoodOpen').onclick = function () { n1Lock(); good.showModal(); };
   new MutationObserver(function () { if (!good.open) { n1Unlock(); } })
     .observe(good, { attributes: true, attributeFilter: ['open'] });
