@@ -64,6 +64,7 @@ token, and use the token.
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Anything arriving or leaving: a panel, a toast, a press |
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen moving to a new place |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | A sheet or drawer that follows a finger |
+| `--ease-spring` | `linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1)` | Only for a style that chose bounce; never the default. A damped spring (damping ratio 0.8) that runs about 1.5% past the mark and settles, tuned for 500ms. Check: `motion-check.js` `BOUNCE`, an advisory for any curve more than 5% past its end |
 | `linear` | - | Constant motion only: a progress bar, a marquee, a hold-to-confirm fill |
 
 The names are a convention, not a requirement: a project with its own motion tokens keeps

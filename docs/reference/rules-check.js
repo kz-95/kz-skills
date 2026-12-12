@@ -5,7 +5,7 @@
    A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
-   motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
+   motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
    stacked lines, a line behind a box, a plate on its line or under a box, the key's
    place, the narrow-screen width, the box and accent budget, the figure's name).
 
@@ -1356,6 +1356,43 @@
         }, 60);
       }, 450);
     });
+  })();
+
+  /* ---- Motion appendix: morph, don't swap (focus-check LOSTFOCUS, PUSHED) and the spring (motion-check
+     BOUNCE). Each Copy is pressed from the keyboard: the right one keeps focus, its width and Share's
+     place; the wrong one (opted out of focus-check) must still drop focus and push Share. */
+  (function () {
+    if (!$('mmGood')) { bad('Morph', 'the morph pair is missing'); return; }
+    function press(id, share) {
+      var b = $(id), row = $(share).parentElement;
+      function x() { return $(share).getBoundingClientRect().left - row.getBoundingClientRect().left; }
+      var x0 = x(), w0 = b.getBoundingClientRect().width;
+      b.focus(); b.click();
+      var r = { kept: document.activeElement === b, width: Math.abs(b.getBoundingClientRect().width - w0), moved: Math.abs(x() - x0) };
+      b.blur();
+      return r;
+    }
+    var g = press('mmGood', 'mmGoodShare');
+    ok('Morph', g.kept, 'pressing the right Copy moved focus off it');
+    ok('Morph', g.width <= 1 && g.moved <= 1, 'the right Copy changed width by ' + g.width.toFixed(1) + 'px and moved Share ' + g.moved.toFixed(1) + 'px');
+    if ($('mmGood')) { $('mmGood').removeAttribute('data-done'); }   /* back to Copy */
+    var w = press('mmBad', 'mmBadShare');
+    ok('Morph (wrong sample)', !w.kept && w.moved > 1, 'the wrong Copy no longer drops focus and pushes Share (moved ' + w.moved.toFixed(1) + 'px)');
+
+    /* the spring: the right dot's curve runs about 1.5% past its end, the wrong one more than 5% */
+    function overshoot(t) {
+      var top = 1, m = /cubic-bezier\(([^)]*)\)/.exec(t);
+      if (m) {
+        var p = m[1].split(',').map(parseFloat);
+        for (var s = 0; s <= 100; s++) { var u = s / 100; top = Math.max(top, 3 * (1 - u) * (1 - u) * u * p[1] + 3 * (1 - u) * u * u * p[3] + u * u * u); }
+      } else if (/^linear\(/.test(t)) {
+        t.slice(7, -1).split(',').forEach(function (stop) { top = Math.max(top, parseFloat(stop) || 0); });
+      }
+      return top - 1;
+    }
+    var og = overshoot(cs($('msGood')).transitionTimingFunction), ob = overshoot(cs($('msBad')).transitionTimingFunction);
+    ok('Spring', og > 0.01 && og <= 0.05, 'the right dot runs ' + (og * 100).toFixed(1) + '% past its end, not the spring token\'s 1.5%');
+    ok('Spring (wrong sample)', ob > 0.05, 'the wrong dot runs only ' + (ob * 100).toFixed(1) + '% past its end, so it shows no bounce');
   })();
 
   /* ---- G1-G10: section G, each wrong diagram still shows its defect and each right one does not ----

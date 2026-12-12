@@ -1248,6 +1248,8 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 /* ---- section M samples. The wrong halves carry data-motion-check="skip" so
    motion-check.js reads the page clean; rules-check.js asserts they still fail. */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
+/* the appendix's spring: damping 0.8, about 1.5% past the mark, tuned for 500ms */
+:root{--ease-spring:linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1)}
 .mo-stage{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
 .mo-pal{position:absolute;left:0;right:0;top:44px;border:1px solid var(--line);border-radius:var(--r);
   background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:var(--s2) var(--s3);
@@ -1283,6 +1285,22 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 .mo-tip[data-show="1"]{opacity:1}
 .mo-tip[data-instant="1"]{transition:none}
 .mo-tipwrap{position:relative;padding-top:40px}
+/* morph, don't swap: both labels in one grid cell, so the button is as wide as the longer one */
+.mo-row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.mo-done{display:inline-flex;align-items:center;height:var(--ctl);padding:0 var(--s3);font-size:13px;font-weight:600}
+.mo-lbl{display:inline-grid}
+.mo-lbl>span{grid-area:1/1;transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out)}
+.mo-lbl>span+span{opacity:0;transform:translateY(4px)}
+.mo-morph[data-done="1"] .mo-lbl>span:first-child{opacity:0;transform:translateY(-4px)}
+.mo-morph[data-done="1"] .mo-lbl>span+span{opacity:1;transform:none}
+.mo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the spring pair: the dot is drawn at the left of a full-width slider, which moves by transform */
+.mo-track{position:relative;height:28px;border-radius:14px;background:var(--surface-2);margin-bottom:var(--s3)}
+.mo-slide{position:absolute;left:4px;right:4px;top:4px}
+.mo-slide::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--accent)}
+.mo-slide[data-on="1"]{transform:translateX(calc(100% - 20px))}
+.mo-slide-bad{transition:transform 500ms cubic-bezier(0.34,1.56,0.64,1)}
+.mo-slide-good{transition:transform 500ms var(--ease-spring)}
 /* B2 pair: the label is hidden only on a fine hovering pointer, where the tooltip replaces it */
 .b2bar{display:flex;gap:var(--s2);flex-wrap:wrap}
 @media (hover:hover) and (pointer:fine){
@@ -3735,6 +3753,72 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
     });
   }
   bar('m6Bad', false); bar('m6Good', true);
+}());
+</script>
+
+<section id="m-morph">
+  <h2>Motion appendix: morph, don't swap</h2>
+  <p class="rule">A control that changes state keeps its element and its width: both labels
+  stacked in one grid cell, crossfaded. Focus stays on it, and nothing beside it moves.</p>
+  <div class="pair">
+    <div class="demo wrong" data-focus-check="skip">
+      <div class="tag">Wrong: Copy is swapped for a new element</div>
+      <div class="body"><div class="mo-row"><span id="mmBadSlot"><button type="button" class="btn" id="mmBad">Copy</button></span><button type="button" class="btn" id="mmBadShare">Share</button></div></div>
+      <p class="note">Tab to Copy and press Enter. The button is replaced by a word, so focus
+      falls to the top of the page, and Share jumps sideways.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the same button changes its label</div>
+      <div class="body"><div class="mo-row"><button type="button" class="btn mo-morph" id="mmGood"><span class="mo-lbl"><span>Copy</span><span aria-hidden="true">Copied &#10003;</span></span></button><button type="button" class="btn" id="mmGoodShare">Share</button><span class="mo-sr" role="status" id="mmGoodSay"></span></div></div>
+      <p class="note">Both labels share one grid cell, so the button is as wide as the longer one
+      from the start. Focus stays, Share stays, and a status line tells a screen reader.</p>
+    </div>
+  </div>
+</section>
+
+<section id="m-spring">
+  <h2>Motion appendix: bounce is a decision, and a small one</h2>
+  <p class="rule">Bounce is chosen by a style, never added by reflex. A style that chose it uses
+  the spring token: a damped spring that runs about 1.5% past the mark and settles.</p>
+  <div class="pair">
+    <div class="demo wrong" data-motion-check="skip">
+      <div class="tag">Wrong: a back curve, 10% past the mark</div>
+      <div class="body"><div class="mo-track"><span class="mo-slide mo-slide-bad" id="msBad"></span></div><button type="button" class="btn" data-ms="msBad">Move</button></div>
+      <p class="note"><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> throws the dot 10% past
+      where it stops and pulls it back: a wobble on every move.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: --ease-spring, about 1.5%</div>
+      <div class="body"><div class="mo-track"><span class="mo-slide mo-slide-good" id="msGood"></span></div><button type="button" class="btn" data-ms="msGood">Move</button></div>
+      <p class="note">A damped spring at damping 0.8, written as <code>linear()</code>: it settles
+      with a hint of give. Without a style that chose bounce, use <code>--ease-out</code>.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* Motion appendix samples. Self-contained so rules-check.js can drive them by id. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  /* wrong: Copy is replaced by a word, and comes back later as a new button */
+  function swap() {
+    $('mmBadSlot').innerHTML = '<span class="mo-done">Copied &#10003;</span>';
+    setTimeout(function () {
+      $('mmBadSlot').innerHTML = '<button type="button" class="btn" id="mmBad">Copy</button>';
+      $('mmBad').onclick = swap;
+    }, 2000);
+  }
+  $('mmBad').onclick = swap;
+  /* right: the same button shows the other stacked label, and says so */
+  var undo;
+  $('mmGood').onclick = function () {
+    clearTimeout(undo);
+    $('mmGood').setAttribute('data-done', '1'); $('mmGoodSay').textContent = 'Link copied';
+    undo = setTimeout(function () { $('mmGood').removeAttribute('data-done'); $('mmGoodSay').textContent = ''; }, 2000);
+  };
+  /* the spring pair: each Move sends its dot to the other end */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'), function (b) {
+    b.onclick = function () { var d = $(b.getAttribute('data-ms')); d.setAttribute('data-on', d.getAttribute('data-on') === '1' ? '0' : '1'); };
+  });
 }());
 </script>
 
