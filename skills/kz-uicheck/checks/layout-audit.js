@@ -2,7 +2,8 @@
    Behaviour tests pass while layout silently breaks, so this checks the geometry.
    Includes COVERED: a fixed or sticky rail sitting on the content it should leave room for; AMOUNT WRAP:
    an amount broken over lines (Y5); LONG LINE: prose past 80 characters a line (Y1); BAR COVERS: a bottom
-   bar still over the last row when scrolled to the end (L8). */
+   bar still over the last row when scrolled to the end (L8); RADIUS: a rounded child in its rounded
+   parent's corner whose radius is not the outer radius minus the inset (D6). */
 (function () {
   var problems = [];
   function note(kind, el, detail) {
@@ -715,6 +716,41 @@
       });
     });
     scrollers.forEach(function (s, i) { s.scrollTop = saved[i]; });
+  })();
+
+  /* 20. a corner inside a corner (rule D6, Appendix C). A rounded child tucked into its rounded
+     parent's corner takes the outer radius minus the inset: a 24px card with 8px padding gives its
+     image 16px. The same radius inside leaves a gap that bulges at the corner, a smaller one pinches
+     it. Only elements with a radius of their own are measured, against their parent, at a corner
+     where both insets are equal and smaller than the parent's radius. A pill or a circle (a radius
+     of half its short side or more) is a shape of its own and is left alone, and so is a child flush
+     in a parent that clips it, where the parent's curve is what shows. 2px of tolerance. Opt out
+     with data-layout-check="skip". */
+  (function () {
+    var CORNERS = [['Top', 'Left'], ['Top', 'Right'], ['Bottom', 'Left'], ['Bottom', 'Right']], seen = 0;
+    /* shortcut: a percentage radius is taken against the short side, exact for a circle or a pill; measure both axes if ellipses matter */
+    function rad(v, w, h) { var n = parseFloat(v) || 0; return /%/.test(v) ? n * Math.min(w, h) / 100 : n; }
+    Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+      if (seen >= 10) { return; }
+      var s = getComputedStyle(el);
+      if (!CORNERS.some(function (c) { return parseFloat(s['border' + c[0] + c[1] + 'Radius']) > 0; })) { return; }
+      var p = el.parentElement;
+      if (!p || p === document.body || el.closest('[data-layout-check="skip"]') || !shown(el)) { return; }   /* drawn, so aria-hidden counts */
+      var ps = getComputedStyle(p), r = el.getBoundingClientRect(), q = p.getBoundingClientRect();
+      CORNERS.forEach(function (c) {
+        var k = 'border' + c[0] + c[1] + 'Radius', rc = rad(s[k], r.width, r.height);
+        var rp = Math.min(rad(ps[k], q.width, q.height), q.width / 2, q.height / 2);
+        if (rp <= 0 || rc >= Math.min(r.width, r.height) / 2) { return; }      /* a square parent; a pill or a circle */
+        var dy = c[0] === 'Top' ? r.top - q.top : q.bottom - r.bottom, dx = c[1] === 'Left' ? r.left - q.left : q.right - r.right;
+        if (dx < 0 || dy < 0 || dx >= rp || dy >= rp || Math.abs(dx - dy) > 1) { return; }   /* not tucked into the curve */
+        if (dx < 1 && ps.overflow !== 'visible' && rc <= rp) { return; }       /* flush and clipped: the parent's curve shows */
+        var want = Math.max(rp - dx, 0);
+        if (Math.abs(rc - want) <= 2) { return; }
+        seen++;
+        note('RADIUS', el, c[0].toLowerCase() + '-' + c[1].toLowerCase() + ' ' + Math.round(rc) + 'px inside a ' + Math.round(rp) +
+          'px parent, inset ' + Math.round(dx) + 'px: want ' + Math.round(want) + 'px - a child in a rounded corner takes the outer radius minus the inset');
+      });
+    });
   })();
 
   return problems.length ? problems : ['clean'];

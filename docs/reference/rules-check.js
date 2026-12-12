@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
@@ -943,6 +943,26 @@
        'the error card does not colour its whole border in the error colour');
     ok('D6 (wrong sample)', stripe($('d6Bad')), 'the wrong sample no longer draws a side stripe, so it no longer shows the defect');
     ok('D6 (wrong sample)', $('d6Bad').getAttribute('data-layout-check') === 'skip',
+       'the wrong sample is not opted out, so layout-audit.js fails the reference page itself');
+  })();
+
+  /* ---- D6: a child in a rounded corner takes the outer radius minus the inset ---- */
+  (function () {
+    /* the test layout-audit.js runs for RADIUS, at the corner each child is tucked into */
+    function off(el, corner) {
+      var p = el.parentElement, r = el.getBoundingClientRect(), q = p.getBoundingClientRect(), k = 'border' + corner + 'Radius';
+      var inset = /Top/.test(corner) ? r.top - q.top : q.bottom - r.bottom;
+      return Math.abs(px(cs(el)[k]) - Math.max(px(cs(p)[k]) - inset, 0));
+    }
+    function nest(id) {
+      return [off($(id).querySelector('.d6media'), 'TopLeft'), off($(id).querySelector('.d6act'), 'BottomLeft')];
+    }
+    nest('d6NestGood').forEach(function (d) {
+      ok('D6', d <= 2, 'a right-sample child is ' + Math.round(d) + 'px off its card\'s radius minus the inset');
+    });
+    ok('D6 (wrong sample)', nest('d6NestBad').every(function (d) { return d > 2; }),
+       'the wrong sample\'s children now take the outer radius minus the inset, so it no longer shows the defect');
+    ok('D6 (wrong sample)', $('d6NestBad').getAttribute('data-layout-check') === 'skip',
        'the wrong sample is not opted out, so layout-audit.js fails the reference page itself');
   })();
 

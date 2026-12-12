@@ -79,7 +79,7 @@ Where the values come from, and what to build out of.
 | D3 | **Compose from existing components first.** New component only when nothing existing can be reasonably parameterized. |
 | D4 | **Match the surrounding UI.** Before adding this screen's first table, toolbar or empty state, open the two nearest screens that already have one and copy what they do. Where they are consistent and disagree with this file, they win - this is the visual half of engineering rules 12 and 13, and it is the tie-breaker the precedence ladder points at; where they are inconsistent, this file decides. Nearby inconsistencies get fixed when obvious, safe and related (engineering rule 27), and mentioned. |
 | D5 | **Production-ready and precise** unless explicitly told it is a prototype: spacing, alignment, typography, proportions, polish. This one owns no check of its own - it is the conjunction of the ones that do: the geometry audit passes at every width (V3), nothing in Appendix C's list of tells is present (D6), and every spacing step, type size, duration and contrast in it has a figure behind it (35, 74, 43, 68). A screen that fails none of those checks and still looks unfinished is a rule that has not been written yet, so say which. |
-| D6 | **No generic AI-default styling.** Avoid the tells that mark a screen as machine-generated rather than designed. See Appendix C. The one measured: no coloured stripe down one side of any box - a border wider on one side, a `::before` bar or an inset shadow (`layout-audit` `STRIPE`). |
+| D6 | **No generic AI-default styling.** Avoid the tells that mark a screen as machine-generated rather than designed. See Appendix C. Two are measured: no coloured stripe down one side of any box - a border wider on one side, a `::before` bar or an inset shadow (`layout-audit` `STRIPE`) - and a rounded child tucked into a rounded parent's corner takes the outer radius minus the inset (`layout-audit` `RADIUS`). |
 
 ### L: Layout, spacing and hierarchy
 
@@ -585,7 +585,7 @@ forbidden by physics; all of them are defaults that nobody chose.
 | Emoji as UI iconography in a business app | A real icon set, or a text glyph |
 | Gradient headings, or a gradient on anything that is not a chart | Flat type; hierarchy from size and weight (rule L1) |
 | Purple-to-blue accent gradient, decorative glassmorphism, heavy `blur()` | The project's own accent token. **Exception:** a panel that genuinely floats over content it must not hide, such as a chart readout, may be frosted so the marks underneath stay visible. That is glass doing a job, not glass as styling. Keep a solid fallback under `@supports`, because unreadable text is worse than a covered mark. |
-| Rounded-everything at the same large radius on every element | Two radii at most, tied to element size |
+| Rounded-everything at the same large radius on every element | Two radii at most, tied to element size. A child tucked into a rounded parent's corner takes the outer radius minus the inset: a 24px card with 8px padding gives its image 16px. The same radius inside leaves a gap that bulges at the corner, and a smaller one pinches it. Derive the inner radius from the two tokens (below), never type it. A pill or a circle is a shape of its own and keeps it. Check: `layout-audit.js` `RADIUS`. |
 | A shadow on every surface | Shadow only on things that genuinely float |
 | Centred hero text on an internal tool screen | Left-aligned, dense, scannable |
 | Three evenly-spaced feature cards with an icon, a heading and two lines each | Whatever the actual content needs |
@@ -594,6 +594,18 @@ forbidden by physics; all of them are defaults that nobody chose.
 The test: **would someone have chosen this, or is it just what appeared?** If the second,
 it is a tell. This matters most on the surfaces a user sees every day, where the default
 look quietly says the screen was not thought about.
+
+Nested corners, from tokens. The inner radius is derived, so changing the card's radius or
+its padding cannot leave the corners disagreeing:
+
+```css
+:root { --radius-card: 24px; --card-pad: 8px; }
+.card {
+  border-radius: var(--radius-card); padding: var(--card-pad);
+  --radius-inner: max(0px, calc(var(--radius-card) - var(--card-pad)));
+}
+.card > img, .card > .btn { border-radius: var(--radius-inner); }
+```
 
 ---
 
