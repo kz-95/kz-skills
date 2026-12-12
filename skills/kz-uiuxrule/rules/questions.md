@@ -107,7 +107,7 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| N1 | there is a modal | Does the modal lock scroll, focus and clicks behind it, close on Escape, and return focus to its opener? | modal-check SCROLL, BACKDROP, ESCAPE, FOCUS, RETURN |
+| N1 | there is a modal | Does the modal lock scroll, focus and clicks behind it, close on Escape, return focus to its opener, and stay open when a press inside is released on the backdrop? | modal-check SCROLL, BACKDROP, ESCAPE, FOCUS, RETURN, DRAGOUT |
 | N2 | there is a dropdown, popover or panel | Does every panel close by its trigger, an outside tap, Escape, and a Done on touch? | popover-check STUCK, OUTSIDE, ESCAPE, NODONE |
 | N3 | there are more destinations than slots | Can the user pick which destinations the bar shows, with a menu holding every destination? | read |
 | N4 | the user can leave and come back | Does coming back restore scroll, sort, filters, typed text and what was expanded, and can the screen be deep-linked? | read |
