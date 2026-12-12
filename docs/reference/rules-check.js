@@ -4,7 +4,7 @@
    rule demonstrations that have behaviour of their own - the tables in T, the clear in
    A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
-   cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
+   cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
    stacked lines, a line behind a box, a plate on its line or under a box, the key's
    place, the narrow-screen width, the box and accent budget, the figure's name).
@@ -1088,6 +1088,21 @@
     var tab = document.querySelector('.numdemo.tab td');
     ok('Y1', /tabular-nums/.test(cs(tab).fontVariantNumeric),
        'the numeric column is not using tabular figures');
+  })();
+
+  /* ---- Y1: display type tightens its tracking (Appendix Q) ----------------- */
+  (function () {
+    /* the reading layout-audit.js makes for TRACKING: 32px or more, letter-spacing normal or not below 0 */
+    function loose(el) { var s = cs(el); return s.letterSpacing === 'normal' || px(s.letterSpacing) >= 0; }
+    var good = $('y1TrackGood').querySelector('p'), wrong = $('y1TrackBad').querySelector('p');
+    ok('Y1', px(cs(good).fontSize) >= 32 && !loose(good),
+       'the right display heading is ' + cs(good).fontSize + ' with letter-spacing ' + cs(good).letterSpacing + ', not tightened');
+    ok('Y1', px(cs(good).letterSpacing) >= -0.03 * px(cs(good).fontSize) - 0.1,
+       'the right display heading is tightened past -0.03em (' + cs(good).letterSpacing + ')');
+    ok('Y1 (wrong sample)', px(cs(wrong).fontSize) >= 32 && loose(wrong),
+       'the wrong display heading is now under 32px or tightened, so it no longer shows the defect');
+    ok('Y1 (wrong sample)', $('y1TrackBad').getAttribute('data-layout-check') === 'skip',
+       'the wrong sample is not opted out of layout-audit.js');
   })();
 
   /* ---- P1: the reserved box does not move what is below it ---------------- */

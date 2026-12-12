@@ -3,11 +3,14 @@
    Includes COVERED: a fixed or sticky rail sitting on the content it should leave room for; AMOUNT WRAP:
    an amount broken over lines (Y5); LONG LINE: prose past 80 characters a line (Y1); BAR COVERS: a bottom
    bar still over the last row when scrolled to the end (L8); RADIUS: a rounded child in its rounded
-   parent's corner whose radius is not the outer radius minus the inset (D6). */
+   parent's corner whose radius is not the outer radius minus the inset (D6).
+   Advisory, never a failure: TRACKING, text at 32px or more with letter-spacing normal or above 0
+   (Appendix Q, Y1). It cannot be a failure because CSS cannot tell whether the face has an
+   optical-size axis that tightens it by itself. */
 (function () {
-  var problems = [];
-  function note(kind, el, detail) {
-    problems.push(kind + ' | ' + (el.id ? '#' + el.id : el.getAttribute('class') || el.tagName) +
+  var problems = [], advisory = [];
+  function note(kind, el, detail, into) {
+    (into || problems).push(kind + ' | ' + (el.id ? '#' + el.id : el.getAttribute('class') || el.tagName) +
       ' | ' + detail);
   }
 
@@ -753,5 +756,21 @@
     });
   })();
 
-  return problems.length ? problems : ['clean'];
+  /* 21. display type tightens (Appendix Q, rule Y1). Text at 32px and up keeps the letter-spacing
+     drawn for reading sizes, so the word opens up into letters; it takes about -0.01 to -0.03em.
+     Advisory only: a face with an optical-size axis tightens itself at display sizes, and CSS cannot
+     tell whether the face in use has one. A single character has no tracking to judge. Opt out with
+     data-layout-check="skip". */
+  Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+    if (advisory.length >= 10 || el.closest(SKIP)) { return; }
+    var own = Array.prototype.map.call(el.childNodes, function (n) { return n.nodeType === 3 ? n.nodeValue : ''; }).join('').replace(/\s+/g, ' ').trim();
+    if (own.length < 2) { return; }
+    var s = getComputedStyle(el), size = parseFloat(s.fontSize);
+    if (size < 32 || (s.letterSpacing !== 'normal' && parseFloat(s.letterSpacing) < 0) || !shown(el)) { return; }
+    note('TRACKING', el, JSON.stringify(own.slice(0, 24)) + ' at ' + Math.round(size) + 'px with letter-spacing ' + s.letterSpacing +
+      ' - display sizes tighten about -0.01 to -0.03em, unless the face has an optical-size axis that does it itself', advisory);
+  });
+
+  advisory.forEach(function (a) { console.log('  advisory: ' + a); });
+  return problems.length ? problems.concat(advisory) : ['clean'].concat(advisory);
 })();

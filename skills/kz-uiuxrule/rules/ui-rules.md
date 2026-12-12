@@ -583,6 +583,7 @@ forbidden by physics; all of them are defaults that nobody chose.
 |---|---|
 | A coloured stripe down one side of any box - card, panel, list item, toast, alert, callout, light or dark theme - whether it is a wider border, a `::before` bar or an inset shadow | A small status glyph; colour the whole border only for errors, the same width on every side. The current item in a navigation list (`aria-current`) and a blockquote may keep a side rule: there it marks a state or a quotation, not decoration. `layout-audit` reports the rest as `STRIPE`. |
 | Emoji as UI iconography in a business app | A real icon set, or a text glyph |
+| A play triangle centred by its box | Centre its centroid. A right-pointing triangle's weight sits a third of the way in from its flat side, so centring its box leaves it looking pushed left; centring the centroid moves it right by about a sixth of its width. Judged by eye. |
 | Gradient headings, or a gradient on anything that is not a chart | Flat type; hierarchy from size and weight (rule L1) |
 | Purple-to-blue accent gradient, decorative glassmorphism, heavy `blur()` | The project's own accent token. **Exception:** a panel that genuinely floats over content it must not hide, such as a chart readout, may be frosted so the marks underneath stay visible. That is glass doing a job, not glass as styling. Keep a solid fallback under `@supports`, because unreadable text is worse than a covered mark. |
 | Rounded-everything at the same large radius on every element | Two radii at most, tied to element size. A child tucked into a rounded parent's corner takes the outer radius minus the inset: a 24px card with 8px padding gives its image 16px. The same radius inside leaves a gap that bulges at the corner, and a smaller one pinches it. Derive the inner radius from the two tokens (below), never type it. A pill or a circle is a shape of its own and keeps it. Check: `layout-audit.js` `RADIUS`. |
@@ -2026,6 +2027,11 @@ read the same (rule Y3, Appendix E).
   timer. Proportional digits change width as the value changes, so a sorted column
   ripples sideways while it sorts and a readout jitters while it updates. Every platform
   has a tabular figure setting; it is set once, on the container.
+- **Display sizes tighten.** Text at about 32px and up takes its tracking in, about -0.01 to
+  -0.03em. Spacing drawn for reading sizes opens up as the type grows, and a heading starts to
+  read as a row of letters instead of a word. A face with an optical-size axis does this by
+  itself; leave that one alone. Check: `layout-audit.js` `TRACKING`, an advisory only, because
+  CSS cannot tell whether the face tightens itself.
 - **Load what is used.** Weights that no role names are bytes spent to render nothing, and
   a font that blocks rather than swaps shows the user an empty page while it arrives.
 

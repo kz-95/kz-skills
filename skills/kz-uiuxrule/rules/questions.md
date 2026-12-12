@@ -261,6 +261,7 @@ question here fails.
 |---|---|---|---|
 | TELL-stripe | any style is written | Is there no coloured stripe down one side of any box? | layout-audit STRIPE |
 | TELL-emoji | there are icons | Are icons from a real icon set or a text glyph, never emoji, in a business app? | read |
+| TELL-play | there is a play button | Is a play triangle centred on its centroid, not its box? | read |
 | TELL-gradient-text | there are headings or decoration | Is there no gradient on a heading or on anything that is not a chart? | read |
 | TELL-glow | there is an accent or a floating panel | Is there no purple-to-blue gradient, decorative glass or heavy blur, except a frosted readout with a solid fallback? | read |
 | TELL-radius | elements are rounded | Are there two radii at most, tied to element size, not one large radius on everything, and does a child in a rounded parent's corner take the outer radius minus the inset? | layout-audit RADIUS; read |

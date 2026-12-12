@@ -1082,6 +1082,8 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .y1copy+.y1copy{margin-top:var(--s2)}
 .y1wide{font-size:12px}
 .y1fit{font-size:14px;max-width:34em}
+.y1disp{margin:0;font-size:40px;line-height:1.1;font-weight:700}
+.y1tight{letter-spacing:-0.02em}
 .y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
 .y5tile{width:150px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .y5tile p{margin:0;font-size:12px;color:var(--muted)}
@@ -3335,6 +3337,26 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">Label, figure and metadata are recognisable without reading the
       words. The column uses tabular figures, so every digit is one width and the right
       edge holds still while the numbers change.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: display type at reading tracking</div>
+      <div class="body" id="y1TrackBad" data-layout-check="skip">
+        <p class="y1disp">Site diary</p>
+      </div>
+      <p class="note">40px with letter-spacing left at normal. The gaps drawn for reading
+      sizes grow with the type, so the heading reads as letters before it reads as a word.
+      <code>layout-audit.js</code> reports it as <code>TRACKING</code>, an advisory: CSS cannot
+      see whether the face tightens itself.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: tightened as it grows</div>
+      <div class="body" id="y1TrackGood">
+        <p class="y1disp y1tight">Site diary</p>
+      </div>
+      <p class="note">The same 40px at -0.02em. A face with an optical-size axis does this by
+      itself, and then the tracking is left alone.</p>
     </div>
   </div>
 </section>
