@@ -1,11 +1,11 @@
 /* Rules check: the wrong/right pairs in ui-rules-visual.html, asserted.
 
    state-check.js drives the charts and the tables bound to them. This one covers the
-   rule demonstrations that have behaviour of their own - the tables in T, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the draft in F3 - plus the
+   rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
-   cap, L11's wrap-only-while-it-fits, Y1's tabular figures, P1's zero shift), the
-   motion samples in M2-M6, and the diagrams in G, measured as drawn (a slanted run,
+   cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
+   motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
    stacked lines, a line behind a box, a plate on its line or under a box, the key's
    place, the narrow-screen width, the box and accent budget, the figure's name).
 
@@ -52,6 +52,37 @@
       ok('T3', helped >= ths.length,
          id + ': ' + helped + ' explainers for ' + ths.length + ' columns');
     });
+  })();
+
+  /* ---- S1 search bar, in a suggestion list (typing-check NOMATCH, DEADENTER) ----
+     The right list marks the letters typed in every result, keeps each result's text in one
+     span, and opens the first result on Enter. The wrong one (opted out of typing-check) must
+     still mark nothing and open nothing, or the pair shows nothing. */
+  (function () {
+    function typed(id, text) {
+      var q = $(id), out = $(id + 'Out');
+      q.value = text; q.dispatchEvent(new Event('input'));
+      var opts = $(id + 'List').querySelectorAll('[role="option"]');
+      var res = {
+        n: opts.length,
+        marked: Array.prototype.filter.call(opts, function (o) {
+          var m = o.querySelector('mark'); return m && m.textContent.toLowerCase() === text;
+        }).length,
+        spans: Array.prototype.every.call(opts, function (o) {
+          return o.children.length === 1 && o.firstElementChild.tagName === 'SPAN';
+        })
+      };
+      q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      res.opened = out.textContent;
+      q.value = ''; q.dispatchEvent(new Event('input')); out.textContent = 'nothing opened';
+      return res;
+    }
+    var g = typed('s1SugGood', 'inv'), b = typed('s1SugBad', 'inv');
+    ok('S1', g.n === 5 && g.marked === g.n, 'the right suggestion list marks ' + g.marked + ' of ' + g.n + ' results for "inv"');
+    ok('S1', g.spans, 'a right suggestion result is not one span, so a flex row drops the space beside its mark');
+    ok('F9', g.opened === 'Opened: Invoices', 'Enter on the right suggestion list did not open the first result: ' + g.opened);
+    ok('S1 (wrong sample)', b.n === 5 && b.marked === 0, 'the wrong suggestion list now marks ' + b.marked + ' of ' + b.n + ' results, so the pair shows nothing');
+    ok('F9 (wrong sample)', b.opened === 'nothing opened', 'Enter on the wrong suggestion list now opens something, so the pair shows nothing');
   })();
 
   /* ---- T4: the shortcut drives the column filter, it does not hold state --- */
@@ -169,6 +200,36 @@
        'two undoable toasts with the same words were merged, so the first undo is lost');
     ok('A1', host.children.length <= 3, 'the stack holds ' + host.children.length + ' toasts, past three');
     Array.prototype.slice.call(host.children).forEach(function (n) { n.remove(); });
+  })();
+
+  /* ---- H1: a buying flow chooses nothing that costs money, and no sits beside yes ----
+     The reading form-check.js makes (PRETICK, UNEVEN), on both halves. */
+  (function () {
+    var money = /[$\u20ac\u00a3\u00a5\u20b9]\s?\d|\b(RM|USD|EUR|GBP|MYR)\s?\d/;
+    function preticked(box) {
+      return Array.prototype.some.call(box.querySelectorAll('input[type="checkbox"]'), function (c) {
+        return c.checked && money.test(((c.labels && c.labels[0]) || c.parentElement).textContent);
+      });
+    }
+    function btn(box, re) {
+      return Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return re.test(b.textContent.trim()); })[0];
+    }
+    function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
+    var good = $('h1Good'), wrong = $('h1Bad'), yes = btn(good, /^Accept all$/), no = btn(good, /^Reject all$/);
+    ok('H1', !preticked(good), 'the right sample ticks a paid extra on load');
+    ok('H1', !!yes && !!no && yes.parentElement === no.parentElement, 'the right sample\'s Reject all is not beside its Accept all');
+    ok('H1', !!yes && !!no && Math.abs(area(no) - area(yes)) <= 0.1 * area(yes) && cs(no).backgroundColor === cs(yes).backgroundColor,
+       'the right sample\'s Reject all is not the same size and weight as its Accept all');
+    var ins = $('h1g-ins'), pay = $('h1g-pay');
+    ins.click();
+    ok('H1', /124\.99/.test(pay.textContent), 'ticking the right sample\'s extra did not add it to the total: ' + pay.textContent);
+    ins.click();
+    ok('H1', /120\.00/.test(pay.textContent), 'unticking the right sample\'s extra did not take it off the total: ' + pay.textContent);
+    ok('H1 (wrong sample)', preticked(wrong), 'the wrong sample no longer ticks a paid extra on load, so it no longer shows the defect');
+    ok('H1 (wrong sample)', !!btn(wrong, /^Accept all$/) && !btn(wrong, /^(reject|decline)/i),
+       'the wrong sample now offers a refusal beside Accept all, so it no longer shows the defect');
+    ok('H1 (wrong sample)', wrong.getAttribute('data-form-check') === 'skip',
+       'the wrong sample is not opted out, so form-check.js fails the reference page itself');
   })();
 
   /* ---- B2: an icon button explains itself on hover and on focus (explain-check.js) ----
@@ -450,8 +511,8 @@
       return $(id + '-out').textContent;
     }
     var real = { name: "O'Brien", email: 'ana+quotes@shop.my', post: '50450',
-                 phone: '012-345 6789' };
-    var miss = { name: '   ', email: 'ana@shop', post: '504501', phone: '012' };
+                 phone: '012-345 6789', card: '4242 4242 4242 4242' };
+    var miss = { name: '   ', email: 'ana@shop', post: '504501', phone: '012', card: '4242 4242' };
     Object.keys(real).forEach(function (k) {
       ok('F7', verdict('f7g-' + k, real[k]) === 'accepted', k + ' refused a real value: ' + real[k]);
       ok('F7', verdict('f7g-' + k, miss[k]).indexOf('refused - ') === 0,
@@ -466,9 +527,32 @@
     ok('F7 (wrong sample)', verdict('f7b-email', 'ana+quotes@shop.my') !== 'accepted', 'wrong email pattern now accepts');
     ok('F7 (wrong sample)', verdict('f7b-post', '123456') === 'accepted', 'wrong postcode pattern is now anchored');
     ok('F7 (wrong sample)', verdict('f7b-phone', '012-345 6789') !== 'accepted', 'wrong phone pattern now normalises');
+    ok('F7 (wrong sample)', verdict('f7b-card', '4242 4242 4242 4242') !== 'accepted', 'wrong card pattern now normalises');
     /* leave the page as it loads */
     verdict('f7g-name', "O'Brien"); verdict('f7g-email', 'ana+quotes@shop.my');
     verdict('f7g-post', '123456'); verdict('f7g-phone', '012-345 6789');
+    verdict('f7g-card', '4242 4242 4242 4242');
+  })();
+
+  /* ---- F7 separators (form-check REFUSEDFORMAT): the right phone and card take every way
+     people write the same digits; the wrong ones (opted out of form-check) must still take the
+     bare digits and refuse a written form, or the pair shows nothing ---------------------- */
+  (function () {
+    var TRIES = { phone: ['4155550123', '(415) 555-0123', '415-555-0123', '415 555 0123'],
+                  card: ['4242424242424242', '4242 4242 4242 4242', '4242-4242-4242-4242'] };
+    function refused(el, v) {
+      el.value = v;
+      el.dispatchEvent(new Event('input'));
+      el.dispatchEvent(new Event('change'));
+      return el.matches(':invalid') || el.getAttribute('aria-invalid') === 'true';
+    }
+    Object.keys(TRIES).forEach(function (k) {
+      var g = $('f7g-' + k), b = $('f7b-' + k), gv = g.value, bv = b.value;
+      TRIES[k].forEach(function (v) { ok('F7', !refused(g, v), 'the right ' + k + ' refused ' + v); });
+      ok('F7 (wrong sample)', !refused(b, TRIES[k][0]) && TRIES[k].slice(1).every(function (v) { return refused(b, v); }),
+         'the wrong ' + k + ' no longer takes ' + TRIES[k][0] + ' and refuses it written with separators, so REFUSEDFORMAT has nothing to show');
+      refused(g, gv); refused(b, bv);
+    });
   })();
 
   /* ---- F8: typing is never interrupted (the full sweep is typing-check.js) -- */
@@ -494,6 +578,27 @@
     ok('F8 (wrong sample)', !b.isConnected, 'the wrong sample no longer rebuilds its field');
     var b2 = $('f8Bad');
     set.call(b2, ''); b2.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  })();
+
+  /* ---- F8 live formatter (typing-check CARET, on a field it fills first): a digit typed into
+     the middle of a grouped number stays where it was typed on the right; the wrong one (opted
+     out of typing-check) must still throw the caret to the end ---------------------------- */
+  (function () {
+    function edit(el) {
+      el.value = '4155550123'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      var v = el.value;
+      el.value = v.slice(0, 1) + '9' + v.slice(1);
+      el.setSelectionRange(2, 2);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '9' }));
+      var res = { value: el.value, at: el.selectionStart };
+      el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true }));
+      return res;
+    }
+    var g = edit($('f8FmtGood')), b = edit($('f8FmtBad'));
+    ok('F8', g.value === '491-555 50123' && g.at === 2,
+       'the right formatter gave ' + g.value + ' with the caret at ' + g.at + ', not 491-555 50123 at 2');
+    ok('F8 (wrong sample)', b.value === '491-555 50123' && b.at === b.value.length,
+       'the wrong formatter no longer throws the caret to the end (' + b.value + ', caret ' + b.at + ')');
   })();
 
   /* ---- B4: the halo is one cue, on state, and never moves the item -------------
@@ -855,6 +960,24 @@
        'the wrong sample gained an offset, so it no longer shows a halo');
   })();
 
+  /* ---- L4: a raised surface differs from its ground, in both themes ------- */
+  (function () {
+    var root = document.documentElement, was = root.getAttribute('data-theme');
+    function bg(el) { return cs(el).backgroundColor; }
+    ['light', 'dark'].forEach(function (t) {
+      root.setAttribute('data-theme', t);
+      var good = $('l4FlatGood'), wrong = $('l4FlatBad');
+      Array.prototype.forEach.call(good.querySelectorAll('.lift'), function (c) {
+        ok('L4', bg(c) !== bg(good) && cs(c).boxShadow !== 'none', t + ': a right-hand card is the colour of its ground, so only its shadow lifts it');
+      });
+      Array.prototype.forEach.call(wrong.querySelectorAll('.lift'), function (c) {
+        ok('L4 (wrong sample)', bg(c) === bg(wrong) && cs(c).boxShadow !== 'none',
+           t + ': the wrong card no longer matches its ground or lost its shadow, so it shows nothing');
+      });
+    });
+    if (was === null) { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', was); }
+  })();
+
   /* ---- L6: bounded beside a neighbour ------------------------------------- */
   (function () {
     var b = $('l6GoodLog'), u = $('l6BadLog');
@@ -925,6 +1048,26 @@
        'the error card does not colour its whole border in the error colour');
     ok('D6 (wrong sample)', stripe($('d6Bad')), 'the wrong sample no longer draws a side stripe, so it no longer shows the defect');
     ok('D6 (wrong sample)', $('d6Bad').getAttribute('data-layout-check') === 'skip',
+       'the wrong sample is not opted out, so layout-audit.js fails the reference page itself');
+  })();
+
+  /* ---- D6: a child in a rounded corner takes the outer radius minus the inset ---- */
+  (function () {
+    /* the test layout-audit.js runs for RADIUS, at the corner each child is tucked into */
+    function off(el, corner) {
+      var p = el.parentElement, r = el.getBoundingClientRect(), q = p.getBoundingClientRect(), k = 'border' + corner + 'Radius';
+      var inset = /Top/.test(corner) ? r.top - q.top : q.bottom - r.bottom;
+      return Math.abs(px(cs(el)[k]) - Math.max(px(cs(p)[k]) - inset, 0));
+    }
+    function nest(id) {
+      return [off($(id).querySelector('.d6media'), 'TopLeft'), off($(id).querySelector('.d6act'), 'BottomLeft')];
+    }
+    nest('d6NestGood').forEach(function (d) {
+      ok('D6', d <= 2, 'a right-sample child is ' + Math.round(d) + 'px off its card\'s radius minus the inset');
+    });
+    ok('D6 (wrong sample)', nest('d6NestBad').every(function (d) { return d > 2; }),
+       'the wrong sample\'s children now take the outer radius minus the inset, so it no longer shows the defect');
+    ok('D6 (wrong sample)', $('d6NestBad').getAttribute('data-layout-check') === 'skip',
        'the wrong sample is not opted out, so layout-audit.js fails the reference page itself');
   })();
 
@@ -1050,6 +1193,21 @@
     var tab = document.querySelector('.numdemo.tab td');
     ok('Y1', /tabular-nums/.test(cs(tab).fontVariantNumeric),
        'the numeric column is not using tabular figures');
+  })();
+
+  /* ---- Y1: display type tightens its tracking (Appendix Q) ----------------- */
+  (function () {
+    /* the reading layout-audit.js makes for TRACKING: 32px or more, letter-spacing normal or not below 0 */
+    function loose(el) { var s = cs(el); return s.letterSpacing === 'normal' || px(s.letterSpacing) >= 0; }
+    var good = $('y1TrackGood').querySelector('p'), wrong = $('y1TrackBad').querySelector('p');
+    ok('Y1', px(cs(good).fontSize) >= 32 && !loose(good),
+       'the right display heading is ' + cs(good).fontSize + ' with letter-spacing ' + cs(good).letterSpacing + ', not tightened');
+    ok('Y1', px(cs(good).letterSpacing) >= -0.03 * px(cs(good).fontSize) - 0.1,
+       'the right display heading is tightened past -0.03em (' + cs(good).letterSpacing + ')');
+    ok('Y1 (wrong sample)', px(cs(wrong).fontSize) >= 32 && loose(wrong),
+       'the wrong display heading is now under 32px or tightened, so it no longer shows the defect');
+    ok('Y1 (wrong sample)', $('y1TrackBad').getAttribute('data-layout-check') === 'skip',
+       'the wrong sample is not opted out of layout-audit.js');
   })();
 
   /* ---- P1: the reserved box does not move what is below it ---------------- */
@@ -1273,6 +1431,43 @@
         }, 60);
       }, 450);
     });
+  })();
+
+  /* ---- Motion appendix: morph, don't swap (focus-check LOSTFOCUS, PUSHED) and the spring (motion-check
+     BOUNCE). Each Copy is pressed from the keyboard: the right one keeps focus, its width and Share's
+     place; the wrong one (opted out of focus-check) must still drop focus and push Share. */
+  (function () {
+    if (!$('mmGood')) { bad('Morph', 'the morph pair is missing'); return; }
+    function press(id, share) {
+      var b = $(id), row = $(share).parentElement;
+      function x() { return $(share).getBoundingClientRect().left - row.getBoundingClientRect().left; }
+      var x0 = x(), w0 = b.getBoundingClientRect().width;
+      b.focus(); b.click();
+      var r = { kept: document.activeElement === b, width: Math.abs(b.getBoundingClientRect().width - w0), moved: Math.abs(x() - x0) };
+      b.blur();
+      return r;
+    }
+    var g = press('mmGood', 'mmGoodShare');
+    ok('Morph', g.kept, 'pressing the right Copy moved focus off it');
+    ok('Morph', g.width <= 1 && g.moved <= 1, 'the right Copy changed width by ' + g.width.toFixed(1) + 'px and moved Share ' + g.moved.toFixed(1) + 'px');
+    if ($('mmGood')) { $('mmGood').removeAttribute('data-done'); }   /* back to Copy */
+    var w = press('mmBad', 'mmBadShare');
+    ok('Morph (wrong sample)', !w.kept && w.moved > 1, 'the wrong Copy no longer drops focus and pushes Share (moved ' + w.moved.toFixed(1) + 'px)');
+
+    /* the spring: the right dot's curve runs about 1.5% past its end, the wrong one more than 5% */
+    function overshoot(t) {
+      var top = 1, m = /cubic-bezier\(([^)]*)\)/.exec(t);
+      if (m) {
+        var p = m[1].split(',').map(parseFloat);
+        for (var s = 0; s <= 100; s++) { var u = s / 100; top = Math.max(top, 3 * (1 - u) * (1 - u) * u * p[1] + 3 * (1 - u) * u * u * p[3] + u * u * u); }
+      } else if (/^linear\(/.test(t)) {
+        t.slice(7, -1).split(',').forEach(function (stop) { top = Math.max(top, parseFloat(stop) || 0); });
+      }
+      return top - 1;
+    }
+    var og = overshoot(cs($('msGood')).transitionTimingFunction), ob = overshoot(cs($('msBad')).transitionTimingFunction);
+    ok('Spring', og > 0.01 && og <= 0.05, 'the right dot runs ' + (og * 100).toFixed(1) + '% past its end, not the spring token\'s 1.5%');
+    ok('Spring (wrong sample)', ob > 0.05, 'the wrong dot runs only ' + (ob * 100).toFixed(1) + '% past its end, so it shows no bounce');
   })();
 
   /* ---- G1-G10: section G, each wrong diagram still shows its defect and each right one does not ----

@@ -20,6 +20,7 @@ When the work also added one of these, run its check too:
 
 - A transition or an animation: `motion-check`
 - A dialog, or a confirm before a destructive action (give its opener `aria-haspopup="dialog"`): `modal-check`
+- A paid extra the person can tick, or a consent choice (H1): `form-check`
 
 ## Start from
 
@@ -77,7 +78,7 @@ Required parts:
 
 | Part | Behavior |
 |---|---|
-| Search bar | Spans every column, substring, case-insensitive. Highlights the hit with `<mark>`. |
+| Search bar | Spans every column, substring, case-insensitive. Highlights the hit with `<mark>`. The same holds for any search that shows results - a suggestion list, a command palette, a filtered list: every result marks the letters typed, so the reader sees why it is there without reading it twice. Wrap each result's text in one `<span>`: in a flex row every loose run of text becomes its own item, and the space beside the `<mark>` is dropped (`New invoice` shows as `Newinvoice`). `typing-check.js` reports results that mark nothing as `NOMATCH`. |
 | Clear | Resets search **and** every column filter in one action. |
 | Result count | `5 items` when unfiltered, `2 of 5` when narrowed. `aria-live="polite"`. |
 | Column label | Click or Enter/Space to sort; click again to reverse. `tabindex="0"` on the header. |

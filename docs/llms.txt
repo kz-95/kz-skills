@@ -1,8 +1,8 @@
 # kz-skills
 
-> Stack-neutral UI/UX rules for AI coding agents, with fourteen paste-in browser checks that measure them. 61 UI rules, 6 motion rules, 21 chart rules, 10 diagram rules and 16 design principles, in thirteen installable Claude Code skills. Each rule states the obligation, the failure that follows when it is missed, and the check that catches it. Licence: Apache-2.0 with Commons Clause (free to use, modify and use commercially; not to be sold). Usable by any agent that reads Markdown.
+> Stack-neutral UI/UX rules for AI coding agents, with fourteen paste-in browser checks that measure them. 62 UI rules, 6 motion rules, 21 chart rules, 10 diagram rules and 16 design principles, in thirteen installable Claude Code skills. Each rule states the obligation, the failure that follows when it is missed, and the check that catches it. Licence: Apache-2.0 with Commons Clause (free to use, modify and use commercially; not to be sold). Usable by any agent that reads Markdown.
 
-Facts: 98 rules in all (61 UI + 6 motion + 21 chart + 10 diagram). 26 recorded agent mistakes (Appendix Z of the UI rules). Every rule has a wrong sample and a right sample on the live reference page. Rules are numbered by category letter and number (T1, F9, N2, C5, G6) and the numbers never change.
+Facts: 99 rules in all (62 UI + 6 motion + 21 chart + 10 diagram). 26 recorded agent mistakes (Appendix Z of the UI rules). Every rule has a wrong sample and a right sample on the live reference page. Rules are numbered by category letter and number (T1, F9, N2, C5, G6) and the numbers never change.
 
 Facts: measured against no skills on eight single-file HTML tasks (docs/benchmark.md, AFTER 3), /kz-uiuxrule took 1.63x the time and 1.46x the tokens on Sonnet 5.5 (claude-sonnet-5-5) and 1.95x the time and 1.90x the tokens on Opus 5.5 (claude-opus-5-5), passed all 43 rubric items, and introduced 8 and 2.5 check failures where no skills introduced 48 and 54; /kz-flashrule took 1.35x and 1.43x on Sonnet 5.5 and 1.37x and 1.27x on Opus 5.5; /kz-fastfix on four small edits took 1.50x and 1.76x on Sonnet 5.5 and 1.51x and 1.70x on Opus 5.5. With the kz hooks wired and the checks at a true 390px (AFTER 4), Sonnet 5.5 with the skills only installed introduced 0 check failures against 4 without the hooks (no skills: 52), at 1.59x the time against 1.33x; on the /kz-uiuxrule and /kz-flashrule lanes the hooks made no measurable difference.
 
@@ -38,7 +38,7 @@ This file is served at https://kz-95.github.io/kz-skills/llms.txt and at https:/
 
 ## Rules
 
-- [UI rules](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/rules/ui-rules.md): 61 rules by category, with appendices and 26 lessons
+- [UI rules](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/rules/ui-rules.md): 62 rules by category, with appendices and 26 lessons
 - [Motion rules](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/rules/motion-rules.md): 6 rules for anything that moves, with durations and curves
 - [Chart rules](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/rules/chart-rules.md): 21 rules for anything that renders data as marks
 - [Diagram rules](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/rules/diagram-rules.md): 10 rules for boxes, lines and labels drawn as SVG, with the budget and cut order
@@ -47,15 +47,15 @@ This file is served at https://kz-95.github.io/kz-skills/llms.txt and at https:/
 
 ## Checks
 
-- [layout-audit.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/layout-audit.js): overflow, overlap, clipped text, tap targets, SVG focus rings, undefined CSS variables, wrapped sequences
+- [layout-audit.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/layout-audit.js): overflow, overlap, clipped text, tap targets, SVG focus rings, undefined CSS variables, wrapped sequences, nested corners that do not take the outer radius minus the inset
 - [table-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/table-check.js): text-box filters, columns with no filter or sort, header spacing
-- [typing-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/typing-check.js): fields rebuilt, caret-jumped, moved or zoomed while typed into
+- [typing-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/typing-check.js): fields rebuilt, caret-jumped, moved or zoomed while typed into, a search that does not mark its hit, a suggestion list Enter cannot open
 - [popover-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/popover-check.js): a panel that cannot be closed
-- [contrast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/contrast-check.js): text under 4.5:1 on its real background, both themes
+- [contrast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/contrast-check.js): text under 4.5:1 on its real background, and a card lifted by a shadow alone on its own colour, both themes
 - [modal-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/modal-check.js): scroll lock, focus, backdrop, Escape, focus return
-- [focus-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/focus-check.js): every control shows where focus is
-- [motion-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/motion-check.js): transition all, ease-in, layout transitions, scale(0), centre-origin popovers, no press state
-- [form-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/form-check.js): labels, input types, nudge, submit
+- [focus-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/focus-check.js): every control shows where focus is, and a pressed button keeps focus and does not push its neighbour
+- [motion-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/motion-check.js): transition all, ease-in, layout transitions, scale(0), centre-origin popovers, no press state, a curve that overshoots past 5% (advisory)
+- [form-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/form-check.js): labels, input types, nudge, submit, a phone or card number refused for its separators, a paid extra ticked on load
 - [diagram-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/diagram-check.js): diagonal lines, labels on lines, lines behind boxes, the box and line budget
 - [toast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/toast-check.js): one toast region, a capped stack, repeats counted rather than restacked, a manual dismiss
 - [explain-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/explain-check.js): icon buttons that explain themselves on hover, focus and touch, with an accessible name

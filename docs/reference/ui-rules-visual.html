@@ -487,6 +487,13 @@ tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0;
 .tablebar.compact .srch{min-width:96px;flex:1 1 96px}
 /* icon first, label when it fits (rule B1) */
 .ibtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* Expand and Collapse share one grid cell, so the toggle keeps one width and the button
+   beside it stays put (morph, don't swap). Hidden by visibility, so only the word shown
+   is the button's name. */
+.lbl2{display:inline-grid}
+.lbl2>span{grid-area:1/1;transition:opacity 150ms var(--ease-out),visibility 150ms}
+[aria-expanded="true"]>.lbl2>span:first-child,
+[aria-expanded="false"]>.lbl2>span+span{opacity:0;visibility:hidden}
 .ibtn svg,.srch svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;
   stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px) and (hover:hover) and (pointer:fine){
@@ -1082,6 +1089,8 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .y1copy+.y1copy{margin-top:var(--s2)}
 .y1wide{font-size:12px}
 .y1fit{font-size:14px;max-width:34em}
+.y1disp{margin:0;font-size:40px;line-height:1.1;font-weight:700}
+.y1tight{letter-spacing:-0.02em}
 .y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
 .y5tile{width:150px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .y5tile p{margin:0;font-size:12px;color:var(--muted)}
@@ -1094,12 +1103,34 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
   font-size:12px;font-weight:700;color:var(--surface);background:var(--up)}
 .d6err{border-color:var(--down)}
 .d6err .d6ico{background:var(--down)}
+/* D6 nested corners: the inner radius is derived from the card's radius and padding */
+.d6nest{--radius-card:20px;--card-pad:var(--s2);--radius-inner:max(0px,calc(var(--radius-card) - var(--card-pad)));
+  align-self:stretch;padding:var(--card-pad);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-2)}
+.d6nest .d6media{height:72px;border-radius:var(--radius-inner);background:var(--accent-soft)}
+.d6nest .d6act{display:flex;justify-content:center;width:100%;height:44px;margin-top:var(--s2);border-radius:var(--radius-inner)}
+.d6nest.d6same .d6media,.d6nest.d6same .d6act{border-radius:var(--radius-card)}
 .v4card,.y4row{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:baseline;padding:var(--s2) var(--s3);
   border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
 .v4card b,.y4row b{font-variant-numeric:tabular-nums}
 .v4parts{display:flex;gap:var(--s3);color:var(--muted);font-variant-numeric:tabular-nums}
 .y4sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .y4bad-total{color:var(--accent)}
+/* H1 honest buying flows */
+.h1sum{display:flex;flex-direction:column;gap:var(--s2);align-self:stretch}
+.h1sum .row{align-items:center}
+.h1sum b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.h1add{cursor:pointer}
+.h1add span{display:flex;align-items:center;gap:var(--s2)}
+/* a switch, drawn on the checkbox itself: a native box is under layout-audit's 60px input floor */
+.h1add input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:60px;height:32px;border-radius:999px;
+  border:0;cursor:pointer;background:radial-gradient(circle closest-side,var(--surface) 92%,transparent) 3px 50%/26px 26px no-repeat var(--muted)}
+.h1add input:checked{background-color:var(--accent);background-position:calc(100% - 3px) 50%}
+.h1add input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.h1ask{align-self:stretch;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.h1ask p{margin:0 0 var(--s2);font-size:13px}
+.h1btns{display:flex;gap:var(--s2);align-items:center}
+.h1btns .btn{flex:1;justify-content:center}
+.h1link{background:none;border:0;padding:0;height:var(--ctl);color:var(--accent-ink);text-decoration:underline;font-size:13px}
 .rhythm-bad h3,.rhythm-bad p{margin:0 0 var(--s3)}
 .rhythm-good h3{margin:var(--s5) 0 var(--s2)}
 .rhythm-good h3:first-child{margin-top:0}
@@ -1114,6 +1145,11 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .e1{box-shadow:0 1px 2px rgba(0,0,0,.28)}
 .e2{box-shadow:0 3px 8px rgba(0,0,0,.30)}
 .e3{box-shadow:0 10px 24px rgba(0,0,0,.34)}
+/* L4 in the dark: the same shadow on a card the colour of its ground, and on one a step lighter */
+.fd-ground{background:var(--bg);border-radius:var(--r);padding:var(--s4)}
+.fd-ground .lift:last-child{margin-bottom:0}
+.fd-flat{background:var(--bg)}
+.fd-lit{background:var(--surface)}
 .sidebyside{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:start}
 .pane h3{margin:0 0 var(--s2);font-size:12px}
 .loglist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
@@ -1219,6 +1255,8 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 /* ---- section M samples. The wrong halves carry data-motion-check="skip" so
    motion-check.js reads the page clean; rules-check.js asserts they still fail. */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
+/* the appendix's spring: damping 0.8, about 1.5% past the mark, tuned for 500ms */
+:root{--ease-spring:linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1)}
 .mo-stage{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
 .mo-pal{position:absolute;left:0;right:0;top:44px;border:1px solid var(--line);border-radius:var(--r);
   background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:var(--s2) var(--s3);
@@ -1254,6 +1292,22 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 .mo-tip[data-show="1"]{opacity:1}
 .mo-tip[data-instant="1"]{transition:none}
 .mo-tipwrap{position:relative;padding-top:40px}
+/* morph, don't swap: both labels in one grid cell, so the button is as wide as the longer one */
+.mo-row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.mo-done{display:inline-flex;align-items:center;height:var(--ctl);padding:0 var(--s3);font-size:13px;font-weight:600}
+.mo-lbl{display:inline-grid}
+.mo-lbl>span{grid-area:1/1;transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out)}
+.mo-lbl>span+span{opacity:0;transform:translateY(4px)}
+.mo-morph[data-done="1"] .mo-lbl>span:first-child{opacity:0;transform:translateY(-4px)}
+.mo-morph[data-done="1"] .mo-lbl>span+span{opacity:1;transform:none}
+.mo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the spring pair: the dot is drawn at the left of a full-width slider, which moves by transform */
+.mo-track{position:relative;height:28px;border-radius:14px;background:var(--surface-2);margin-bottom:var(--s3)}
+.mo-slide{position:absolute;left:4px;right:4px;top:4px}
+.mo-slide::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--accent)}
+.mo-slide[data-on="1"]{transform:translateX(calc(100% - 20px))}
+.mo-slide-bad{transition:transform 500ms cubic-bezier(0.34,1.56,0.64,1)}
+.mo-slide-good{transition:transform 500ms var(--ease-spring)}
 /* B2 pair: the label is hidden only on a fine hovering pointer, where the tooltip replaces it */
 .b2bar{display:flex;gap:var(--s2);flex-wrap:wrap}
 @media (hover:hover) and (pointer:fine){
@@ -1295,6 +1349,10 @@ tbody tr{transition:background var(--mo-state) var(--mo-ease)}
 .f7grid .fld{max-width:none}
 .f7grid .chip{justify-self:start}
 .f8list{margin:var(--s2) 0;padding-left:1.2em;font-size:13px;line-height:1.6}
+/* S1 search bar in a suggestion list: a flex row, so each result's text is one <span> */
+.sug{list-style:none;margin:var(--s2) 0;padding:0;font-size:13px;max-width:260px}
+.sug li{display:flex;align-items:center;min-height:var(--ctl);padding:0 var(--s2);border-radius:6px;cursor:pointer}
+.sug li[aria-selected="true"]{background:var(--accent-soft)}
 /* F8 and Appendix Q: a field under 16px makes a phone zoom the page when it takes focus.
    A floor, so it wins over every component's own size - hence the one !important. */
 @media (max-width: 767px), (pointer: coarse) {
@@ -1393,6 +1451,7 @@ section[id]{scroll-margin-top:56px}
     <a href="#t"><span class="k">T</span>Tables</a>
     <a href="#f"><span class="k">F</span>Forms</a>
     <a href="#a"><span class="k">A</span>Actions</a>
+    <a href="#h"><span class="k">H</span>Honest</a>
     <a href="#n"><span class="k">N</span>Overlays</a>
     <a href="#y"><span class="k">Y</span>Type &amp; theme</a>
     <a href="#m"><span class="k">M</span>Motion</a>
@@ -1666,6 +1725,31 @@ section[id]{scroll-margin-top:56px}
       <p class="note">One direction for the offset, blur growing with the distance, and
       three named roles rather than three numbers. The role is what a component asks for,
       so a new component cannot invent a fourth shadow.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: raised by a shadow alone</div>
+      <div class="body">
+        <div class="fd-ground" id="l4FlatBad" data-contrast-check="skip">
+          <div class="lift e2 fd-flat">Order #4821</div>
+          <div class="lift e2 fd-flat">Order #4790</div>
+        </div>
+      </div>
+      <p class="note">The cards are the colour of the ground and only the shadow lifts
+      them. Switch to the dark theme: a shadow cannot be seen on a dark ground, so the
+      cards go with it.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the surface differs from its ground</div>
+      <div class="body">
+        <div class="fd-ground" id="l4FlatGood">
+          <div class="lift e2 fd-lit">Order #4821</div>
+          <div class="lift e2 fd-lit">Order #4790</div>
+        </div>
+      </div>
+      <p class="note">The same shadow on a surface a step lighter than its ground, in both
+      themes. The shadow adds to the lift; it does not carry it.</p>
     </div>
   </div>
 </section>
@@ -2063,6 +2147,33 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       live, the search and the filters combine, and emptying the result shows a no-matches
       state rather than a blank body. Try <code>Clear filters</code>: it clears the search
       and every panel, which is rule A3 - a control that claims to clear, clears.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong" data-typing-check="skip">
+      <div class="tag">Wrong: results that do not say why, and a dead Enter</div>
+      <div class="body">
+        <label class="fld"><span>Go to</span>
+          <input type="search" id="s1SugBad" aria-controls="s1SugBadList" aria-autocomplete="list" autocomplete="off"></label>
+        <ul class="sug" id="s1SugBadList" role="listbox" aria-label="Pages"></ul>
+        <span class="chip" id="s1SugBadOut">nothing opened</span>
+      </div>
+      <p class="note">Type <code>inv</code>. Five results, and nothing in them shows what
+      matched, so each one has to be read to see why it is there. Press Enter: no result is
+      selected, so nothing opens, and there is no sign the key was heard.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the letters typed are marked, Enter opens the first</div>
+      <div class="body">
+        <label class="fld"><span>Go to</span>
+          <input type="search" id="s1SugGood" aria-controls="s1SugGoodList" aria-autocomplete="list" autocomplete="off"></label>
+        <ul class="sug" id="s1SugGoodList" role="listbox" aria-label="Pages"></ul>
+        <span class="chip" id="s1SugGoodOut">nothing opened</span>
+      </div>
+      <p class="note">Every result marks the letters typed with <code>&lt;mark&gt;</code>, and
+      the first one is selected as soon as results appear, so Enter opens it. Each result's
+      text sits in one <code>&lt;span&gt;</code>: the row is flex, and a loose run of text
+      beside a <code>&lt;mark&gt;</code> would lose its space.</p>
     </div>
   </div>
 </section>
@@ -2522,12 +2633,15 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
         <span class="chip" id="f7b-email-out"></span>
         <label class="fld"><span>Postcode</span><input type="text" id="f7b-post" value="123456"></label>
         <span class="chip" id="f7b-post-out"></span>
-        <label class="fld"><span>Phone</span><input type="text" id="f7b-phone" value="012-345 6789"></label>
+        <label class="fld"><span>Phone</span><input type="tel" id="f7b-phone" value="012-345 6789"></label>
         <span class="chip" id="f7b-phone-out"></span>
+        <label class="fld"><span>Card number</span><input type="text" inputmode="numeric" id="f7b-card" value="4242 4242 4242 4242" autocomplete="cc-number"></label>
+        <span class="chip" id="f7b-card-out"></span>
       </div>
       <p class="note">A letters-only name pattern turns away a real surname; a copied email
       pattern turns away a real address; an unanchored <code>\d{5}</code> lets a sixth digit
-      through; and a phone number is rejected for its dashes. Every verdict here is wrong.</p>
+      through; and a phone or card number is rejected for its spaces and dashes, which
+      <code>form-check.js</code> reports as <code>REFUSEDFORMAT</code>. Every verdict here is wrong.</p>
     </div>
     <div class="demo right">
       <div class="tag">Right: one anchored pattern, after normalising</div>
@@ -2540,11 +2654,13 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
         <span class="chip" id="f7g-post-out"></span>
         <label class="fld"><span>Phone</span><input type="tel" id="f7g-phone" value="012-345 6789" autocomplete="tel"></label>
         <span class="chip" id="f7g-phone-out"></span>
+        <label class="fld"><span>Card number</span><input type="text" inputmode="numeric" id="f7g-card" value="4242 4242 4242 4242" autocomplete="cc-number"></label>
+        <span class="chip" id="f7g-card-out"></span>
       </div>
-      <p class="note">The same four values. The real ones pass; the postcode, which really
+      <p class="note">The same five values. The real ones pass; the postcode, which really
       is a digit too long, is refused with the reason. Edit any field and leave it: the
-      verdict is given on leaving (F2), and the phone is checked with its punctuation
-      removed, not rejected for it.</p>
+      verdict is given on leaving (F2), and the phone and the card are checked with their
+      spaces, dashes and brackets removed, not rejected for them.</p>
     </div>
   </div>
 </section>
@@ -2578,6 +2694,30 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">The same data. The field comes first and is never redrawn; the count
       and the list below it change, and nothing above the field does. Type a word, delete
       it, type in the middle of it - the caret stays where you put it.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong" data-typing-check="skip">
+      <div class="tag">Wrong: the formatter throws the caret to the end</div>
+      <div class="body">
+        <label class="fld"><span>Phone</span>
+          <input type="tel" id="f8FmtBad" autocomplete="tel"></label>
+      </div>
+      <p class="note">Type <code>0123456789</code>, click just after the first
+      <code>1</code> and type <code>9</code>. The number is grouped as it is typed, and every
+      keystroke writes it back whole, so the caret lands at the end and the next digit goes
+      there, not where you were. <code>typing-check.js</code> fills an empty field first, so
+      it reports this as <code>CARET</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: grouped as typed, the caret stays put</div>
+      <div class="body">
+        <label class="fld"><span>Phone</span>
+          <input type="tel" id="f8FmtGood" autocomplete="tel"></label>
+      </div>
+      <p class="note">The same grouping. It writes the value only when it differs, and puts
+      the caret back after as many digits as it followed, so an edit in the middle stays in
+      the middle.</p>
     </div>
   </div>
 </section>
@@ -2886,6 +3026,54 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">The label is derived from what is actually set - it reads
       <code>Clear 2 filters</code> when two are set, and disables itself when none are,
       so the control cannot claim work it has none of.</p>
+    </div>
+  </div>
+</section>
+
+<h2 class="grp-hd" id="h">H - Honest buying flows</h2>
+
+<p class="grp-lede">What a screen that sells, charges, subscribes or asks consent chooses for the user.</p>
+
+<section id="h1-honest">
+  <h2>Rule H1: nothing that costs money is chosen for the user, and no sits beside yes</h2>
+  <p class="rule">On a checkout, a pricing page, a subscription or a consent prompt, an extra that
+  costs money starts unticked and the total grows only when the person adds it. Refusing sits
+  beside accepting, the same size, one tap each.</p>
+  <div class="pair">
+    <div class="demo wrong" id="h1Bad" data-form-check="skip">
+      <div class="tag">Wrong: the extra is ticked, and no is a detour</div>
+      <div class="body stack">
+        <div class="h1sum">
+          <div class="row"><span>Flight KUL to PEN</span><b>RM 120.00</b></div>
+          <label class="row h1add" for="h1b-ins"><span><input type="checkbox" role="switch" id="h1b-ins" checked> Travel insurance</span><b>+RM 4.99</b></label>
+          <button class="btn btn-primary" type="button">Pay RM 124.99</button>
+        </div>
+        <div class="h1ask">
+          <p>We and our 842 partners use cookies.</p>
+          <div class="h1btns"><button class="btn btn-primary" type="button">Accept all</button><button class="h1link" type="button">Manage options</button></div>
+        </div>
+      </div>
+      <p class="note">The insurance is in the total before anyone chose it, and the only way to
+      refuse the cookies is a screen of switches behind Manage options. <code>form-check.js</code>
+      reports the switch as <code>PRETICK</code> and the banner as <code>UNEVEN</code>.</p>
+    </div>
+    <div class="demo right" id="h1Good">
+      <div class="tag">Right: the person adds it, and no sits beside yes</div>
+      <div class="body stack">
+        <div class="h1sum">
+          <div class="row"><span>Flight KUL to PEN</span><b>RM 120.00</b></div>
+          <label class="row h1add" for="h1g-ins"><span><input type="checkbox" role="switch" id="h1g-ins"> Travel insurance</span><b>+RM 4.99</b></label>
+          <button class="btn btn-primary" type="button" id="h1g-pay">Pay RM 120.00</button>
+        </div>
+        <div class="h1ask">
+          <p>We use cookies for analytics only if you say yes.</p>
+          <div class="h1btns"><button class="btn" type="button">Reject all</button><button class="btn" type="button">Accept all</button></div>
+          <button class="h1link" type="button">Manage options</button>
+        </div>
+      </div>
+      <p class="note">Turning it on adds RM 4.99 to the button, so the total is what will be
+      paid. Reject all and Accept all are one tap each and look the same; Manage options is a
+      third way, not the only no.</p>
     </div>
   </div>
 </section>
@@ -3237,6 +3425,33 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       same width on every side, so it reads as a state of the card, not as decoration.</p>
     </div>
   </div>
+  <p class="rule">Corners nest too. A rounded child tucked into a rounded card's corner takes
+  the card's radius minus the inset, so the gap between the two curves keeps one width.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the same radius inside</div>
+      <div class="body stack">
+        <div class="d6nest d6same" id="d6NestBad" data-layout-check="skip">
+          <div class="d6media"></div>
+          <button class="btn d6act" type="button">Open the report</button>
+        </div>
+      </div>
+      <p class="note">Card, picture and button all take 20px. Set 9px in, the inner curves are
+      too round for the space they sit in, so the gap swells at every corner.
+      <code>layout-audit.js</code> reports it as <code>RADIUS</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: outer radius minus the inset</div>
+      <div class="body stack">
+        <div class="d6nest" id="d6NestGood">
+          <div class="d6media"></div>
+          <button class="btn d6act" type="button">Open the report</button>
+        </div>
+      </div>
+      <p class="note">20px outside, 8px of padding, 12px inside, derived in CSS from the two
+      tokens, so changing either one cannot leave the corners disagreeing.</p>
+    </div>
+  </div>
 </section>
 
 <section id="y1-figures">
@@ -3272,6 +3487,26 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       <p class="note">Label, figure and metadata are recognisable without reading the
       words. The column uses tabular figures, so every digit is one width and the right
       edge holds still while the numbers change.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: display type at reading tracking</div>
+      <div class="body" id="y1TrackBad" data-layout-check="skip">
+        <p class="y1disp">Site diary</p>
+      </div>
+      <p class="note">40px with letter-spacing left at normal. The gaps drawn for reading
+      sizes grow with the type, so the heading reads as letters before it reads as a word.
+      <code>layout-audit.js</code> reports it as <code>TRACKING</code>, an advisory: CSS cannot
+      see whether the face tightens itself.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: tightened as it grows</div>
+      <div class="body" id="y1TrackGood">
+        <p class="y1disp y1tight">Site diary</p>
+      </div>
+      <p class="note">The same 40px at -0.02em. A face with an optical-size axis does this by
+      itself, and then the tracking is left alone.</p>
     </div>
   </div>
 </section>
@@ -3585,6 +3820,72 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
     });
   }
   bar('m6Bad', false); bar('m6Good', true);
+}());
+</script>
+
+<section id="m-morph">
+  <h2>Motion appendix: morph, don't swap</h2>
+  <p class="rule">A control that changes state keeps its element and its width: both labels
+  stacked in one grid cell, crossfaded. Focus stays on it, and nothing beside it moves.</p>
+  <div class="pair">
+    <div class="demo wrong" data-focus-check="skip">
+      <div class="tag">Wrong: Copy is swapped for a new element</div>
+      <div class="body"><div class="mo-row"><span id="mmBadSlot"><button type="button" class="btn" id="mmBad">Copy</button></span><button type="button" class="btn" id="mmBadShare">Share</button></div></div>
+      <p class="note">Tab to Copy and press Enter. The button is replaced by a word, so focus
+      falls to the top of the page, and Share jumps sideways.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the same button changes its label</div>
+      <div class="body"><div class="mo-row"><button type="button" class="btn mo-morph" id="mmGood"><span class="mo-lbl"><span>Copy</span><span aria-hidden="true">Copied &#10003;</span></span></button><button type="button" class="btn" id="mmGoodShare">Share</button><span class="mo-sr" role="status" id="mmGoodSay"></span></div></div>
+      <p class="note">Both labels share one grid cell, so the button is as wide as the longer one
+      from the start. Focus stays, Share stays, and a status line tells a screen reader.</p>
+    </div>
+  </div>
+</section>
+
+<section id="m-spring">
+  <h2>Motion appendix: bounce is a decision, and a small one</h2>
+  <p class="rule">Bounce is chosen by a style, never added by reflex. A style that chose it uses
+  the spring token: a damped spring that runs about 1.5% past the mark and settles.</p>
+  <div class="pair">
+    <div class="demo wrong" data-motion-check="skip">
+      <div class="tag">Wrong: a back curve, 10% past the mark</div>
+      <div class="body"><div class="mo-track"><span class="mo-slide mo-slide-bad" id="msBad"></span></div><button type="button" class="btn" data-ms="msBad">Move</button></div>
+      <p class="note"><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> throws the dot 10% past
+      where it stops and pulls it back: a wobble on every move.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: --ease-spring, about 1.5%</div>
+      <div class="body"><div class="mo-track"><span class="mo-slide mo-slide-good" id="msGood"></span></div><button type="button" class="btn" data-ms="msGood">Move</button></div>
+      <p class="note">A damped spring at damping 0.8, written as <code>linear()</code>: it settles
+      with a hint of give. Without a style that chose bounce, use <code>--ease-out</code>.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* Motion appendix samples. Self-contained so rules-check.js can drive them by id. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  /* wrong: Copy is replaced by a word, and comes back later as a new button */
+  function swap() {
+    $('mmBadSlot').innerHTML = '<span class="mo-done">Copied &#10003;</span>';
+    setTimeout(function () {
+      $('mmBadSlot').innerHTML = '<button type="button" class="btn" id="mmBad">Copy</button>';
+      $('mmBad').onclick = swap;
+    }, 2000);
+  }
+  $('mmBad').onclick = swap;
+  /* right: the same button shows the other stacked label, and says so */
+  var undo;
+  $('mmGood').onclick = function () {
+    clearTimeout(undo);
+    $('mmGood').setAttribute('data-done', '1'); $('mmGoodSay').textContent = 'Link copied';
+    undo = setTimeout(function () { $('mmGood').removeAttribute('data-done'); $('mmGoodSay').textContent = ''; }, 2000);
+  };
+  /* the spring pair: each Move sends its dot to the other end */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'), function (b) {
+    b.onclick = function () { var d = $(b.getAttribute('data-ms')); d.setAttribute('data-on', d.getAttribute('data-on') === '1' ? '0' : '1'); };
+  });
 }());
 </script>
 
@@ -5012,11 +5313,10 @@ function makeTable(opts) {
 
   /* search highlighting, shared with column formatters */
   function hl(v) {
-    var t = esc(v);
-    if (!state.q) { return t; }
-    var i = t.toLowerCase().indexOf(state.q.toLowerCase());
-    return i === -1 ? t : t.slice(0, i) + '<mark>' + t.slice(i, i + state.q.length) +
-      '</mark>' + t.slice(i + state.q.length);
+    var t = String(v);   /* slice the raw text, then escape each piece: a typed & matches &, not &amp; */
+    var i = state.q ? t.toLowerCase().indexOf(state.q.toLowerCase()) : -1;
+    return i === -1 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + state.q.length)) +
+      '</mark>' + esc(t.slice(i + state.q.length));
   }
 
   function visible() {
@@ -6071,9 +6371,9 @@ var pieTable = makeTable({
   off: function (r) { return !!pieOff[r.cat]; },
   cols: [
     { key: 'cat', label: 'Category', help: 'Revenue stream the work was booked against.',
-      fmt: function (v, r) {
+      fmt: function (v, r, hl) {
         return '<span class="swatch" style="display:inline-block;background:' + r.c +
-          ';margin-right:6px"></span>' + esc(v);
+          ';margin-right:6px"></span>' + hl(v);
       } },
     { key: 'amt', label: 'Amount', num: true, help: 'Invoiced revenue for the financial year, excluding tax.',
       fmt: function (v) { return RM(v); } },
@@ -6948,7 +7248,7 @@ var cTable = makeTable({
        filters through the same panel as everything else, multi-select, with counts
        (rule T1, rule T2). One mechanism, not two. */
     { key: 'dir', label: 'Direction', help: 'Up means the session closed above its open. The same fact the Change column states in words, as a value you can filter and sort on.',
-      fmt: function (v) { return v === 'up' ? 'Up' : 'Down'; } },
+      fmt: function (v, r, hl) { return hl(v === 'up' ? 'Up' : 'Down'); } },
     { key: 'o', label: 'Open', num: true, help: 'Price at the start of the session. A multi-session selection takes the FIRST open.', fmt: function (v) { return v.toFixed(2); } },
     { key: 'h', label: 'High', num: true, help: 'Highest price reached during the session.', fmt: function (v) { return v.toFixed(2); } },
     { key: 'l', label: 'Low', num: true, help: 'Lowest price reached during the session.', fmt: function (v) { return v.toFixed(2); } },
@@ -7838,11 +8138,11 @@ function setupTableScroll() {
     btn.className = 'btn ibtn';
     btn.hidden = true;
     btn.setAttribute('data-tip', 'Show every row instead of scrolling');
+    btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-expand">' +
-      '</use></svg><span class="lbl">Expand</span>';
+      '</use></svg><span class="lbl lbl2"><span>Expand</span><span>Collapse</span></span>';
     btn.onclick = function () {
       var open = box.classList.toggle('expanded');
-      btn.querySelector('.lbl').textContent = open ? 'Collapse' : 'Expand';
       btn.setAttribute('data-tip', open
         ? 'Scroll the table inside the panel again'
         : 'Show every row instead of scrolling');
@@ -8069,9 +8369,9 @@ var wfTable = makeTable({
     { key: 'step', label: 'Step', help: 'One line of the bridge from contract sum to final account.' },
     { key: 'delta', label: 'Change', num: true, cls: 'chg',
       help: 'Amount this step adds or removes. The opening and closing rows are totals, not changes.',
-      fmt: function (v, r) {
+      fmt: function (v, r, hl) {
         if (r.kind !== 'delta') { return '<span style="color:var(--muted)">total</span>'; }
-        return (v >= 0 ? '+' : '') + v;
+        return (v >= 0 ? '+' : '') + hl(v);
       } },
     { key: 'kind', label: 'Kind', help: 'Opening balance, a change, or the closing total.' }
   ],
@@ -8208,10 +8508,10 @@ var dvTable = makeTable({
     { key: 'proj', label: 'Project', help: 'Contract as named in the letter of award.' },
     { key: 'variance', label: 'Variance', num: true, cls: 'chg',
       help: 'Claimed minus target, RM thousands. Negative is behind programme.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v; } },
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } },
     { key: 'pct', label: 'Against target', num: true, measure: false,
       help: 'Variance as a percentage of the target, so small and large contracts compare.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v + '%'; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v) + '%'; } }
   ],
   onDraw: function (rs) { drawDv(rs); },
   onHover: function (id) { focusMark('dv', id); }
@@ -8251,6 +8551,27 @@ function labelLegendActions() {
      about selection was correct once and stale for the rest of the session. It is
      painted in focusMark instead, where the selection is painted (rule V1). */
 }
+
+/* A legend draw rebuilds its entries with innerHTML, so the entry just pressed is gone
+   and focus falls to <body>: the next Tab starts from the top of the page (A1, morph,
+   don't swap). The draw runs inside the entry's own click, so note the focused entry as
+   the click starts and, once it has bubbled back, focus the rebuilt one with its label. */
+(function () {
+  var held = null;
+  window.addEventListener('click', function () {
+    var a = document.activeElement, b = a && a.closest && a.closest('.legend button');
+    held = b ? { host: b.closest('.legend'), name: b.textContent.trim() } : null;
+  }, true);
+  window.addEventListener('click', function () {
+    var h = held;
+    held = null;
+    if (!h || document.activeElement !== document.body) { return; }
+    var now = Array.prototype.filter.call(h.host.querySelectorAll('button'), function (b) {
+      return b.textContent.trim() === h.name;
+    })[0];
+    if (now) { now.focus({ preventScroll: true }); }
+  });
+}());
 
 
 /* ============================ gantt ============================ */
@@ -8386,7 +8707,7 @@ var gtTable = makeTable({
     { key: 'ends', label: 'Ends', measure: false, help: 'Planned completion date.' },
     { key: 'days', label: 'Days', num: true, help: 'Planned duration in calendar days.' },
     { key: 'done', label: 'Done', num: true, help: 'Percentage complete as certified.',
-      fmt: function (v) { return v + '%'; } },
+      fmt: function (v, r, hl) { return hl(v) + '%'; } },
     { key: 'status', label: 'Status', cls: 'chg',
       help: 'Late means less progress than the elapsed time calls for. Stated here so the chart does not rely on colour alone.' }
   ],
@@ -8550,7 +8871,7 @@ var ixTable = makeTable({
       help: 'Latest value as a percentage of the first. 100 means unchanged, 120 means up a fifth.' },
     { key: 'growth', label: 'Growth', num: true, cls: 'chg',
       help: 'Change over the whole range. This is what the chart compares; absolute size is deliberately hidden.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v + '%'; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v) + '%'; } }
   ],
   onDraw: function (rs) { drawIx(rs); },
   onHover: function (id) { focusMark('ix', id); }
@@ -8718,7 +9039,7 @@ var scTable = makeTable({
     { key: 'avg', label: 'Avg job', num: true, help: 'Revenue divided by jobs, RM.',
       fmt: function (v) { return RM(v); } },
     { key: 'margin', label: 'Margin', num: true, help: 'Gross margin on that work.',
-      fmt: function (v) { return v + '%'; } },
+      fmt: function (v, r, hl) { return hl(v) + '%'; } },
     { key: 'jobs', label: 'Jobs', num: true, help: 'Number of jobs. Carried by dot size in the chart.' }
   ],
   onDraw: function (rs) { drawSc(rs); },
@@ -9067,8 +9388,8 @@ var stepTable = makeTable({
       help: 'Date the change took effect. The chart holds the previous value right up to this date.' },
     { key: 'event', label: 'Event', help: 'What changed the contract value.' },
     { key: 'kind', label: 'Kind', help: 'Opening sum, an addition, or a deduction.',
-      fmt: function (v) {
-        return v === 'open' ? 'Opening' : v === 'add' ? 'Addition' : 'Deduction';
+      fmt: function (v, r, hl) {
+        return hl(v === 'open' ? 'Opening' : v === 'add' ? 'Addition' : 'Deduction');
       } },
     { key: 'delta', label: 'Change', num: true, cls: 'chg',
       help: 'Amount this event added or removed, RM thousands.',
@@ -9660,7 +9981,7 @@ var radarTable = makeTable({
     { key: 'target', label: 'Target', num: true, help: 'The score this criterion is expected to reach.' },
     { key: 'gap', label: 'Against target', num: true, cls: 'chg',
       help: 'Score minus target. Negative means short.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } }
   ],
   onDraw: function (rs) { drawRadar(rs); },
   onHover: function (id) { focusMark('radar', id); }
@@ -9789,7 +10110,7 @@ var sunTable = makeTable({
     { key: 'task', label: 'Task', help: 'Programme activity.' },
     { key: 'phase', label: 'Phase', help: 'Work package the activity belongs to. The inner ring of the chart.' },
     { key: 'days', label: 'Days', num: true, help: 'Planned duration. This is what the segment angle carries.' },
-    { key: 'done', label: 'Done', num: true, fmt: function (v) { return v + '%'; },
+    { key: 'done', label: 'Done', num: true, fmt: function (v, r, hl) { return hl(v) + '%'; },
       help: 'Percentage complete as certified. Not shown in the chart: a sunburst carries one measure.' }
   ],
   onDraw: function (rs) { drawSun(rs); },
@@ -10398,6 +10719,9 @@ function renderBottomNav() {
   var editing = mScreen === 'edit';
   bar.classList.toggle('editing', editing);
   bar.style.gridTemplateColumns = 'repeat(' + NAV_SLOTS + ',1fr)';
+  /* the bar is redrawn on every press: note which tab held focus, to hand it back below,
+     or focus falls to <body> and the next Tab starts from the top (A1) */
+  var held = bar.contains(document.activeElement) ? document.activeElement.getAttribute('data-page') : null;
   /* Always five cells. While arranging, an emptied slot stays as a dashed box rather
      than the row closing up: the slot you just emptied is the one you are about to drop
      into, and a bar that reflows under the finger cannot be aimed at. */
@@ -10427,6 +10751,8 @@ function renderBottomNav() {
     };
   });
   if (editing) { wireDock(); }
+  var back = held && bar.querySelector('[data-page="' + held + '"]');
+  if (back) { back.focus({ preventScroll: true }); }
   measureBars();
 }
 
@@ -11091,9 +11417,9 @@ function tCols(keys) {
     share: { key: 'share', label: 'Share', num: true, help: T_HELP.share,
              fmt: function (v) { return v.toFixed(1) + '%'; } },
     prog:  { key: 'prog', label: 'Progress', num: true, help: T_HELP.prog,
-             fmt: function (v) { return v + '%'; } },
+             fmt: function (v, r, hl) { return hl(v) + '%'; } },
     chg:   { key: 'chg', label: 'Change', num: true, help: T_HELP.chg,
-             fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
+             fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } }
   };
   /* fresh objects per call: makeTable writes a derived control onto each column */
   return keys.map(function (k) { return defs[k]; });
@@ -11190,7 +11516,11 @@ function cfDraw(svgId, on, order, rows) {
 /* wrong: nine chips, one state per chip and nothing else - no count, no clear */
 var cfBadOn = CF_ALL9.slice();
 function cfBadPaint() {
-  document.getElementById('cfBadChips').innerHTML = CF_ALL9.map(function (n) {
+  /* rebuilt on every press: hand focus back to the chip with the same site, or it
+     falls to <body> and the next Tab starts from the top (A1) */
+  var host = document.getElementById('cfBadChips'), a = document.activeElement;
+  var held = host.contains(a) ? a.getAttribute('data-site') : null;
+  host.innerHTML = CF_ALL9.map(function (n) {
     return '<button type="button" aria-pressed="' + (cfBadOn.indexOf(n) > -1) + '" data-site="' +
       esc(n) + '">' + esc(n) + '</button>';
   }).join('');
@@ -11201,6 +11531,7 @@ function cfBadPaint() {
       cfBadPaint();
     };
   });
+  if (held) { host.querySelector('[data-site="' + held + '"]').focus({ preventScroll: true }); }
   cfDraw('cfBad', cfBadOn, 0, CF_ROWS9);
 }
 cfBadPaint();
@@ -11208,7 +11539,11 @@ cfBadPaint();
 /* also right: six fixed sites as chips, each with its state, a live "n of m" and All / Clear */
 var cfChipOn = CF_ALL.slice();
 function cfChipPaint() {
-  document.getElementById('cfChipSet').innerHTML = CF_ALL.map(function (n) {
+  /* rebuilt on every press: hand focus back to the chip with the same site, or it
+     falls to <body> and the next Tab starts from the top (A1) */
+  var host = document.getElementById('cfChipSet'), a = document.activeElement;
+  var held = host.contains(a) ? a.getAttribute('data-site') : null;
+  host.innerHTML = CF_ALL.map(function (n) {
     return '<button type="button" aria-pressed="' + (cfChipOn.indexOf(n) > -1) + '" data-site="' +
       esc(n) + '">' + esc(n) + '</button>';
   }).join('');
@@ -11219,6 +11554,7 @@ function cfChipPaint() {
       cfChipPaint();
     };
   });
+  if (held) { host.querySelector('[data-site="' + held + '"]').focus({ preventScroll: true }); }
   document.getElementById('cfChipCount').textContent = cfChipOn.length + ' of ' + CF_ALL.length;
   cfDraw('cfChips', cfChipOn, 0);
 }
@@ -11249,6 +11585,50 @@ document.getElementById('cfTrig').onclick = function (e) {
   openFilterPanel(cfApi, cfCol, this);
 };
 cfApi.draw();
+
+/* S1 search bar, in a suggestion list. Both halves filter the same pages and take the arrow
+   keys; the wrong one marks nothing and starts with nothing selected, so Enter right after
+   typing opens nothing. The right one marks the hit and selects the first result. */
+(function () {
+  var PAGES = ['Invoices', 'New invoice', 'Invoice #1042', 'Inventory', 'Invite a teammate',
+               'Site reports', 'Settings'];
+  function esc(t) { return t.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function wire(id, good) {
+    var q = document.getElementById(id), list = document.getElementById(id + 'List');
+    var out = document.getElementById(id + 'Out'), shown = [], sel = -1;
+    function pick(i) {
+      sel = i;
+      Array.prototype.forEach.call(list.children, function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i < 0) { q.removeAttribute('aria-activedescendant'); } else { q.setAttribute('aria-activedescendant', id + 'O' + i); }
+    }
+    function open(i) { out.textContent = 'Opened: ' + shown[i]; }
+    q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase();
+      shown = v ? PAGES.filter(function (p) { return p.toLowerCase().indexOf(v) >= 0; }) : [];
+      list.innerHTML = shown.map(function (p, i) {
+        var at = p.toLowerCase().indexOf(v);
+        var text = good ? esc(p.slice(0, at)) + '<mark>' + esc(p.slice(at, at + v.length)) + '</mark>' +
+          esc(p.slice(at + v.length)) : esc(p);
+        return '<li role="option" id="' + id + 'O' + i + '" aria-selected="false"><span>' + text + '</span></li>';
+      }).join('');
+      pick(good && shown.length ? 0 : -1);
+    });
+    q.addEventListener('keydown', function (e) {
+      if (!shown.length) { return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        pick(e.key === 'ArrowDown' ? (sel + 1) % shown.length : (sel <= 0 ? shown.length : sel) - 1);
+      }
+      if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); open(sel); }
+    });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('li');
+      if (li) { open(Array.prototype.indexOf.call(list.children, li)); }
+    });
+  }
+  wire('s1SugBad', false);
+  wire('s1SugGood', true);
+})();
 
 
 /* ---------- N: overlays and navigation -------------------------------------- */
@@ -11299,6 +11679,11 @@ document.getElementById('n1GoodOpen').onclick = function () {
   bad.addEventListener('click', function (e) { if (e.target === bad) { bad.close(); } });
   good.addEventListener('pointerdown', function (e) { downOnBackdrop = e.target === good; });
   good.addEventListener('click', function (e) { if (e.target === good && downOnBackdrop) { good.close(); } downOnBackdrop = false; });
+})();
+/* H1: the total follows what the person ticked */
+(function () {
+  var ins = document.getElementById('h1g-ins'), pay = document.getElementById('h1g-pay');
+  ins.addEventListener('change', function () { pay.textContent = 'Pay RM ' + (120 + (ins.checked ? 4.99 : 0)).toFixed(2); });
 })();
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
   b.onclick = function () { document.getElementById(b.dataset.close).close(); };
@@ -12228,14 +12613,17 @@ document.getElementById('v3Run').onclick = function () {
     post:  { norm: function (v) { return v.trim().toUpperCase(); }, re: /^\d{5}$/,
              need: 'is five digits', typed: /[^0-9]/g },
     phone: { norm: function (v) { return v.replace(/[\s\-().]/g, ''); }, re: /^\+?\d{7,15}$/,
-             need: 'is 7 to 15 digits', typed: /[^0-9+\s\-().]/g }
+             need: 'is 7 to 15 digits', typed: /[^0-9+\s\-().]/g },
+    card:  { norm: function (v) { return v.replace(/[\s-]/g, ''); }, re: /^\d{13,19}$/,
+             need: 'is 13 to 19 digits', typed: /[^0-9\s-]/g }
   };
   /* the patterns this rule exists to stop: strict, copied, unanchored, un-normalised */
   var WRONG = {
     name:  /^[A-Za-z ]+$/,
     email: /^[a-z0-9._]+@[a-z]+\.[a-z]{2,3}$/,
     post:  /\d{5}/,
-    phone: /^\d{10,11}$/
+    phone: /^\d{10,11}$/,
+    card:  /^\d{16}$/
   };
   Object.keys(RIGHT).forEach(function (k) {
     var g = document.getElementById('f7g-' + k), gOut = document.getElementById('f7g-' + k + '-out');
@@ -12247,7 +12635,9 @@ document.getElementById('v3Run').onclick = function () {
       gOut.textContent = ok ? 'accepted' : 'refused - ' + r.need;
     }
     function judgeWrong() {
-      bOut.textContent = WRONG[k].test(b.value) ? 'accepted' : 'refused - invalid';
+      var ok = WRONG[k].test(b.value);
+      if (ok) { b.removeAttribute('aria-invalid'); } else { b.setAttribute('aria-invalid', 'true'); }
+      bOut.textContent = ok ? 'accepted' : 'refused - invalid';
     }
     if (r.typed) {
       g.addEventListener('input', function () {
@@ -12309,12 +12699,38 @@ document.getElementById('v3Run').onclick = function () {
   function renderGood() {
     var m = match(good.value);
     count.textContent = m.length + ' of ' + ROOMS.length + ' rooms match';
+    var q = good.value.trim().toLowerCase();
     list.replaceChildren.apply(list, m.map(function (r) {
-      var li = document.createElement('li'); li.textContent = r; return li;
+      var li = document.createElement('li'), at = r.toLowerCase().indexOf(q), hit = document.createElement('mark');
+      if (!q) { li.textContent = r; return li; }
+      hit.textContent = r.slice(at, at + q.length);   /* the search bar of Appendix A: the hit is marked */
+      li.append(r.slice(0, at), hit, r.slice(at + q.length));
+      return li;
     }));
   }
   good.addEventListener('input', renderGood);
   renderGood();
+})();
+
+/* F8, a live formatter: both group the digits as typed (012-345 6789). The wrong one writes the
+   value back on every keystroke, so the caret goes to the end; the right one writes it only when
+   it differs, then puts the caret back after as many digits as it followed. */
+(function () {
+  function group(v) {
+    var d = v.replace(/\D/g, '').slice(0, 11);
+    return d.length > 6 ? d.slice(0, 3) + '-' + d.slice(3, 6) + ' ' + d.slice(6) :
+      d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  }
+  var bad = document.getElementById('f8FmtBad'), good = document.getElementById('f8FmtGood');
+  bad.addEventListener('input', function () { bad.value = group(bad.value); });
+  good.addEventListener('input', function () {
+    var out = group(good.value);
+    if (out === good.value) { return; }
+    var digits = good.value.slice(0, good.selectionStart).replace(/\D/g, '').length, at = 0;
+    for (var seen = 0; at < out.length && seen < digits; at++) { if (/\d/.test(out[at])) { seen++; } }
+    good.value = out;
+    good.setSelectionRange(at, at);
+  });
 })();
 
 

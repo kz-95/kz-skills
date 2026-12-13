@@ -20,6 +20,7 @@ When the work also added one of these, run its check too:
 - A transition or an animation: `motion-check`
 - A dialog, or a confirm before a destructive action (give its opener `aria-haspopup="dialog"`): `modal-check`
 - A figure shown in two places, or parts that add up to a total (mark them, V4): `agree-check`
+- A paid extra the person can tick, or a consent choice (H1): `form-check`
 
 ## Rules
 
@@ -76,9 +77,10 @@ forbidden by physics; all of them are defaults that nobody chose.
 |---|---|
 | A coloured stripe down one side of any box - card, panel, list item, toast, alert, callout, light or dark theme - whether it is a wider border, a `::before` bar or an inset shadow | A small status glyph; colour the whole border only for errors, the same width on every side. The current item in a navigation list (`aria-current`) and a blockquote may keep a side rule: there it marks a state or a quotation, not decoration. `layout-audit` reports the rest as `STRIPE`. |
 | Emoji as UI iconography in a business app | A real icon set, or a text glyph |
+| A play triangle centred by its box | Centre its centroid. A right-pointing triangle's weight sits a third of the way in from its flat side, so centring its box leaves it looking pushed left; centring the centroid moves it right by about a sixth of its width. Judged by eye. |
 | Gradient headings, or a gradient on anything that is not a chart | Flat type; hierarchy from size and weight (rule L1) |
 | Purple-to-blue accent gradient, decorative glassmorphism, heavy `blur()` | The project's own accent token. **Exception:** a panel that genuinely floats over content it must not hide, such as a chart readout, may be frosted so the marks underneath stay visible. That is glass doing a job, not glass as styling. Keep a solid fallback under `@supports`, because unreadable text is worse than a covered mark. |
-| Rounded-everything at the same large radius on every element | Two radii at most, tied to element size |
+| Rounded-everything at the same large radius on every element | Two radii at most, tied to element size. A child tucked into a rounded parent's corner takes the outer radius minus the inset: a 24px card with 8px padding gives its image 16px. The same radius inside leaves a gap that bulges at the corner, and a smaller one pinches it. Derive the inner radius from the two tokens (below), never type it. A pill or a circle is a shape of its own and keeps it. Check: `layout-audit.js` `RADIUS`. |
 | A shadow on every surface | Shadow only on things that genuinely float |
 | Centred hero text on an internal tool screen | Left-aligned, dense, scannable |
 | Three evenly-spaced feature cards with an icon, a heading and two lines each | Whatever the actual content needs |
@@ -87,3 +89,15 @@ forbidden by physics; all of them are defaults that nobody chose.
 The test: **would someone have chosen this, or is it just what appeared?** If the second,
 it is a tell. This matters most on the surfaces a user sees every day, where the default
 look quietly says the screen was not thought about.
+
+Nested corners, from tokens. The inner radius is derived, so changing the card's radius or
+its padding cannot leave the corners disagreeing:
+
+```css
+:root { --radius-card: 24px; --card-pad: 8px; }
+.card {
+  border-radius: var(--radius-card); padding: var(--card-pad);
+  --radius-inner: max(0px, calc(var(--radius-card) - var(--card-pad)));
+}
+.card > img, .card > .btn { border-radius: var(--radius-inner); }
+```

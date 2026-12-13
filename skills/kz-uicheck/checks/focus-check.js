@@ -1,6 +1,9 @@
-/* focus-check.js - paste into the browser console on any page (rules A1 keyboard, Y2 contrast of the ring).
+/* focus-check.js - paste into the browser console on a local or test page (rules A1 keyboard, Y2 contrast of
+   the ring, and the motion appendix's morph, don't swap).
 
    Focuses every control on the page and reads what changed, so a keyboard user can always see where they are.
+   Then it PRESSES one plain button of each kind, so run it on a local or test page, never on live data,
+   and reload after: a press can change the page, the clipboard or a saved setting.
 
      NOFOCUS    focusing it changed nothing visible: no outline, no shadow, no border or background change.
                 (outline: none with nothing in its place is the classic.)
@@ -8,12 +11,28 @@
      TABINDEX   a tabindex above 0, which rips the control out of the page's reading order.
      UNREACHABLE  something that behaves as a control (role=button/link/tab/menuitem/checkbox/switch, or a
                 click handler on a pointer-cursor element) but the keyboard cannot reach it: no tabindex.
+     LOSTFOCUS  after the button is pressed from the keyboard, focus has fallen to <body>: the button was
+                replaced or hidden, and the next Tab starts from the top of the page (A1). Focus moving to
+                another element on purpose (a dialog it opened) is fine.
+     PUSHED     the button changed width (or was swapped for another in the same place) and a control beside
+                it in the same row moved more than 1px: keep the width, both labels stacked in one grid cell
+                (motion appendix, morph, don't swap). A button that is removed with nothing in its place is
+                not a swap.
+
+   The press: the first visible, enabled <button type="button">, role=button, or <button> with no type
+   outside a form, of each kind is focused and activated with click() (what Enter does on a button), the
+   result read about 250ms later, then Escape is sent and any dialog or popover it opened is closed. Never
+   pressed: a submit button, one with aria-haspopup, one whose name matches send, pay, buy, order,
+   checkout, delete, remove, submit, sign out, log out, save, clear, reset, wipe, archive, discard, trash,
+   publish, approve, confirm, cancel or transfer. During the presses, a navigation a press starts (a wizard
+   Next, location.href, form.submit(), which fires no submit event) is cancelled, a submit event is
+   cancelled, and history.back, forward and go, alert, confirm, prompt, print and window.open do nothing.
 
    Both themes are read when the page switches with a data-theme attribute. Reports once per kind of control
    (tag + first class), with how many share it. Opt out with data-focus-check="skip".
    Needs the page's own focus ring to appear on a programmatic focus(); a browser that treats that as pointer
    focus will hide :focus-visible rules, which is reported as a note rather than as a failure. */
-(function focusCheck() {
+(async function focusCheck() {
   var NEED = 3;
   /* :focus does not match in a window that is not focused (a background tab, an unfocused pane, devtools
      holding the focus), so every control would read as NOFOCUS. Refuse to guess. */
@@ -118,8 +137,95 @@
       else if (r < NEED) { add('WEAK|' + tag + kind(el), 'WEAK | ' + tag + kind(el) + ' | the focus indicator is ' + r.toFixed(2) + ':1, under ' + NEED + ':1', el); }
     });
   });
+  /* ---- press one plain button of each kind: LOSTFOCUS (A1) and PUSHED (morph, don't swap) -------- */
+  var NAMED = /send|pay|buy|order|checkout|delete|remove|submit|sign ?out|log ?out|save|clear|reset|wipe|archive|discard|trash|publish|approve|confirm|cancel|transfer/i;
+  var wait = function (ms) {
+    if (!document.hidden) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    return new Promise(function (r) {          /* setTimeout is throttled in a hidden tab; a message channel is not */
+      var end = performance.now() + ms, ch = new MessageChannel();
+      ch.port1.onmessage = function () { if (performance.now() >= end) { r(); } else { ch.port2.postMessage(0); } };
+      ch.port2.postMessage(0);
+    });
+  };
+  function named(el) {
+    var by = (el.getAttribute('aria-labelledby') || '').split(/\s+/).map(function (i) { var n = i && document.getElementById(i); return n ? n.textContent : ''; });
+    return [el.getAttribute('aria-label') || '', by.join(' '), el.textContent, el.title || ''].join(' ');
+  }
+  /* the nearest ancestor, three up at most, holding another control level with this one: its row */
+  function row(el) {
+    var r = el.getBoundingClientRect();
+    for (var p = el.parentElement, h = 0; p && p !== document.body && h < 3; p = p.parentElement, h++) {
+      var near = Array.prototype.filter.call(p.querySelectorAll(sel), function (n) {
+        if (n === el || el.contains(n) || !visible(n)) { return false; }
+        var q = n.getBoundingClientRect(); return q.top < r.bottom && q.bottom > r.top;
+      });
+      if (near.length) { return { box: p, near: near }; }
+    }
+    return null;
+  }
+  function spots(rw) {
+    var b = rw.box.getBoundingClientRect();
+    return rw.near.map(function (n) { var q = n.getBoundingClientRect(); return [q.left - b.left, q.top - b.top]; });
+  }
+  function openNow() {
+    var o = Array.prototype.slice.call(document.querySelectorAll('dialog[open]'));
+    try { o = o.concat(Array.prototype.slice.call(document.querySelectorAll(':popover-open'))); } catch (e) {}
+    return o;
+  }
+  var press = all.filter(function (el) {
+    return (el.matches('button[type="button"]') || (el.matches('button:not([type])') && !el.form) ||
+      el.matches('[role="button"]:not(button):not(input):not(a[href])')) &&
+      el.getAttribute('aria-disabled') !== 'true' && !el.hasAttribute('aria-haspopup') && !NAMED.test(named(el));
+  });
+  var open0 = openNow(), pressed = 0, done = {};
+  var stub = [window.alert, window.confirm, window.prompt, window.print, window.open];
+  function noSubmit(e) { e.preventDefault(); }
+  function noNav(e) { if (e.cancelable) { e.preventDefault(); } }   /* a wizard Next, location.href, form.submit(): the page stays */
+  window.alert = window.print = history.back = history.forward = history.go = function () {}; window.confirm = function () { return false; };
+  window.prompt = window.open = function () { return null; };
+  document.addEventListener('submit', noSubmit, true);
+  if (window.navigation) { navigation.addEventListener('navigate', noNav); }
+  for (var i = 0; i < press.length; i++) {
+    var el = press[i];
+    if (done[kind(el)] || !el.isConnected || !visible(el) || el.disabled) { continue; }      /* findings are per kind; an earlier press hid it */
+    try { el.focus({ preventScroll: true }); } catch (e) { continue; }
+    if (document.activeElement !== el) { continue; }
+    done[kind(el)] = 1;
+    var rw = row(el), at = rw && spots(rw), kids0 = rw && rw.box.childElementCount, w0 = el.getBoundingClientRect().width;
+    if (el.click) { el.click(); } else { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }   /* an SVG mark has no click() */
+    pressed++;
+    await wait(250);
+    var ae = document.activeElement;
+    if (!ae || ae === document.body || ae === document.documentElement) {
+      add('LOSTFOCUS|' + kind(el), 'LOSTFOCUS | ' + kind(el) + ' | after a keyboard press focus fell to <body>, so the next Tab starts from the top - keep the element and change its label (morph, don\'t swap)', el);
+    }
+    /* still there: it must have changed width; gone: only a swap (something took its place) counts */
+    if (rw && rw.box.isConnected && (el.isConnected ? Math.abs(el.getBoundingClientRect().width - w0) > 1 : rw.box.childElementCount === kids0)) {
+      var now = spots(rw), worst = 0, who = null;
+      rw.near.forEach(function (n, k) {
+        if (!n.isConnected || !visible(n)) { return; }
+        var d = Math.max(Math.abs(now[k][0] - at[k][0]), Math.abs(now[k][1] - at[k][1]));
+        if (d > worst) { worst = d; who = n; }
+      });
+      if (worst > 1) {
+        add('PUSHED|' + kind(el), 'PUSHED | ' + kind(el) + ' | ' + (el.isConnected ? 'it changed width' : 'it was swapped for another') + ' and ' + (who.id ? '#' + who.id : kind(who)) + ' beside it moved ' + Math.round(worst) + 'px - keep the width: stack both labels in one grid cell', el);
+      }
+    }
+    (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await wait(20);
+    openNow().forEach(function (d) {
+      if (open0.indexOf(d) >= 0) { return; }
+      try { if (d.matches('dialog')) { d.close(); } else { d.hidePopover(); } } catch (e) {}
+    });
+  }
+  document.removeEventListener('submit', noSubmit, true);
+  if (window.navigation) { navigation.removeEventListener('navigate', noNav); }
+  window.alert = stub[0]; window.confirm = stub[1]; window.prompt = stub[2]; window.print = stub[3]; window.open = stub[4];
+  delete history.back; delete history.forward; delete history.go;   /* the stubs were own properties over History.prototype */
+
   if (hasTheme) { if (was === null) { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', was); } }
   freeze.remove();
+  if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }   /* the last pressed button */
   if (keep && keep.focus) { keep.focus({ preventScroll: true }); }
   window.scrollTo(sx, sy);
 
@@ -127,11 +233,11 @@
   var notes = [];
   if (read && !seenFV) { notes.push('no control matched :focus-visible on a scripted focus(), so rules written only for :focus-visible were not exercised; click nothing in the page, reload, and run again'); }
   if (problems.length) {
-    console.warn('focus check: ' + problems.length + ' kind(s) of control with a problem (' + read + ' focus tests' + (hasTheme ? ', both themes' : '') + ')');
+    console.warn('focus check: ' + problems.length + ' kind(s) of control with a problem (' + read + ' focus tests' + (hasTheme ? ', both themes' : '') + ', ' + pressed + ' buttons pressed)');
     problems.forEach(function (p) { console.log('  ' + p); });
   } else {
-    console.log('%cfocus check: clean - ' + read + ' focus tests' + (hasTheme ? ' in both themes' : ''), 'color:#1f7a4d;font-weight:700');
+    console.log('%cfocus check: clean - ' + read + ' focus tests' + (hasTheme ? ' in both themes' : '') + ', ' + pressed + ' buttons pressed', 'color:#1f7a4d;font-weight:700');
   }
   notes.forEach(function (n) { console.log('  note: ' + n); });
-  return problems.length ? problems.concat(notes) : ['clean (' + read + ' focus tests)'].concat(notes);
+  return problems.length ? problems.concat(notes) : ['clean (' + read + ' focus tests, ' + pressed + ' buttons pressed)'].concat(notes);
 })();

@@ -20,6 +20,7 @@ When the work also added one of these, run its check too:
 
 - A transition or an animation: `motion-check`
 - A figure shown in two places, or parts that add up to a total (mark them, V4): `agree-check`
+- A paid extra the person can tick, or a consent choice (H1): `form-check`
 
 ## Start from
 

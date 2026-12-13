@@ -1,4 +1,4 @@
-/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5).
+/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5, and the appendix curves).
 
    Reads every element's transitions and animations, and every stylesheet the page can see, and reports
    the motion that was written without a decision behind it.
@@ -18,6 +18,9 @@
 
    Advisory, never a failure:
      NOREDUCE   transforms move on this page and no stylesheet holds a prefers-reduced-motion query (M1).
+     BOUNCE     a transition or animation curve that runs more than 5% past its end (a cubic-bezier whose
+                y goes above 1.05, or a linear() stop above 1.05): bounce is a decision for a style that
+                chose it, never a reflex; the appendix's --ease-spring runs about 1.5% past (motion appendix, Curves).
      UNREAD     a stylesheet the browser will not let a script read (cross-origin), so its rules were not seen.
 
    Reports once per kind of element (tag + first class), with how many share it. A deliberately wrong sample
@@ -47,6 +50,24 @@
     var m = /cubic-bezier\(\s*([\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*,\s*(-?[\d.]+)\s*\)/.exec(t);
     return !!m && +m[3] >= 0.9 && +m[4] >= 0.9 && +m[1] > 0.2 && +m[2] < +m[1];
   }
+  /* how far a curve runs past its end: the highest y of a cubic-bezier over t in [0,1], or linear()'s highest stop */
+  function overshoot(t) {
+    var top = 1, m = /cubic-bezier\(([^)]*)\)/.exec(t);
+    if (m) {
+      var p = m[1].split(',').map(parseFloat);
+      for (var s = 0; s <= 100; s++) { var u = s / 100; top = Math.max(top, 3 * (1 - u) * (1 - u) * u * p[1] + 3 * (1 - u) * u * u * p[3] + u * u * u); }
+    } else if (/^linear\(/.test(t)) {
+      list(t.slice(7, -1)).forEach(function (stop) { top = Math.max(top, parseFloat(stop) || 0); });
+    }
+    return top - 1;
+  }
+  var bounced = {};
+  function bounce(el, what, fn) {
+    var ov = overshoot(fn);
+    if (ov <= 0.05 || bounced[kind(el) + fn]) { return; }
+    bounced[kind(el) + fn] = 1;
+    advisory.push('BOUNCE | ' + kind(el) + ' | ' + what + ' is timed ' + fn + ', ' + Math.round(ov * 100) + '% past its end - bounce is a decision, never a reflex; a style that chose it uses --ease-spring (about 1.5%)');
+  }
   var SCALE0 = /scale(?:3d)?\(\s*0(?:\.0+)?\s*(?:,\s*0(?:\.0+)?\s*)*\)|(?:^|[\s;{])scale\s*:\s*0(?:\.0+)?\s*(?:;|$)/;
 
   /* ---- 1. computed transitions and animations, element by element --------------------------------- */
@@ -61,10 +82,12 @@
       if (p === 'all') { add('ALL', el, 'transition: all - name the properties it moves (transform, opacity, a colour)'); }
       else if (LAYOUT.test(p)) { add('LAYOUTPROP', el, 'transitions ' + p + ' - move it with transform, or let it change without a transition'); }
       if (easeIn(fns[k % fns.length])) { add('EASEIN', el, 'transition on ' + p + ' is timed ' + fns[k % fns.length] + ' - an arrival decelerates; use an ease-out'); }
+      bounce(el, 'transition on ' + p, fns[k % fns.length]);
     });
     if (cs.animationName && cs.animationName !== 'none') {
       var an = list(cs.animationTimingFunction);
       if (an.some(easeIn)) { add('EASEIN', el, 'animation ' + cs.animationName + ' is timed ' + cs.animationTimingFunction + ' - use an ease-out'); }
+      an.forEach(function (fn) { bounce(el, 'animation ' + cs.animationName, fn); });
     }
   }
 

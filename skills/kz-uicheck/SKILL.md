@@ -25,16 +25,16 @@ Every finding code and skip attribute (`data-*-check="skip"`) in full: `referenc
 
 | Check | Catches | Rule |
 |---|---|---|
-| `checks/layout-audit.js` | Page overflow, overlap, clipped text, ragged control rows, tap targets under 44px, SVG text out of its viewBox, `FOCUS BOX`, `UNDEFINED TOKEN`, `WRAPPED SEQUENCE`, `COVERED`, `STRIPE`, `BAR COVERS`, `AMOUNT WRAP`, `LONG LINE` | `V3`, `L5`, `L8`, `L10`, `L11`, `D6`, `Y1`, `Y5` |
+| `checks/layout-audit.js` | Page overflow, overlap, clipped text, ragged control rows, tap targets under 44px, SVG text out of its viewBox, `FOCUS BOX`, `UNDEFINED TOKEN`, `WRAPPED SEQUENCE`, `COVERED`, `STRIPE`, `BAR COVERS`, `AMOUNT WRAP`, `LONG LINE`, `RADIUS`; `TRACKING` is an advisory | `V3`, `L5`, `L8`, `L10`, `L11`, `D6`, `Y1`, `Y5` |
 | `checks/table-check.js` | A column filter that is a bare text box or select instead of a panel, a column with no filter, a table with no sort, a header whose title and filter rows are split by a line or whose filter sits under 4px from one (`FILTERGAP`, measured in px), a filter that drives a chart built as a select, a text box, or chips or tick boxes past 6 values or with no count or clear, instead of the panel (`CHARTBOX`); and, as advisories, no search, no live count, headers with no explainer. Skip a deliberately wrong sample with `data-table-check="skip"` | `S1`, `T1`-`T3` |
-| `checks/typing-check.js` | A field rebuilt mid-word, a caret thrown to the end, a field that moves while typed into, text under 16px that zooms on focus | `F8` |
+| `checks/typing-check.js` | A field rebuilt mid-word, a caret thrown to the end, a field that moves while typed into, text under 16px that zooms on focus, search results that do not mark the typed letters (`NOMATCH`), a suggestion list with no result selected, so Enter opens nothing (`DEADENTER`) | `F8` `F9` `S1` |
 | `checks/popover-check.js` | A panel that cannot be closed: trigger only opens (`STUCK`), Escape or outside click does nothing, no Done on touch | `N2` |
-| `checks/contrast-check.js` | Text under 4.5:1 (3:1 large) on its real background, layers composited, both themes; gradients `UNKNOWN` | `Y2` |
+| `checks/contrast-check.js` | Text under 4.5:1 (3:1 large) on its real background, layers composited, both themes; gradients `UNKNOWN`; a surface raised by a shadow alone, its colour the same as its ground (`FLATDARK`) | `Y2` `L4` |
 | `checks/modal-check.js` | `SCROLL`, `SHIFT`, no focus taken, `BACKDROP`, Escape cancelled, focus not returned, `DRAGOUT` | `N1` |
-| `checks/focus-check.js` | `NOFOCUS`, `WEAK` (under 3:1), `tabindex` above 0, unreachable by keyboard. Needs the page focused | `A` |
-| `checks/motion-check.js` | `ALL`, `EASEIN`, `LAYOUTPROP`, `SCALE0`, `ORIGIN`, `NOPRESS`; no reduced-motion query is an advisory | `M1` `M3`-`M5` |
+| `checks/focus-check.js` | `NOFOCUS`, `WEAK` (under 3:1), `tabindex` above 0, unreachable by keyboard, `LOSTFOCUS`, `PUSHED`. Presses plain buttons: a local or test page, reload after. Needs the page focused | `A`, motion appendix |
+| `checks/motion-check.js` | `ALL`, `EASEIN`, `LAYOUTPROP`, `SCALE0`, `ORIGIN`, `NOPRESS`; no reduced-motion query and `BOUNCE` (a curve over 5% past its end) are advisories | `M1` `M3`-`M5`, motion appendix |
 | `checks/diagram-check.js` | `BUDGET`, `DIAGONAL`, `CORNER`, `STACKED`, `SHARED PORT`, `BEHIND BOX`, `LABEL ON LINE`, `LABEL GAP`, `PLATE UNDER BOX`, `KEY INSIDE`, `SHRUNK`, `PAGE SCROLL`, `CLIPPED`, `NO CUE`, `NO NAME`, `DUP ID`, `EMPHASIS`. Wide width and 375px | `G1`-`G10` |
-| `checks/form-check.js` | No label, phone or email typed as text, a digits or amount field on the letter keyboard (`KEYBOARD`), error while typing, no nudge on a required field, refused submit not landing on the first empty field. Types: reload after | `F1` `F2` `F10` |
+| `checks/form-check.js` | No label, phone or email typed as text, a digits or amount field on the letter keyboard (`KEYBOARD`), error while typing, no nudge on a required field, refused submit not landing on the first empty field, a paid extra ticked on load (`PRETICK`), an Accept with no equal Reject beside it (`UNEVEN`, advisory), a phone or card number refused for its spaces or dashes, or a phone for its brackets (`REFUSEDFORMAT`). Types: reload after | `F1` `F2` `F7` `F10` `H1` |
 | `checks/toast-check.js` | `NO LIVE`, `NO CLOSE`, `STACK` (over three), `RESTACK`, `REMOUNT`, `NO COUNT`, `UNDO GONE`, `UNDO MERGED`, `ERROR SHORT`, `TOO FAST`, `UNDER DIALOG`. Measures through `window.kzToast` / `toast` / `showToast` or `[data-kz-toast-test]`; never presses anything else (`NO HOOK` advisory) | `A1` `A2` |
 | `checks/explain-check.js` | Icon-only buttons: `NO EXPLAIN`, `HOVER ONLY`, `FOCUS ONLY`, `NO TOUCH PATH`, `NO NAME`, `SLOW NEXT`; a title or an accessible name alone is not an explanation | `B1` `B2` `M6` |
 | `checks/agree-check.js` | One quantity, one value: elements marked `data-quantity` that show different numbers (`DISAGREE`), parts marked `data-part-of` that do not add up to their `data-total` at the shown decimals (`SUM`), a marked element with no number (`NO NUMBER`), a total with no parts (`NO PARTS`); `NO MARKS` advisory | `V4` |
@@ -66,7 +66,7 @@ assertClean(results);   // throws with every finding
 
 The same check files, run in the page your test already drove into the state the bug lives in
 (a split bill, an open sheet, a filter on). Checks run one after another on that live page; the
-ones that type or press (`form-check`, `typing-check`, `toast-check`) run last. A CommonJS test
+ones that type or press (`focus-check`, `toast-check`, `typing-check`, `form-check`) run last. A CommonJS test
 loads it with `await import()`.
 
 ## What these cannot measure

@@ -7,7 +7,8 @@
          the value list with counts, Select all / Clear, and a number range on number columns.
          Never a bare text box or select in the head.
        - the title row and the filter row are one header block, one line under the filters (S1)
-       - one search over the whole table and a live "n of m" count in an aria-live region (S1)
+       - one search over the whole table, its hit marked with <mark> in each cell, and a live "n of m"
+         count in an aria-live region (S1, Appendix A)
        - the panel closes every way (N2): its trigger again, Escape (focus returns), an outside tap,
          Done. Ticking a value never closes it. A scroll moves it with its trigger rather than
          closing it, so a filter that shrinks the table cannot dismiss its own panel.
@@ -46,6 +47,9 @@ thead tr.titles th{padding-bottom:var(--s1)}
 thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
 .sortbtn,.ftrig,.panel button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer}
 .sortbtn{font-weight:600;padding:2px var(--s1)}
+/* the arrow keeps its room when the column is not sorted, so sorting one column cannot push the next
+   (morph, don't swap) */
+.sortbtn .arrow{display:inline-block;width:1em;margin-left:var(--s1)}
 .sortbtn:hover,.ftrig:hover,.panel button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* M5: a press answers at once, before the sort or the panel lands */
 .sortbtn:active,.ftrig:active,.panel button:active{transform:scale(.97)}
@@ -114,8 +118,10 @@ thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom
   var cmp = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
 
+  /* a cell as it is shown: the search matches this text, so hl() can mark what it matched (12,400, not 12400) */
+  function shown(r, c) { return c.num ? r[c.key].toLocaleString() : String(r[c.key]); }
   function passes(r, skip) {
-    if (query && !COLS.some(function (c) { return String(r[c.key]).toLowerCase().indexOf(query) > -1; })) { return false; }
+    if (query && !COLS.some(function (c) { return shown(r, c).toLowerCase().indexOf(query) > -1; })) { return false; }
     return COLS.every(function (c) {
       if (c.key === skip) { return true; }
       if (picked[c.key] && picked[c.key].indexOf(String(r[c.key])) < 0) { return false; }
@@ -142,18 +148,24 @@ thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom
       var s = sort.key === c.key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none';
       var th = tbl.querySelector('tr.titles').cells[i];
       th.setAttribute('aria-sort', s);
-      th.querySelector('.arrow').textContent = s === 'ascending' ? ' ▲' : s === 'descending' ? ' ▼' : '';
+      th.querySelector('.arrow').textContent = s === 'ascending' ? '\u25B2' : s === 'descending' ? '\u25BC' : '';
       var on = !!(picked[c.key] || range[c.key].min !== '' || range[c.key].max !== '');
       var f = tbl.querySelector('.ftrig[data-key="' + c.key + '"]');
       f.setAttribute('data-on', on ? '1' : '0');
       f.querySelector('.cap').textContent = on ? 'Filtered' : 'All';
     });
   }
+  /* the search marks the letters typed in each cell it matched (Appendix A); every piece is escaped,
+     so no data reaches innerHTML raw */
+  function hl(v) {
+    var s = String(v), i = query ? s.toLowerCase().indexOf(query) : -1;
+    return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + query.length)) + '</mark>' + esc(s.slice(i + query.length));
+  }
   function body() {
     var rows = ROWS.filter(function (r) { return passes(r); });
     if (sort.key) { rows.sort(function (a, b) { return sort.dir * cmp(a[sort.key], b[sort.key]); }); }
     tbl.tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
-      return '<tr>' + COLS.map(function (c) { return '<td class="' + (c.num ? 'num' : '') + '">' + esc(c.num ? r[c.key].toLocaleString() : r[c.key]) + '</td>'; }).join('') + '</tr>';
+      return '<tr>' + COLS.map(function (c) { return '<td class="' + (c.num ? 'num' : '') + '">' + hl(shown(r, c)) + '</td>'; }).join('') + '</tr>';
     }).join('') : '<tr><td class="empty" colspan="' + COLS.length + '">No jobs match. Clear a filter or the search.</td></tr>';
     document.getElementById('count').textContent = rows.length + ' of ' + ROWS.length + ' jobs';
   }

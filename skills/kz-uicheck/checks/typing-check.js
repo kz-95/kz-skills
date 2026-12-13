@@ -1,4 +1,4 @@
-/* typing-check.js - paste into the browser console on any page (rule F8).
+/* typing-check.js - paste into the browser console on any page (rules F8, F9, and the search bar of S1).
 
    Types into the MIDDLE of every visible text field and asserts that typing was never
    interrupted:
@@ -12,11 +12,25 @@
               to the next one (rule F9): it submits the form half-filled, or does nothing.
      ZOOM     at phone width, a field's text is under 16px, so the browser zooms the page
               when it takes focus (the floor is in Appendix Q).
+     NOMATCH  a search shows results for what was typed, and the results do not mark the
+              letters typed (the search bar of Appendix A, in any search that shows results).
+     DEADENTER  in a suggestion list - a combobox, or a field that controls a listbox - results
+              are showing and none is selected, so Enter would open nothing (rule F9).
+
+   The search probe: the query is the first three characters of the first word of the first
+   result showing before typing ("a" when none shows). The results are the items of the list or
+   table the field controls, or else the nearest one around it, when the typing changed the
+   text of the items showing and the item holds the query; a "No matching..." row is not a
+   result. A result is marked when a <mark>, <b>, <strong> or <span> inside it holds exactly
+   the letters typed. DEADENTER presses nothing: Enter picks the top suggestion only when one
+   is selected, so it reads the field's aria-activedescendant and the list's aria-selected="true".
 
    Why the middle: typing at the end hides the caret defect, because "jumped to the end"
-   and "stayed at the end" look the same. Why the native value setter: frameworks that
-   track the last value they rendered ignore a plain `el.value = ...`, and the check would
-   then test nothing.
+   and "stayed at the end" look the same. An empty field is filled first - a phone number in
+   a tel field, else a word, an email, a web address or digits, whichever its own type and
+   pattern accept first - because three characters are too few for a live formatter to act
+   on. Why the native value setter: frameworks that track the last value they rendered
+   ignore a plain `el.value = ...`, and the check would then test nothing.
 
    It restores every value it touched. Returns a promise of the problem list, and logs it.
    No requestAnimationFrame: a background tab never paints, and a wait on a frame that
@@ -66,6 +80,20 @@
     el.focus();
     if (!document.hasFocus()) { el.dispatchEvent(new FocusEvent('focus')); }  /* lesson 19 */
     await wait(60);                                   /* let a focus handler (F5) finish */
+    if (!el.value) {
+      /* '123' alone is too short for a live formatter to act on, so CARET could never fire: fill
+         the field first with what its own type and pattern accept, the way a number already typed
+         is edited, and type into the middle of that */
+      var seeds = el.type === 'tel' ? ['4155550123'] : ['sample', 'name@example.com', 'https://example.com', '12345', '4155550123'];
+      var seed = seeds[0];
+      for (var s = 0; s < seeds.length; s++) {
+        setValue.call(el, seeds[s]);
+        if (!el.validity.patternMismatch && !el.validity.typeMismatch) { seed = seeds[s]; break; }
+      }
+      setValue.call(el, seed);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: seed }));
+      await wait(60);
+    }
     var start = el.value;
     var pos = Math.min(1, start.length);              /* inside the value, not at its end */
     try { el.setSelectionRange(pos, pos); } catch (e) { continue; }
@@ -130,6 +158,73 @@
       var lab = function (el) { return el.id ? '#' + el.id : el.name || el.getAttribute('aria-label') || el.type; };
       note('ENTER', form, 'Enter does not go to the next field in ' + missed.length + ' of ' + (singles.length - 1) +
            ' places (first: ' + lab(missed[0]) + '): it will submit the form half-filled, or do nothing');
+    }
+  }
+
+
+  /* NOMATCH and DEADENTER: a search answers what was typed. Wrong samples opt out with
+     data-typing-check="skip", like the rest. */
+  function controlled(el) {
+    var id = (el.getAttribute('aria-controls') || el.getAttribute('aria-owns') || '').split(/\s+/)[0];
+    return id ? document.getElementById(id) : null;
+  }
+  function isList(box) { return !!box && box.getAttribute('role') === 'listbox'; }
+  var searches = fields.filter(function (el) {
+    return el.isConnected && el.tagName === 'INPUT' &&
+      (el.matches('[type=search], [role=searchbox], [role=combobox], [role=search] input, search input') || isList(controlled(el)));
+  });
+  for (var qi = 0; qi < searches.length; qi++) {
+    var sf = searches[qi], set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set, was = sf.value;
+    var box = controlled(sf);
+    for (var up = sf.parentElement, k = 0; !box && up && k < 4; up = up.parentElement, k++) {
+      box = up.querySelector('[role=listbox], table, ul, ol, [role=list], [role=grid]');
+    }
+    if (!box) { continue; }
+    var items = function () {
+      return Array.prototype.filter.call(box.querySelectorAll('[role=option], tbody tr, li, [role=listitem]'),
+        function (r) { return r.getClientRects().length > 0; });
+    };
+    var word = (((items()[0] || {}).innerText || '').match(/[A-Za-z0-9]+/) || [])[0];   /* innerText: cells apart */
+    var q = word ? word.slice(0, 3).toLowerCase() : 'a';
+    var text = function () { return items().map(function (r) { return r.textContent; }).join('\n'); };
+    sf.scrollIntoView({ block: 'center', behavior: 'instant' });
+    sf.focus();
+    await wait(30);
+    var shown0 = text();
+    set.call(sf, '');
+    for (var c = 0; c < q.length; c++) {
+      set.call(sf, sf.value + q[c]);
+      sf.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: q[c] }));
+      await wait(40);
+    }
+    await wait(200);                                  /* a debounced search lands here */
+    /* a list whose items showing did not change with the typing is not answering it (an aria-busy
+       flip while remote results load is not an answer), and "No matching rows" is not a result */
+    var hits = text() !== shown0 ? items().filter(function (r) {
+      var t = r.textContent.trim().toLowerCase();
+      return t.indexOf(q) >= 0 && !/^\W*(no|nothing)\b/.test(t);
+    }) : [];
+    if (hits.length) {
+      var plain = hits.filter(function (r) {
+        return !Array.prototype.some.call(r.querySelectorAll('mark, b, strong, span'), function (m) {
+          return m.textContent.trim().toLowerCase() === q;
+        });
+      });
+      if (plain.length) {
+        note('NOMATCH', sf, plain.length + ' of ' + hits.length + ' results for "' + q + '" do not mark the letters typed: wrap them in <mark> (Appendix A)');
+      }
+      /* Enter is never pressed: in a create-on-Enter field it would make a real record */
+      if (sf.getAttribute('role') === 'combobox' || isList(controlled(sf))) {
+        var ad = sf.getAttribute('aria-activedescendant');
+        if (!(ad && document.getElementById(ad)) && !box.querySelector('[aria-selected="true"]')) {
+          note('DEADENTER', sf, hits.length + ' result(s) showing and none selected (no aria-activedescendant, no aria-selected="true"), so Enter opens nothing: select the first result as soon as results appear (rule F9)');
+        }
+      }
+    }
+    if (sf.isConnected) {
+      set.call(sf, was);
+      sf.dispatchEvent(new Event('input', { bubbles: true }));
+      sf.blur();
     }
   }
 

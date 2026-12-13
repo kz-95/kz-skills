@@ -74,6 +74,7 @@ token, and use the token.
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Anything arriving or leaving: a panel, a toast, a press |
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen moving to a new place |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | A sheet or drawer that follows a finger |
+| `--ease-spring` | `linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1)` | Only for a style that chose bounce; never the default. A damped spring (damping ratio 0.8) that runs about 1.5% past the mark and settles, tuned for 500ms. Check: `motion-check.js` `BOUNCE`, an advisory for any curve more than 5% past its end |
 | `linear` | - | Constant motion only: a progress bar, a marquee, a hold-to-confirm fill |
 
 The names are a convention, not a requirement: a project with its own motion tokens keeps
@@ -117,6 +118,16 @@ Where two states crossfade and the eye sees both at once, a blur of **2px or les
 the change merges them into one. Above that it reads as a fault, and a large blurred area
 is expensive to paint: bound it.
 
+### Morph, don't swap
+
+A control that changes state - Copy to Copied, Play to Pause, Submit to a spinner and then a
+check - keeps its element and its width. Stack both labels in one grid cell
+(`display: inline-grid`, each label at `grid-area: 1 / 1`) and crossfade them, so focus stays
+on the control and nothing beside it moves. Replacing the element drops a keyboard user's
+focus to the top of the page, and so does `disabled` on a focused button: mark a busy one
+`aria-busy` or `aria-disabled` instead. The fixed width costs room, so let a narrow row wrap.
+Check: `focus-check.js` `LOSTFOCUS` and `PUSHED`.
+
 ### Drag and gesture
 
 Not rules, because they have no check that runs on any page, but each is a defect when
@@ -125,7 +136,8 @@ missed:
 - **Dismiss on speed as well as distance.** A flick that travels a short way fast is a
   dismissal; requiring the full threshold makes the gesture feel ignored.
 - **Resist past a boundary, do not stop dead.** Dragging beyond the end moves the element
-  less and less (damping) instead of hitting an invisible wall.
+  less and less (damping) instead of hitting an invisible wall: the element moves about a
+  third to a half of the pull, so a 200px pull moves it 70-100px.
 - **Capture the pointer once a drag starts**, so the drag continues when the pointer
   leaves the element.
 - **One pointer drives a drag.** A second touch after the drag began is ignored, or the

@@ -82,7 +82,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <button class="btn" type="button" id="openSheet" aria-expanded="false" aria-controls="sheet">Open sheet</button>
     <button class="btn" type="button" id="openDlg" aria-haspopup="dialog">Open dialog</button>
   </div>
-  <ul class="rows" id="rows"></ul>
+  <ul class="rows" id="rows" tabindex="-1" aria-label="Quotations"></ul>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="Details" hidden>
   <p>A sheet. Press Save in the page behind and the toast lands above it.</p>
@@ -168,8 +168,15 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     li.firstChild.textContent = name;
     li.querySelector('button').addEventListener('click', function () {
       var at = Array.prototype.indexOf.call(rows.children, li);
+      /* the pressed button leaves with its row: hand focus to the next row (or the list once it is
+         empty) on purpose, or it falls to <body> and the next Tab starts from the top (A1) */
+      var next = li.nextElementSibling || li.previousElementSibling;
       li.remove();
-      kzToast(name + ' archived.', { undo: function () { rows.insertBefore(li, rows.children[at] || null); }, undoneText: name + ' restored.' });
+      (next ? next.querySelector('button') : rows).focus();
+      kzToast(name + ' archived.', { undo: function () {
+        rows.insertBefore(li, rows.children[at] || null);
+        li.querySelector('button').focus();   /* Undo leaves with its toast: back to the restored row */
+      }, undoneText: name + ' restored.' });
     });
     rows.appendChild(li);
   });

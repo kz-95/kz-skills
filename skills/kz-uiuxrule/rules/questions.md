@@ -31,7 +31,7 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| S1 | there is a table | Does the table have a search, sort on every column, a T1 filter panel per column, a live count and a no-match state? | table-check NOSORT, NOSEARCH, NOCOUNT |
+| S1 | there is a table | Does the table have a search, sort on every column, a T1 filter panel per column, a live count and a no-match state? | table-check NOSORT, NOSEARCH, NOCOUNT; typing-check NOMATCH |
 | S2 | anything deletes, removes, clears or resets | Does every destructive action open a confirm modal naming its target (and the count, for a bulk one), with a labelled cancel and no `window.confirm`? | read |
 
 ## D - Fitting the design system
@@ -52,7 +52,7 @@ fails when a rule has no question here or a question names no rule.
 | L1 | a screen or a component is laid out | Squinted or blurred, does the eye still land first on what matters most? | read |
 | L2 | spacing is set | Does every margin, padding and gap the screen renders resolve to one step of a spacing scale? | read |
 | L3 | spacing is set | Are related things closer than unrelated ones, with more space above a heading than below it? | read |
-| L4 | a shadow or elevation is used | Does every shadow have an offset and a soft blur, applied by role from a small scale, with no zero-offset glow? | read |
+| L4 | a shadow or elevation is used | Does every shadow have an offset and a soft blur, applied by role from a small scale, with no zero-offset glow, and does every raised surface differ from what it sits on in both themes, not by its shadow alone? | contrast-check FLATDARK; read |
 | L5 | controls share a row | Do the buttons, inputs, selects and chips in one row share one height? | layout-audit RAGGED ROW |
 | L6 | a growing region sits beside something else | Is the table, list, log or feed beside it capped, scrolling, and given an expand control? | read |
 | L7 | content is data-driven | Does the layout hold with long names, 0 items, very many items and translated strings? | layout-audit with long and empty content |
@@ -89,9 +89,9 @@ fails when a rule has no question here or a question names no rule.
 | F4 | a field takes text written in lines | Is the field more than one line high, growing as typed to a cap? | read |
 | F5 | a field takes digits only | Does entering the field select its value? | read |
 | F6 | a field holds an amount | Does the field accept the arithmetic that produces it (`12*24`)? | read |
-| F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | read |
+| F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | form-check REFUSEDFORMAT; read |
 | F8 | there is a field | Can typing go on without the field being rebuilt, its caret moving, the field moving, or the page zooming? | typing-check REBUILT, CARET, MOVED, ZOOM |
-| F9 | a form has several single-line fields | Does Enter move to the next field, with only the last one submitting? | typing-check ENTER |
+| F9 | a form has several single-line fields | Does Enter move to the next field, with only the last one submitting? | typing-check ENTER, DEADENTER |
 | F10 | a field takes digits or an amount (a card number, a code, a PIN, a price, a quantity) | Does each such field open the number pad (inputmode numeric or decimal, never type=number for a code) and say what it is in autocomplete? | form-check KEYBOARD |
 
 ## A - Actions and feedback
@@ -102,6 +102,12 @@ fails when a rule has no question here or a question names no rule.
 | A2 | a toast can repeat | Does a repeated toast count on the node already on screen and restart its timer, never restacking? | toast-check RESTACK, REMOUNT, NO COUNT |
 | A3 | there is a clear or reset control | Does it clear everything it claims, with its label derived from what it clears? | read |
 | A4 | data loads, can be empty, fail or be denied | Is every applicable state shipped: loading, empty, error, partial, overflow, no permission? | read |
+
+## H - Honest buying flows
+
+| ID | Applies when | Question (yes = holds) | Check |
+|---|---|---|---|
+| H1 | the screen sells, charges, subscribes or asks consent | Does every extra that costs money (add-on, insurance, donation, upgrade) start unticked, and does refusing sit beside accepting, the same size, in the same number of steps? | form-check PRETICK, UNEVEN |
 
 ## N - Overlays and navigation
 
@@ -117,7 +123,7 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack? | layout-audit LONG LINE |
+| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack, and display sizes (32px and up) tightened about -0.01 to -0.03em unless the face has an optical-size axis? | layout-audit LONG LINE, TRACKING |
 | Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes? | contrast-check LOW, both schemes |
 | Y3 | there is a theme or dark mode | Is the theme derived from tokens and does it cover the chrome, scrollbar included, with no undefined token? | layout-audit UNDEFINED TOKEN; contrast-check in the other theme |
 | Y4 | colour carries meaning (status, an accent, identity colours) | Is status colour used only for status, the accent only on what can be acted on, and every identity colour 30 degrees from status and delta-E 18 from the others, stored with its record? | colour-check ACCENT STATIC, NEAR STATUS, TOO CLOSE |
@@ -161,7 +167,7 @@ fails when a rule has no question here or a question names no rule.
 | M2 | something is opened often or from the keyboard | Does it appear in its final state with no transition? | read |
 | M3 | something enters or a panel opens | Does nothing enter from `scale(0)`, and does a panel grow from the side facing its trigger? | motion-check SCALE0, ORIGIN |
 | M4 | there is a transition | Does every transition name its properties, with no `transition: all` and no ease-in? | motion-check ALL, EASEIN |
-| M5 | there are buttons | Does every button show a pressed state while held, with no delay? | motion-check NOPRESS |
+| M5 | there are buttons | Does every button show a pressed state while held, with no delay, and does a button that changes state keep its element, its focus and its width (morph, don't swap), with no curve running past its end unless the style chose bounce? | motion-check NOPRESS, BOUNCE; focus-check LOSTFOCUS, PUSHED |
 | M6 | there are tooltips | Once one tooltip is open, does the next open at once? | explain-check SLOW NEXT |
 
 ## C - Charts and data
@@ -261,9 +267,10 @@ question here fails.
 |---|---|---|---|
 | TELL-stripe | any style is written | Is there no coloured stripe down one side of any box? | layout-audit STRIPE |
 | TELL-emoji | there are icons | Are icons from a real icon set or a text glyph, never emoji, in a business app? | read |
+| TELL-play | there is a play button | Is a play triangle centred on its centroid, not its box? | read |
 | TELL-gradient-text | there are headings or decoration | Is there no gradient on a heading or on anything that is not a chart? | read |
 | TELL-glow | there is an accent or a floating panel | Is there no purple-to-blue gradient, decorative glass or heavy blur, except a frosted readout with a solid fallback? | read |
-| TELL-radius | elements are rounded | Are there two radii at most, tied to element size, not one large radius on everything? | read |
+| TELL-radius | elements are rounded | Are there two radii at most, tied to element size, not one large radius on everything, and does a child in a rounded parent's corner take the outer radius minus the inset? | layout-audit RADIUS; read |
 | TELL-shadow | shadows are used | Do only things that genuinely float carry a shadow? | read |
 | TELL-hero | it is an internal tool screen | Is the text left-aligned and dense, with no centred hero? | read |
 | TELL-three-cards | there is a row of cards | Is the layout what the content needs, not three equal icon-heading-two-lines cards? | read |

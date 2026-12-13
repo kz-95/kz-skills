@@ -29,7 +29,7 @@ what is in it and when to reach for it.
 
 ## Mode 2 - Review: findings, not opinions
 
-The corpus covers fourteen categories; almost nobody wants all of them. Unless the request
+The corpus covers fifteen categories; almost nobody wants all of them. Unless the request
 names the sections, offer them by letter on one card (`../../kz-askcard/`, inline format: no
 ledger, the answers apply to this run only):
 
@@ -38,7 +38,7 @@ ASK CARD - review
 Found:    a React dashboard: 4 tables, 2 charts, a modal, dark mode
 Proposed: T (tables), C (charts), N (overlays), Y (type/colour/theming)
 Decide:
-  1. Which sections?  [ T C N Y (recommended - what this screen has) | all 13 | pick your own | custom ]
+  1. Which sections?  [ T C N Y (recommended - what this screen has) | all 14 | pick your own | custom ]
   2. Depth?           [ fast: the criticals (recommended - four tables, one pass) | full: every rule | custom ]
   3. Report as?       [ findings list (recommended - you choose what to fix) | list plus fixes | fixes applied ]
 Assumed if you do not answer: the recommended option on each line.
@@ -121,7 +121,7 @@ The full checklist is in `../rules/design-principles.md`.
 | `../packs/LOOKUP.md` | Route by keyword: one pack and its checks per type of work. The first read |
 | `../packs/` | Ten generated packs: the rules in full, the appendix, a snippet and the exact check command |
 | `../rules/INDEX.md` | Route by keyword to rule sections, for work no pack covers |
-| `../rules/ui-rules.md` | The 61 UI rules by category and the appendices. Appendix Z is twenty-six mistakes to have read before a large build |
+| `../rules/ui-rules.md` | The 62 UI rules by category and the appendices. Appendix Z is twenty-six mistakes to have read before a large build |
 | `../rules/chart-rules.md` | `C1-C21`: anything that renders data as marks, and the table bound to it |
 | `../rules/motion-rules.md` | `M1-M6`, with durations, curves and mechanics. Also read alone by `../../kz-motionrule/` |
 | `../rules/diagram-rules.md` | `G1-G10`, with the budget and the line and label numbers. Also read alone by `../../kz-diagramrule/` |

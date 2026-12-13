@@ -12,6 +12,7 @@ The README's opening animation (`docs/assets/hero.gif`), made with Remotion. The
 - `src/parts/G6Parts.tsx`: diagram drawing kept from the first hero for the Diagrams scene.
 - `src/parts/Warp.tsx`: the poster-type warp. The word is drawn flat, then copied one pixel column at a time into an envelope (trapezoid, perspective rectangle, butterfly, funnel). Tilting a word in 3D reads as italics and scaling letter by letter breaks the spacing; the column warp is the technique itself.
 - `src/Banner.tsx` and `banners.mjs`: the README section banners, one warped word each, rendered as stills in a light and a dark version (`npm run banners`, into `docs/assets/banners/`). The README shows them in a `<picture>` that follows GitHub's theme, above the real Markdown heading, so links and screen readers keep the section's name.
+- `og-image.html`: the social preview, `docs/assets/og-image.png`, as a page; edit its counts line and render it with the headless Chrome command in its first comment.
 - `public/`: Inter (400 to 900) and JetBrains Mono (woff2, from @fontsource 5.2.8) and their OFL licences, so a render does not depend on installed fonts.
 
 ## Console strings

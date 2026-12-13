@@ -10,6 +10,8 @@ Words that route here: animation, transition, motion, easing, hover effect, pres
 Run only these, once, on the screen the work is on, from this folder:
 
 - `python ../../kz-uicheck/scripts/run-checks.py page.html --checks motion-check --width 375 --scheme light`
+- `python ../../kz-uicheck/scripts/run-checks.py page.html --checks focus-check --width 375 --scheme light`
+- When a press changes a control's label or state: `LOSTFOCUS` and `PUSHED` (morph, don't swap).
 - Point it at that screen: `--hash ROUTE`, `--tap "#tab,#open"` (clicked in order), `--wait "button"` (must be visible first), `--storage FILE`, `--expect TEXT`.
 - A run that reports WRONG SCREEN is a failure, not a clean result: the check never saw the work. Fix `--hash`, `--tap` or `--wait` and run it again.
 - After a fix, re-run only the check that failed.
@@ -18,6 +20,7 @@ When the work also added one of these, run its check too:
 
 - A dialog, or a confirm before a destructive action (give its opener `aria-haspopup="dialog"`): `modal-check`
 - A figure shown in two places, or parts that add up to a total (mark them, V4): `agree-check`
+- A paid extra the person can tick, or a consent choice (H1): `form-check`
 
 ## Rules
 
@@ -63,6 +66,7 @@ token, and use the token.
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Anything arriving or leaving: a panel, a toast, a press |
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen moving to a new place |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | A sheet or drawer that follows a finger |
+| `--ease-spring` | `linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1)` | Only for a style that chose bounce; never the default. A damped spring (damping ratio 0.8) that runs about 1.5% past the mark and settles, tuned for 500ms. Check: `motion-check.js` `BOUNCE`, an advisory for any curve more than 5% past its end |
 | `linear` | - | Constant motion only: a progress bar, a marquee, a hold-to-confirm fill |
 
 The names are a convention, not a requirement: a project with its own motion tokens keeps
@@ -74,3 +78,13 @@ them (D2). What is required is that the curve decelerates on arrival (M4).
 still has to be legible when it is honoured; a global `* { animation-duration: 0.01ms }`
 satisfies the setting and deletes the feedback that told the user their click landed.
 Keep the fade and the colour change; drop the travel, the scale and the parallax.
+
+#### Morph, don't swap (motion-rules.md)
+
+A control that changes state - Copy to Copied, Play to Pause, Submit to a spinner and then a
+check - keeps its element and its width. Stack both labels in one grid cell
+(`display: inline-grid`, each label at `grid-area: 1 / 1`) and crossfade them, so focus stays
+on the control and nothing beside it moves. Replacing the element drops a keyboard user's
+focus to the top of the page, and so does `disabled` on a focused button: mark a busy one
+`aria-busy` or `aria-disabled` instead. The fixed width costs room, so let a narrow row wrap.
+Check: `focus-check.js` `LOSTFOCUS` and `PUSHED`.
