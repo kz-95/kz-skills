@@ -25,7 +25,7 @@ Before reading a rule, apply the speed contract in `../kz-skill/SKILL.md` (engin
 **The rule ledger, on the full path only.** Reading the whole corpus at once loses the rules
 in its middle, so the full path goes through it one question at a time:
 `python scripts/ledger.py init` writes every question of `rules/questions.md` (the 99 rules, then the chart types, chart
-nevers, generated-UI tells, things not to do and principles, 184 in all) into `.kz/ledger.md`
+nevers, generated-UI tells, things not to do and principles, 185 in all) into `.kz/ledger.md`
 in the project; mark each row Applies yes / no from its "Applies when" alone, read the full text
 only of the rules marked yes (by `rules/INDEX.md` or the pack that holds them), and before
 saying done give each yes a Verdict and its Evidence (the check and what it printed, or the file

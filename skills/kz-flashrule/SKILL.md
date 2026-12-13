@@ -31,11 +31,11 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 
 | ID | Rule | Fast check |
 |---|---|---|
-| S1 | A table ships search, sort on every column, a T1 filter panel per column, a live count and a no-match state. | `table-check` `NOSORT`, `NOSEARCH`, `NOCOUNT`; sort a number column: 9 before 10. |
+| S1 | A table ships search, sort on every column, a T1 filter panel per column, a live count and a no-match state. Any search marks the typed letters in its results with `<mark>`. | `table-check` `NOSORT`, `NOSEARCH`, `NOCOUNT`; `typing-check` `NOMATCH`; sort a number column: 9 before 10. |
 | T1 | A filter is a panel (sort, value list with counts, range), never a text box or select. Chart and dashboard filters too; chips only up to 6 values, with a count and a clear. Start from `../kz-uiuxrule/snippets/filter-table.html`. | `table-check` `BOX`, `CHARTBOX`. |
 | T2 | Every column gets a filter, computed ones too; materialise the value onto the row. | `table-check` `NOFILTER`. |
 | F8 | Typing never rebuilds the field, moves its caret, moves it on screen or zooms (inputs 16px or more on a phone). | `typing-check` `REBUILT`, `CARET`, `MOVED`, `ZOOM`, at 375px. |
-| F9 | Enter moves to the next field; only the last submits. | `typing-check` `ENTER`. |
+| F9 | Enter moves to the next field; only the last submits. In a suggestion list the first result is selected as soon as results show, so Enter opens it. | `typing-check` `ENTER`, `DEADENTER`. |
 | F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. | `form-check` `KEYBOARD`. |
 | N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
@@ -49,7 +49,7 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | M1 | Motion explains a state change or is absent; reduced motion keeps the change; never a layout property. | `motion-check` `LAYOUTPROP`, `NOREDUCE`. |
 | M3 | Nothing enters from `scale(0)`; a popover grows from the side facing its trigger. | `motion-check` `SCALE0`, `ORIGIN`. |
 | M4 | Never `transition: all`, never ease-in on interface motion. | `motion-check` `ALL`, `EASEIN`. |
-| M5 | Every button shows a pressed state while held, with no delay. | `motion-check` `NOPRESS`. |
+| M5 | Every button shows a pressed state while held, with no delay. A button whose label changes (Copy to Copied) keeps its element, its focus and its width. | `motion-check` `NOPRESS`; `focus-check` `LOSTFOCUS`, `PUSHED`. |
 | D6 | No coloured stripe down one side of a card, toast, list item or callout (border, `::before` bar or inset shadow); status is a glyph, and an error colours the whole border, one width on every side. | `layout-audit` `STRIPE`. |
 
 ## One line each, the pack has the rest
@@ -59,6 +59,7 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | A1 | One toast system for the whole app: one `role="status"` region at one edge, a stack capped at 3, a manual dismiss, errors stay longer. Pack: [feedback](../kz-uiuxrule/packs/feedback.md). | `toast-check`. |
 | A2 | The same toast again counts on the node already on screen and restarts its timer; it never restacks. | `toast-check`. |
 | A1 | A save the user can see happen (autosave, inline edit) shows a quiet Saved note beside it, not a toast per change; start from `../kz-uiuxrule/snippets/saved-note.html`. | Edit, wait: "Saved" appears beside the field and nothing stacks. |
+| H1 | In checkout, pricing, a subscription or a consent choice, nothing that costs money starts ticked, and Reject sits beside Accept at the same size. Pack: [form](../kz-uiuxrule/packs/form.md). | `form-check` `PRETICK`, `UNEVEN`. |
 | B2 | Every button is explainable: a tooltip on hover and focus, a tappable `[?]` on touch; the accessible name never depends on either. Pack: [explain](../kz-uiuxrule/packs/explain.md). | `explain-check`. |
 | kz-askcard | First kz call in a session: one card, type (from LOOKUP, one recommended) and size; later calls reuse the answer. | One card this session; every line has a recommendation. |
 

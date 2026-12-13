@@ -47,15 +47,15 @@ This file is served at https://kz-95.github.io/kz-skills/llms.txt and at https:/
 
 ## Checks
 
-- [layout-audit.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/layout-audit.js): overflow, overlap, clipped text, tap targets, SVG focus rings, undefined CSS variables, wrapped sequences
+- [layout-audit.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/layout-audit.js): overflow, overlap, clipped text, tap targets, SVG focus rings, undefined CSS variables, wrapped sequences, nested corners that do not take the outer radius minus the inset
 - [table-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/table-check.js): text-box filters, columns with no filter or sort, header spacing
-- [typing-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/typing-check.js): fields rebuilt, caret-jumped, moved or zoomed while typed into
+- [typing-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/typing-check.js): fields rebuilt, caret-jumped, moved or zoomed while typed into, a search that does not mark its hit, a suggestion list Enter cannot open
 - [popover-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/popover-check.js): a panel that cannot be closed
-- [contrast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/contrast-check.js): text under 4.5:1 on its real background, both themes
+- [contrast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/contrast-check.js): text under 4.5:1 on its real background, and a card lifted by a shadow alone on its own colour, both themes
 - [modal-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/modal-check.js): scroll lock, focus, backdrop, Escape, focus return
-- [focus-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/focus-check.js): every control shows where focus is
-- [motion-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/motion-check.js): transition all, ease-in, layout transitions, scale(0), centre-origin popovers, no press state
-- [form-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/form-check.js): labels, input types, nudge, submit
+- [focus-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/focus-check.js): every control shows where focus is, and a pressed button keeps focus and does not push its neighbour
+- [motion-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/motion-check.js): transition all, ease-in, layout transitions, scale(0), centre-origin popovers, no press state, a curve that overshoots past 5% (advisory)
+- [form-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/form-check.js): labels, input types, nudge, submit, a phone or card number refused for its separators, a paid extra ticked on load
 - [diagram-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/diagram-check.js): diagonal lines, labels on lines, lines behind boxes, the box and line budget
 - [toast-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/toast-check.js): one toast region, a capped stack, repeats counted rather than restacked, a manual dismiss
 - [explain-check.js](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/checks/explain-check.js): icon buttons that explain themselves on hover, focus and touch, with an accessible name

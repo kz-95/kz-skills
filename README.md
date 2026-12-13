@@ -262,7 +262,7 @@ A one-line edit goes to `kz-fastfix`, a component reads LOOKUP and the one pack 
 | "Draw our checkout flow" | `kz-diagramrule` SKILL.md, `diagram-rules.md`, then `diagram-check.js` at a wide width and at 375px |
 | "Review this signup form" | `kz-uiuxrule` SKILL.md (review mode), then the `form` pack (F1-F9 and the form appendix), then `form-check.js` and `typing-check.js` |
 | "Is this chart right?" | `kz-uiuxrule` SKILL.md (review mode), then the `chart` pack (the core C rules in full, the rest one line each), `chart-rules.md` only for the appendix of that chart, then `table-check.js` and `layout-audit.js` |
-| "Audit the whole UI" or "Make it production" | `kz-uiuxrule` SKILL.md and `references/modes.md`, then the rule ledger: every rule, chart type, generated-UI tell, lesson and principle as one yes/no question, 184 in all (`rules/questions.md`, written to `.kz/ledger.md` by `scripts/ledger.py`), the full text only of the rules that apply, then all fourteen checks at both widths and in both themes; done when `ledger.py status` prints `complete` |
+| "Audit the whole UI" or "Make it production" | `kz-uiuxrule` SKILL.md and `references/modes.md`, then the rule ledger: every rule, chart type, generated-UI tell, lesson and principle as one yes/no question, 185 in all (`rules/questions.md`, written to `.kz/ledger.md` by `scripts/ledger.py`), the full text only of the rules that apply, then all fourteen checks at both widths and in both themes; done when `ledger.py status` prints `complete` |
 | "What's wrong with this screenshot?" | `ui-glance` SKILL.md only: one read, no rule files |
 | "Is this ready to ship?" | `kz-flashrule` SKILL.md, then the checks its lines name |
 | "Check the error messages" | `kz-judge` SKILL.md and `scripts/judge.py` |
@@ -365,15 +365,15 @@ skills/                          the thirteen skills, each a direct child of ski
   kz-motionrule/                 lane: motion-rules.md and motion-check.js only
   kz-diagramrule/                lane: diagram-rules.md and diagram-check.js only
   kz-uicheck/                    the browser checks
-    checks/layout-audit.js       overflow, clipping, focus boxes, undefined tokens
+    checks/layout-audit.js       overflow, clipping, focus boxes, undefined tokens, nested corners
     checks/table-check.js        filter panels, sort, the header block
-    checks/typing-check.js       focus and caret survive every keystroke
+    checks/typing-check.js       focus and caret survive every keystroke; a search marks its hit
     checks/popover-check.js      every panel closes every way
     checks/modal-check.js        a modal locks the page behind and can be left
-    checks/focus-check.js        every control shows where focus is
-    checks/form-check.js         every field has a label; required is marked
-    checks/contrast-check.js     text contrast, in both themes
-    checks/motion-check.js       transition all, ease-in, scale(0), no press state
+    checks/focus-check.js        every control shows where focus is, and keeps it when pressed
+    checks/form-check.js         every field has a label; required is marked; nothing paid pre-ticked
+    checks/contrast-check.js     text contrast and raised surfaces, in both themes
+    checks/motion-check.js       transition all, ease-in, scale(0), no press state, overshoot
     checks/diagram-check.js      diagonal lines, labels on lines, lines behind boxes
     checks/toast-check.js        one toast region, a capped stack, repeats counted not restacked
     checks/explain-check.js      every icon button explains itself on hover, focus and touch
