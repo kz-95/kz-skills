@@ -15,12 +15,15 @@
      REQMARK    (advisory) a required field's label does not say so, or an optional one is not marked optional
                 in a form that has required ones. (F1)
      PRETICK    a checkbox or switch ticked on load whose label or row carries a price ("+$4.99", "RM 12",
-                "5 EUR"): an extra that costs money, chosen for the person before they touched it. (H1)
+                "5 EUR"): an extra that costs money, chosen for the person before they touched it. A failure
+                on a page with a pay, checkout, buy, subscribe or place-order control; elsewhere (a saved
+                setting shown as on) an advisory, since H1 says nothing outside a buying flow. (H1)
      UNEVEN     (advisory) an Accept, Allow or Agree control with no Reject, Decline or "Necessary only"
                 beside it, or one under half its size: refusing takes a detour. Consent words only, so
                 "Sign in" beside "Create account" is never read as a yes and a no. (H1)
      REFUSEDFORMAT  a phone (type="tel") or card number (autocomplete="cc-number") field takes the bare digits
-                but refuses the same digits written with spaces, dashes or brackets. Strip them, then check. (F7)
+                but refuses the same digits written with spaces or dashes (a phone also with brackets).
+                Strip them, then check. (F7)
 
    It types into and leaves fields, and attempts one submit per form with its required fields empty (the
    submit is cancelled so nothing is sent, but the page's own handler runs). Run it on a fresh page, and
@@ -73,6 +76,8 @@
      Read before anything below types or submits, so a ticked box here is ticked on load. */
   var money = /[$\u20ac\u00a3\u00a5\u20b9]\s?\d|\d\s?[\u20ac\u00a3]|\b(RM|USD|EUR|GBP|MYR|SGD|AUD|CAD|JPY|INR)\s?\d|\d\s?(USD|EUR|GBP|MYR|SGD|AUD|CAD|JPY|INR)\b/;
   function flat(el) { return el ? (el.innerText || el.value || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : ''; }
+  var ctls = Array.prototype.filter.call(document.querySelectorAll('button, a[href], [role="button"], input[type="submit"], input[type="button"]'), function (el) { return visible(el) && !skipped(el); });
+  var buying = ctls.some(function (el) { return /\b(pay|check ?out|buy|subscribe|place (an |my |your )?order)\b/i.test(flat(el)); });
   Array.prototype.forEach.call(document.querySelectorAll('input[type="checkbox"], [role="switch"]'), function (c) {
     var on = c.tagName === 'INPUT' ? c.checked : c.getAttribute('aria-checked') === 'true';
     var lab = (c.labels && c.labels[0]) || null;
@@ -81,21 +86,25 @@
     var row = c.closest('li, tr, [role="row"], [role="listitem"]') || c.parentElement;
     if (row && row.querySelectorAll('input, select, textarea, button, a[href], [role="switch"], [role="button"]').length > 1) { row = null; }
     if (money.test(labelText(c) + ' ' + flat(row) + ' ' + (c.tagName === 'INPUT' ? '' : flat(c)))) {
-      problems.push('PRETICK | ' + name(c) + ' | ticked on load, and it costs money: "' + (flat(lab) || flat(row) || labelText(c)) + '" (start it unticked; the person adds it)');
+      (buying ? problems : advisory).push('PRETICK | ' + name(c) + ' | ticked on load, and it costs money: "' + (flat(lab) || flat(row) || labelText(c)) + '" (' +
+        (buying ? 'start it unticked; the person adds it)' : 'no pay, checkout, buy or subscribe control here, so read as a saved setting; in a buying flow start it unticked)'));
     }
   });
-  var ctls = Array.prototype.filter.call(document.querySelectorAll('button, a[href], [role="button"], input[type="submit"], input[type="button"]'), function (el) { return visible(el) && !skipped(el); });
   var yes = /^(i\s+)?(accept|allow|agree)\b/i;
   var no = /^(reject|decline|deny|refuse|disagree|no,? thanks?|no thank you|don.?t allow|do not allow|continue without)\b|\b(necessary|essential)\b.*\bonly\b|\bonly\b.*\b(necessary|essential)\b/i;
   function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
+  var asked = {};   /* one report per label: a banner repeated per section is one problem */
   ctls.filter(function (a) { var t = flat(a); return t.length <= 40 && yes.test(t) && !no.test(t); }).forEach(function (a) {
     /* beside it: the nearest box round it that holds another control (its row, else the banner) */
     var box = a.parentElement;
     while (box && box !== document.body && !ctls.some(function (el) { return el !== a && box.contains(el); })) { box = box.parentElement; }
     var nos = ctls.filter(function (el) { return box && box.contains(el) && no.test(flat(el)); }).sort(function (x, y) { return area(y) - area(x); });
+    if (asked[flat(a)]) { return; }
     if (!nos.length) {
+      asked[flat(a)] = 1;
       advisory.push('UNEVEN | "' + flat(a) + '" | no reject or decline control beside it, so refusing takes a detour (put "Reject all" beside it, the same size)');
     } else if (area(nos[0]) < 0.5 * area(a)) {
+      asked[flat(a)] = 1;
       advisory.push('UNEVEN | "' + flat(a) + '" vs "' + flat(nos[0]) + '" | the refusal is ' + Math.round(100 * area(nos[0]) / area(a)) + '% of the size of the acceptance (make them equals)');
     }
   });
@@ -230,11 +239,14 @@
         if (no && t === 0) { break; }
         if (no) { refused.push(tries[t]); }
       }
-      setValue(el, was);
+      el.focus({ preventScroll: true });
+      setValue(el, was);                         /* input, change, blur, as each try: an autosave on change keeps this */
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.blur();
       if (wasInvalid === null) { el.removeAttribute('aria-invalid'); } else { el.setAttribute('aria-invalid', wasInvalid); }
       if (refused.length) {
         problems.push('REFUSEDFORMAT | ' + name(el) + ' | takes ' + tries[0] + ' but refuses ' + refused.join(', ') +
-                      ': strip spaces, dashes and brackets before checking, never reject them (F7)');
+                      ': strip spaces, dashes' + (el.type === 'tel' ? ' and brackets' : '') + ' before checking, never reject them (F7)');
       }
     }
   })();

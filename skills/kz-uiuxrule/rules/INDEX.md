@@ -121,7 +121,7 @@ that is already on screen instead of counting it (A2).
 beside accepting, the same size, in the same number of steps), plus the F rules for the checkout
 form itself, N1 when consent is asked in a modal, and Y5 for every price.
 **Check:** `../../kz-uicheck/checks/form-check.js` (`PRETICK` fails a box ticked on load whose label
-or row carries a price; `UNEVEN` is an advisory for an Accept, Allow or Agree with no equal Reject beside it).
+or row carries a price, on a page with a pay, checkout, buy or subscribe control; `UNEVEN` is an advisory for an Accept, Allow or Agree with no equal Reject beside it).
 **The trap:** an extra ticked "for convenience" that the total quietly includes, and a cookie banner
 whose only way to say no is "Manage options".
 
