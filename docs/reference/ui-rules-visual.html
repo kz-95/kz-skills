@@ -487,6 +487,13 @@ tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0;
 .tablebar.compact .srch{min-width:96px;flex:1 1 96px}
 /* icon first, label when it fits (rule B1) */
 .ibtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* Expand and Collapse share one grid cell, so the toggle keeps one width and the button
+   beside it stays put (morph, don't swap). Hidden by visibility, so only the word shown
+   is the button's name. */
+.lbl2{display:inline-grid}
+.lbl2>span{grid-area:1/1;transition:opacity 150ms var(--ease-out),visibility 150ms}
+[aria-expanded="true"]>.lbl2>span:first-child,
+[aria-expanded="false"]>.lbl2>span+span{opacity:0;visibility:hidden}
 .ibtn svg,.srch svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;
   stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px) and (hover:hover) and (pointer:fine){
@@ -8072,11 +8079,11 @@ function setupTableScroll() {
     btn.className = 'btn ibtn';
     btn.hidden = true;
     btn.setAttribute('data-tip', 'Show every row instead of scrolling');
+    btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-expand">' +
-      '</use></svg><span class="lbl">Expand</span>';
+      '</use></svg><span class="lbl lbl2"><span>Expand</span><span>Collapse</span></span>';
     btn.onclick = function () {
       var open = box.classList.toggle('expanded');
-      btn.querySelector('.lbl').textContent = open ? 'Collapse' : 'Expand';
       btn.setAttribute('data-tip', open
         ? 'Scroll the table inside the panel again'
         : 'Show every row instead of scrolling');
@@ -8485,6 +8492,27 @@ function labelLegendActions() {
      about selection was correct once and stale for the rest of the session. It is
      painted in focusMark instead, where the selection is painted (rule V1). */
 }
+
+/* A legend draw rebuilds its entries with innerHTML, so the entry just pressed is gone
+   and focus falls to <body>: the next Tab starts from the top of the page (A1, morph,
+   don't swap). The draw runs inside the entry's own click, so note the focused entry as
+   the click starts and, once it has bubbled back, focus the rebuilt one with its label. */
+(function () {
+  var held = null;
+  window.addEventListener('click', function () {
+    var a = document.activeElement, b = a && a.closest && a.closest('.legend button');
+    held = b ? { host: b.closest('.legend'), name: b.textContent.trim() } : null;
+  }, true);
+  window.addEventListener('click', function () {
+    var h = held;
+    held = null;
+    if (!h || document.activeElement !== document.body) { return; }
+    var now = Array.prototype.filter.call(h.host.querySelectorAll('button'), function (b) {
+      return b.textContent.trim() === h.name;
+    })[0];
+    if (now) { now.focus({ preventScroll: true }); }
+  });
+}());
 
 
 /* ============================ gantt ============================ */
@@ -10632,6 +10660,9 @@ function renderBottomNav() {
   var editing = mScreen === 'edit';
   bar.classList.toggle('editing', editing);
   bar.style.gridTemplateColumns = 'repeat(' + NAV_SLOTS + ',1fr)';
+  /* the bar is redrawn on every press: note which tab held focus, to hand it back below,
+     or focus falls to <body> and the next Tab starts from the top (A1) */
+  var held = bar.contains(document.activeElement) ? document.activeElement.getAttribute('data-page') : null;
   /* Always five cells. While arranging, an emptied slot stays as a dashed box rather
      than the row closing up: the slot you just emptied is the one you are about to drop
      into, and a bar that reflows under the finger cannot be aimed at. */
@@ -10661,6 +10692,8 @@ function renderBottomNav() {
     };
   });
   if (editing) { wireDock(); }
+  var back = held && bar.querySelector('[data-page="' + held + '"]');
+  if (back) { back.focus({ preventScroll: true }); }
   measureBars();
 }
 
@@ -11424,7 +11457,11 @@ function cfDraw(svgId, on, order, rows) {
 /* wrong: nine chips, one state per chip and nothing else - no count, no clear */
 var cfBadOn = CF_ALL9.slice();
 function cfBadPaint() {
-  document.getElementById('cfBadChips').innerHTML = CF_ALL9.map(function (n) {
+  /* rebuilt on every press: hand focus back to the chip with the same site, or it
+     falls to <body> and the next Tab starts from the top (A1) */
+  var host = document.getElementById('cfBadChips'), a = document.activeElement;
+  var held = host.contains(a) ? a.getAttribute('data-site') : null;
+  host.innerHTML = CF_ALL9.map(function (n) {
     return '<button type="button" aria-pressed="' + (cfBadOn.indexOf(n) > -1) + '" data-site="' +
       esc(n) + '">' + esc(n) + '</button>';
   }).join('');
@@ -11435,6 +11472,7 @@ function cfBadPaint() {
       cfBadPaint();
     };
   });
+  if (held) { host.querySelector('[data-site="' + held + '"]').focus({ preventScroll: true }); }
   cfDraw('cfBad', cfBadOn, 0, CF_ROWS9);
 }
 cfBadPaint();
@@ -11442,7 +11480,11 @@ cfBadPaint();
 /* also right: six fixed sites as chips, each with its state, a live "n of m" and All / Clear */
 var cfChipOn = CF_ALL.slice();
 function cfChipPaint() {
-  document.getElementById('cfChipSet').innerHTML = CF_ALL.map(function (n) {
+  /* rebuilt on every press: hand focus back to the chip with the same site, or it
+     falls to <body> and the next Tab starts from the top (A1) */
+  var host = document.getElementById('cfChipSet'), a = document.activeElement;
+  var held = host.contains(a) ? a.getAttribute('data-site') : null;
+  host.innerHTML = CF_ALL.map(function (n) {
     return '<button type="button" aria-pressed="' + (cfChipOn.indexOf(n) > -1) + '" data-site="' +
       esc(n) + '">' + esc(n) + '</button>';
   }).join('');
@@ -11453,6 +11495,7 @@ function cfChipPaint() {
       cfChipPaint();
     };
   });
+  if (held) { host.querySelector('[data-site="' + held + '"]').focus({ preventScroll: true }); }
   document.getElementById('cfChipCount').textContent = cfChipOn.length + ' of ' + CF_ALL.length;
   cfDraw('cfChips', cfChipOn, 0);
 }

@@ -46,6 +46,9 @@ thead tr.titles th{padding-bottom:var(--s1)}
 thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
 .sortbtn,.ftrig,.panel button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer}
 .sortbtn{font-weight:600;padding:2px var(--s1)}
+/* the arrow keeps its room when the column is not sorted, so sorting one column cannot push the next
+   (morph, don't swap) */
+.sortbtn .arrow{display:inline-block;width:1em;margin-left:var(--s1)}
 .sortbtn:hover,.ftrig:hover,.panel button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* M5: a press answers at once, before the sort or the panel lands */
 .sortbtn:active,.ftrig:active,.panel button:active{transform:scale(.97)}
@@ -142,7 +145,7 @@ thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom
       var s = sort.key === c.key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none';
       var th = tbl.querySelector('tr.titles').cells[i];
       th.setAttribute('aria-sort', s);
-      th.querySelector('.arrow').textContent = s === 'ascending' ? ' ▲' : s === 'descending' ? ' ▼' : '';
+      th.querySelector('.arrow').textContent = s === 'ascending' ? '\u25B2' : s === 'descending' ? '\u25BC' : '';
       var on = !!(picked[c.key] || range[c.key].min !== '' || range[c.key].max !== '');
       var f = tbl.querySelector('.ftrig[data-key="' + c.key + '"]');
       f.setAttribute('data-on', on ? '1' : '0');
