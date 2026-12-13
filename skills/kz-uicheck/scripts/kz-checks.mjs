@@ -15,8 +15,8 @@
    then advisories), `failed` follows the same rule as run-checks.py (the first line starts with
    "clean", or table-check's object has no failures). Checks run one after another on the live
    page, not on a fresh load each, so order matters: the checks that type into fields or press
-   buttons (form-check, typing-check, toast-check) run last unless you pass your own order, and
-   a test that needs a clean state afterwards reloads it. Emulate the device on the context
+   buttons (focus-check, toast-check, typing-check, form-check) run last unless you pass your own
+   order, and a test that needs a clean state afterwards reloads it. Emulate the device on the context
    (viewport, hasTouch, colorScheme); the checks measure what the page reports.
 
    No dependencies beyond the Playwright you already use. */
@@ -28,9 +28,9 @@ const CHECKS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..',
 
 /* every check, the ones that change the page last */
 export const CHECKS = [
-  'layout-audit', 'contrast-check', 'colour-check', 'agree-check', 'focus-check', 'motion-check',
+  'layout-audit', 'contrast-check', 'colour-check', 'agree-check', 'motion-check',
   'diagram-check', 'table-check', 'popover-check', 'modal-check', 'explain-check',
-  'toast-check', 'typing-check', 'form-check',
+  'focus-check', 'toast-check', 'typing-check', 'form-check',
 ];
 
 /* the nearest .kz folder at or above dir; the run is logged only where a project keeps one */

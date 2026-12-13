@@ -2,7 +2,8 @@
    the ring, and the motion appendix's morph, don't swap).
 
    Focuses every control on the page and reads what changed, so a keyboard user can always see where they are.
-   Then it PRESSES every plain button once, so run it on a local or test page, never on live data.
+   Then it PRESSES one plain button of each kind, so run it on a local or test page, never on live data,
+   and reload after: a press can change the page, the clipboard or a saved setting.
 
      NOFOCUS    focusing it changed nothing visible: no outline, no shadow, no border or background change.
                 (outline: none with nothing in its place is the classic.)
@@ -13,14 +14,19 @@
      LOSTFOCUS  after the button is pressed from the keyboard, focus has fallen to <body>: the button was
                 replaced or hidden, and the next Tab starts from the top of the page (A1). Focus moving to
                 another element on purpose (a dialog it opened) is fine.
-     PUSHED     the button's label changed and a control beside it in the same row moved more than 1px: keep
-                the width, both labels stacked in one grid cell (motion appendix, morph, don't swap).
+     PUSHED     the button changed width (or was swapped for another in the same place) and a control beside
+                it in the same row moved more than 1px: keep the width, both labels stacked in one grid cell
+                (motion appendix, morph, don't swap). A button that is removed with nothing in its place is
+                not a swap.
 
-   The press: each visible, enabled <button type="button"> or role=button is focused and activated with
-   click() (what Enter does on a button), the result read about 250ms later, then Escape is sent and any
-   dialog or popover it opened is closed. Never pressed: a submit button, one with aria-haspopup, one whose
-   name matches send, pay, buy, order, checkout, delete, remove, submit, sign out, log out or save. During
-   the presses, form submits are cancelled and alert, confirm, prompt, print and window.open do nothing.
+   The press: the first visible, enabled <button type="button">, role=button, or <button> with no type
+   outside a form, of each kind is focused and activated with click() (what Enter does on a button), the
+   result read about 250ms later, then Escape is sent and any dialog or popover it opened is closed. Never
+   pressed: a submit button, one with aria-haspopup, one whose name matches send, pay, buy, order,
+   checkout, delete, remove, submit, sign out, log out, save, clear, reset, wipe, archive, discard, trash,
+   publish, approve, confirm, cancel or transfer. During the presses, a navigation a press starts (a wizard
+   Next, location.href, form.submit(), which fires no submit event) is cancelled, a submit event is
+   cancelled, and history.back, forward and go, alert, confirm, prompt, print and window.open do nothing.
 
    Both themes are read when the page switches with a data-theme attribute. Reports once per kind of control
    (tag + first class), with how many share it. Opt out with data-focus-check="skip".
@@ -131,14 +137,20 @@
       else if (r < NEED) { add('WEAK|' + tag + kind(el), 'WEAK | ' + tag + kind(el) + ' | the focus indicator is ' + r.toFixed(2) + ':1, under ' + NEED + ':1', el); }
     });
   });
-  /* ---- press each plain button once: LOSTFOCUS (A1) and PUSHED (morph, don't swap) ---------------- */
-  var NAMED = /send|pay|buy|order|checkout|delete|remove|submit|sign ?out|log ?out|save/i;
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* ---- press one plain button of each kind: LOSTFOCUS (A1) and PUSHED (morph, don't swap) -------- */
+  var NAMED = /send|pay|buy|order|checkout|delete|remove|submit|sign ?out|log ?out|save|clear|reset|wipe|archive|discard|trash|publish|approve|confirm|cancel|transfer/i;
+  var wait = function (ms) {
+    if (!document.hidden) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    return new Promise(function (r) {          /* setTimeout is throttled in a hidden tab; a message channel is not */
+      var end = performance.now() + ms, ch = new MessageChannel();
+      ch.port1.onmessage = function () { if (performance.now() >= end) { r(); } else { ch.port2.postMessage(0); } };
+      ch.port2.postMessage(0);
+    });
+  };
   function named(el) {
     var by = (el.getAttribute('aria-labelledby') || '').split(/\s+/).map(function (i) { var n = i && document.getElementById(i); return n ? n.textContent : ''; });
     return [el.getAttribute('aria-label') || '', by.join(' '), el.textContent, el.title || ''].join(' ');
   }
-  function label(el) { return (el.getAttribute('aria-label') || '') + '|' + (el.innerText || '').trim(); }
   /* the nearest ancestor, three up at most, holding another control level with this one: its row */
   function row(el) {
     var r = el.getBoundingClientRect();
@@ -161,20 +173,25 @@
     return o;
   }
   var press = all.filter(function (el) {
-    return (el.matches('button[type="button"]') || el.matches('[role="button"]:not(button):not(input):not(a[href])')) &&
+    return (el.matches('button[type="button"]') || (el.matches('button:not([type])') && !el.form) ||
+      el.matches('[role="button"]:not(button):not(input):not(a[href])')) &&
       el.getAttribute('aria-disabled') !== 'true' && !el.hasAttribute('aria-haspopup') && !NAMED.test(named(el));
   });
-  var open0 = openNow(), pressed = 0, stub = [window.alert, window.confirm, window.prompt, window.print, window.open];
+  var open0 = openNow(), pressed = 0, done = {};
+  var stub = [window.alert, window.confirm, window.prompt, window.print, window.open];
   function noSubmit(e) { e.preventDefault(); }
-  window.alert = window.print = function () {}; window.confirm = function () { return false; };
+  function noNav(e) { if (e.cancelable) { e.preventDefault(); } }   /* a wizard Next, location.href, form.submit(): the page stays */
+  window.alert = window.print = history.back = history.forward = history.go = function () {}; window.confirm = function () { return false; };
   window.prompt = window.open = function () { return null; };
   document.addEventListener('submit', noSubmit, true);
+  if (window.navigation) { navigation.addEventListener('navigate', noNav); }
   for (var i = 0; i < press.length; i++) {
     var el = press[i];
-    if (!el.isConnected || !visible(el) || el.disabled) { continue; }      /* an earlier press hid it */
+    if (done[kind(el)] || !el.isConnected || !visible(el) || el.disabled) { continue; }      /* findings are per kind; an earlier press hid it */
     try { el.focus({ preventScroll: true }); } catch (e) { continue; }
     if (document.activeElement !== el) { continue; }
-    var rw = row(el), at = rw && spots(rw), was0 = label(el), w0 = el.getBoundingClientRect().width;
+    done[kind(el)] = 1;
+    var rw = row(el), at = rw && spots(rw), kids0 = rw && rw.box.childElementCount, w0 = el.getBoundingClientRect().width;
     if (el.click) { el.click(); } else { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }   /* an SVG mark has no click() */
     pressed++;
     await wait(250);
@@ -182,7 +199,8 @@
     if (!ae || ae === document.body || ae === document.documentElement) {
       add('LOSTFOCUS|' + kind(el), 'LOSTFOCUS | ' + kind(el) + ' | after a keyboard press focus fell to <body>, so the next Tab starts from the top - keep the element and change its label (morph, don\'t swap)', el);
     }
-    if (rw && rw.box.isConnected && (!el.isConnected || label(el) !== was0 || Math.abs(el.getBoundingClientRect().width - w0) > 1)) {
+    /* still there: it must have changed width; gone: only a swap (something took its place) counts */
+    if (rw && rw.box.isConnected && (el.isConnected ? Math.abs(el.getBoundingClientRect().width - w0) > 1 : rw.box.childElementCount === kids0)) {
       var now = spots(rw), worst = 0, who = null;
       rw.near.forEach(function (n, k) {
         if (!n.isConnected || !visible(n)) { return; }
@@ -190,7 +208,7 @@
         if (d > worst) { worst = d; who = n; }
       });
       if (worst > 1) {
-        add('PUSHED|' + kind(el), 'PUSHED | ' + kind(el) + ' | its label changed and ' + (who.id ? '#' + who.id : kind(who)) + ' beside it moved ' + Math.round(worst) + 'px - keep the width: stack both labels in one grid cell', el);
+        add('PUSHED|' + kind(el), 'PUSHED | ' + kind(el) + ' | ' + (el.isConnected ? 'it changed width' : 'it was swapped for another') + ' and ' + (who.id ? '#' + who.id : kind(who)) + ' beside it moved ' + Math.round(worst) + 'px - keep the width: stack both labels in one grid cell', el);
       }
     }
     (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -201,7 +219,9 @@
     });
   }
   document.removeEventListener('submit', noSubmit, true);
+  if (window.navigation) { navigation.removeEventListener('navigate', noNav); }
   window.alert = stub[0]; window.confirm = stub[1]; window.prompt = stub[2]; window.print = stub[3]; window.open = stub[4];
+  delete history.back; delete history.forward; delete history.go;   /* the stubs were own properties over History.prototype */
 
   if (hasTheme) { if (was === null) { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', was); } }
   freeze.remove();

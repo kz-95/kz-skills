@@ -31,7 +31,7 @@ Every finding code and skip attribute (`data-*-check="skip"`) in full: `referenc
 | `checks/popover-check.js` | A panel that cannot be closed: trigger only opens (`STUCK`), Escape or outside click does nothing, no Done on touch | `N2` |
 | `checks/contrast-check.js` | Text under 4.5:1 (3:1 large) on its real background, layers composited, both themes; gradients `UNKNOWN`; a surface raised by a shadow alone, its colour the same as its ground (`FLATDARK`) | `Y2` `L4` |
 | `checks/modal-check.js` | `SCROLL`, `SHIFT`, no focus taken, `BACKDROP`, Escape cancelled, focus not returned, `DRAGOUT` | `N1` |
-| `checks/focus-check.js` | `NOFOCUS`, `WEAK` (under 3:1), `tabindex` above 0, unreachable by keyboard, `LOSTFOCUS`, `PUSHED`. Presses plain buttons: a local or test page. Needs the page focused | `A`, motion appendix |
+| `checks/focus-check.js` | `NOFOCUS`, `WEAK` (under 3:1), `tabindex` above 0, unreachable by keyboard, `LOSTFOCUS`, `PUSHED`. Presses plain buttons: a local or test page, reload after. Needs the page focused | `A`, motion appendix |
 | `checks/motion-check.js` | `ALL`, `EASEIN`, `LAYOUTPROP`, `SCALE0`, `ORIGIN`, `NOPRESS`; no reduced-motion query and `BOUNCE` (a curve over 5% past its end) are advisories | `M1` `M3`-`M5`, motion appendix |
 | `checks/diagram-check.js` | `BUDGET`, `DIAGONAL`, `CORNER`, `STACKED`, `SHARED PORT`, `BEHIND BOX`, `LABEL ON LINE`, `LABEL GAP`, `PLATE UNDER BOX`, `KEY INSIDE`, `SHRUNK`, `PAGE SCROLL`, `CLIPPED`, `NO CUE`, `NO NAME`, `DUP ID`, `EMPHASIS`. Wide width and 375px | `G1`-`G10` |
 | `checks/form-check.js` | No label, phone or email typed as text, a digits or amount field on the letter keyboard (`KEYBOARD`), error while typing, no nudge on a required field, refused submit not landing on the first empty field, a paid extra ticked on load (`PRETICK`), an Accept with no equal Reject beside it (`UNEVEN`, advisory), a phone or card number refused for its spaces, dashes or brackets (`REFUSEDFORMAT`). Types: reload after | `F1` `F2` `F7` `F10` `H1` |
@@ -66,7 +66,7 @@ assertClean(results);   // throws with every finding
 
 The same check files, run in the page your test already drove into the state the bug lives in
 (a split bill, an open sheet, a filter on). Checks run one after another on that live page; the
-ones that type or press (`form-check`, `typing-check`, `toast-check`) run last. A CommonJS test
+ones that type or press (`focus-check`, `toast-check`, `typing-check`, `form-check`) run last. A CommonJS test
 loads it with `await import()`.
 
 ## What these cannot measure
