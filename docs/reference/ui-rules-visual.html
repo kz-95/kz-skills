@@ -6372,9 +6372,9 @@ var pieTable = makeTable({
   off: function (r) { return !!pieOff[r.cat]; },
   cols: [
     { key: 'cat', label: 'Category', help: 'Revenue stream the work was booked against.',
-      fmt: function (v, r) {
+      fmt: function (v, r, hl) {
         return '<span class="swatch" style="display:inline-block;background:' + r.c +
-          ';margin-right:6px"></span>' + esc(v);
+          ';margin-right:6px"></span>' + hl(v);
       } },
     { key: 'amt', label: 'Amount', num: true, help: 'Invoiced revenue for the financial year, excluding tax.',
       fmt: function (v) { return RM(v); } },
@@ -7249,7 +7249,7 @@ var cTable = makeTable({
        filters through the same panel as everything else, multi-select, with counts
        (rule T1, rule T2). One mechanism, not two. */
     { key: 'dir', label: 'Direction', help: 'Up means the session closed above its open. The same fact the Change column states in words, as a value you can filter and sort on.',
-      fmt: function (v) { return v === 'up' ? 'Up' : 'Down'; } },
+      fmt: function (v, r, hl) { return hl(v === 'up' ? 'Up' : 'Down'); } },
     { key: 'o', label: 'Open', num: true, help: 'Price at the start of the session. A multi-session selection takes the FIRST open.', fmt: function (v) { return v.toFixed(2); } },
     { key: 'h', label: 'High', num: true, help: 'Highest price reached during the session.', fmt: function (v) { return v.toFixed(2); } },
     { key: 'l', label: 'Low', num: true, help: 'Lowest price reached during the session.', fmt: function (v) { return v.toFixed(2); } },
@@ -8370,9 +8370,9 @@ var wfTable = makeTable({
     { key: 'step', label: 'Step', help: 'One line of the bridge from contract sum to final account.' },
     { key: 'delta', label: 'Change', num: true, cls: 'chg',
       help: 'Amount this step adds or removes. The opening and closing rows are totals, not changes.',
-      fmt: function (v, r) {
+      fmt: function (v, r, hl) {
         if (r.kind !== 'delta') { return '<span style="color:var(--muted)">total</span>'; }
-        return (v >= 0 ? '+' : '') + v;
+        return (v >= 0 ? '+' : '') + hl(v);
       } },
     { key: 'kind', label: 'Kind', help: 'Opening balance, a change, or the closing total.' }
   ],
@@ -8509,10 +8509,10 @@ var dvTable = makeTable({
     { key: 'proj', label: 'Project', help: 'Contract as named in the letter of award.' },
     { key: 'variance', label: 'Variance', num: true, cls: 'chg',
       help: 'Claimed minus target, RM thousands. Negative is behind programme.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v; } },
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } },
     { key: 'pct', label: 'Against target', num: true, measure: false,
       help: 'Variance as a percentage of the target, so small and large contracts compare.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v + '%'; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v) + '%'; } }
   ],
   onDraw: function (rs) { drawDv(rs); },
   onHover: function (id) { focusMark('dv', id); }
@@ -8708,7 +8708,7 @@ var gtTable = makeTable({
     { key: 'ends', label: 'Ends', measure: false, help: 'Planned completion date.' },
     { key: 'days', label: 'Days', num: true, help: 'Planned duration in calendar days.' },
     { key: 'done', label: 'Done', num: true, help: 'Percentage complete as certified.',
-      fmt: function (v) { return v + '%'; } },
+      fmt: function (v, r, hl) { return hl(v) + '%'; } },
     { key: 'status', label: 'Status', cls: 'chg',
       help: 'Late means less progress than the elapsed time calls for. Stated here so the chart does not rely on colour alone.' }
   ],
@@ -8872,7 +8872,7 @@ var ixTable = makeTable({
       help: 'Latest value as a percentage of the first. 100 means unchanged, 120 means up a fifth.' },
     { key: 'growth', label: 'Growth', num: true, cls: 'chg',
       help: 'Change over the whole range. This is what the chart compares; absolute size is deliberately hidden.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v + '%'; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v) + '%'; } }
   ],
   onDraw: function (rs) { drawIx(rs); },
   onHover: function (id) { focusMark('ix', id); }
@@ -9040,7 +9040,7 @@ var scTable = makeTable({
     { key: 'avg', label: 'Avg job', num: true, help: 'Revenue divided by jobs, RM.',
       fmt: function (v) { return RM(v); } },
     { key: 'margin', label: 'Margin', num: true, help: 'Gross margin on that work.',
-      fmt: function (v) { return v + '%'; } },
+      fmt: function (v, r, hl) { return hl(v) + '%'; } },
     { key: 'jobs', label: 'Jobs', num: true, help: 'Number of jobs. Carried by dot size in the chart.' }
   ],
   onDraw: function (rs) { drawSc(rs); },
@@ -9389,8 +9389,8 @@ var stepTable = makeTable({
       help: 'Date the change took effect. The chart holds the previous value right up to this date.' },
     { key: 'event', label: 'Event', help: 'What changed the contract value.' },
     { key: 'kind', label: 'Kind', help: 'Opening sum, an addition, or a deduction.',
-      fmt: function (v) {
-        return v === 'open' ? 'Opening' : v === 'add' ? 'Addition' : 'Deduction';
+      fmt: function (v, r, hl) {
+        return hl(v === 'open' ? 'Opening' : v === 'add' ? 'Addition' : 'Deduction');
       } },
     { key: 'delta', label: 'Change', num: true, cls: 'chg',
       help: 'Amount this event added or removed, RM thousands.',
@@ -9982,7 +9982,7 @@ var radarTable = makeTable({
     { key: 'target', label: 'Target', num: true, help: 'The score this criterion is expected to reach.' },
     { key: 'gap', label: 'Against target', num: true, cls: 'chg',
       help: 'Score minus target. Negative means short.',
-      fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
+      fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } }
   ],
   onDraw: function (rs) { drawRadar(rs); },
   onHover: function (id) { focusMark('radar', id); }
@@ -10111,7 +10111,7 @@ var sunTable = makeTable({
     { key: 'task', label: 'Task', help: 'Programme activity.' },
     { key: 'phase', label: 'Phase', help: 'Work package the activity belongs to. The inner ring of the chart.' },
     { key: 'days', label: 'Days', num: true, help: 'Planned duration. This is what the segment angle carries.' },
-    { key: 'done', label: 'Done', num: true, fmt: function (v) { return v + '%'; },
+    { key: 'done', label: 'Done', num: true, fmt: function (v, r, hl) { return hl(v) + '%'; },
       help: 'Percentage complete as certified. Not shown in the chart: a sunburst carries one measure.' }
   ],
   onDraw: function (rs) { drawSun(rs); },
@@ -11418,9 +11418,9 @@ function tCols(keys) {
     share: { key: 'share', label: 'Share', num: true, help: T_HELP.share,
              fmt: function (v) { return v.toFixed(1) + '%'; } },
     prog:  { key: 'prog', label: 'Progress', num: true, help: T_HELP.prog,
-             fmt: function (v) { return v + '%'; } },
+             fmt: function (v, r, hl) { return hl(v) + '%'; } },
     chg:   { key: 'chg', label: 'Change', num: true, help: T_HELP.chg,
-             fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
+             fmt: function (v, r, hl) { return (v > 0 ? '+' : '') + hl(v); } }
   };
   /* fresh objects per call: makeTable writes a derived control onto each column */
   return keys.map(function (k) { return defs[k]; });
