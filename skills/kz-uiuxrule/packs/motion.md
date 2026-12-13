@@ -10,6 +10,8 @@ Words that route here: animation, transition, motion, easing, hover effect, pres
 Run only these, once, on the screen the work is on, from this folder:
 
 - `python ../../kz-uicheck/scripts/run-checks.py page.html --checks motion-check --width 375 --scheme light`
+- `python ../../kz-uicheck/scripts/run-checks.py page.html --checks focus-check --width 375 --scheme light`
+- When a press changes a control's label or state: `LOSTFOCUS` and `PUSHED` (morph, don't swap).
 - Point it at that screen: `--hash ROUTE`, `--tap "#tab,#open"` (clicked in order), `--wait "button"` (must be visible first), `--storage FILE`, `--expect TEXT`.
 - A run that reports WRONG SCREEN is a failure, not a clean result: the check never saw the work. Fix `--hash`, `--tap` or `--wait` and run it again.
 - After a fix, re-run only the check that failed.
@@ -76,3 +78,13 @@ them (D2). What is required is that the curve decelerates on arrival (M4).
 still has to be legible when it is honoured; a global `* { animation-duration: 0.01ms }`
 satisfies the setting and deletes the feedback that told the user their click landed.
 Keep the fade and the colour change; drop the travel, the scale and the parallax.
+
+#### Morph, don't swap (motion-rules.md)
+
+A control that changes state - Copy to Copied, Play to Pause, Submit to a spinner and then a
+check - keeps its element and its width. Stack both labels in one grid cell
+(`display: inline-grid`, each label at `grid-area: 1 / 1`) and crossfade them, so focus stays
+on the control and nothing beside it moves. Replacing the element drops a keyboard user's
+focus to the top of the page, and so does `disabled` on a focused button: mark a busy one
+`aria-busy` or `aria-disabled` instead. The fixed width costs room, so let a narrow row wrap.
+Check: `focus-check.js` `LOSTFOCUS` and `PUSHED`.

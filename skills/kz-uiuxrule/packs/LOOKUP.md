@@ -14,7 +14,7 @@ Two rows match: read both packs. None matches: `../rules/INDEX.md`.
 | modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link, cookie banner, consent | [overlay](overlay.md) | modal-check, popover-check, focus-check |
 | layout, spacing, mobile, phone, responsive, breakpoint, card, page, scroll, overflow | [layout](layout.md) | layout-audit |
 | colour, color, dark mode, theme, contrast, token, font, typography, palette, status colour | [theme](theme.md) | contrast-check (both themes), colour-check (both themes) |
-| animation, transition, motion, easing, hover effect, press, reduced motion | [motion](motion.md) | motion-check |
+| animation, transition, motion, easing, hover effect, press, reduced motion | [motion](motion.md) | motion-check, focus-check |
 | diagram, flowchart, architecture, sequence, state machine, swimlane, boxes and arrows | [diagram](diagram.md) | diagram-check |
 
 Command, from this folder (one width, the pack's checks only, never all):
