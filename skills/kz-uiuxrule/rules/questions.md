@@ -52,7 +52,7 @@ fails when a rule has no question here or a question names no rule.
 | L1 | a screen or a component is laid out | Squinted or blurred, does the eye still land first on what matters most? | read |
 | L2 | spacing is set | Does every margin, padding and gap the screen renders resolve to one step of a spacing scale? | read |
 | L3 | spacing is set | Are related things closer than unrelated ones, with more space above a heading than below it? | read |
-| L4 | a shadow or elevation is used | Does every shadow have an offset and a soft blur, applied by role from a small scale, with no zero-offset glow? | read |
+| L4 | a shadow or elevation is used | Does every shadow have an offset and a soft blur, applied by role from a small scale, with no zero-offset glow, and does every raised surface differ from what it sits on in both themes, not by its shadow alone? | contrast-check FLATDARK; read |
 | L5 | controls share a row | Do the buttons, inputs, selects and chips in one row share one height? | layout-audit RAGGED ROW |
 | L6 | a growing region sits beside something else | Is the table, list, log or feed beside it capped, scrolling, and given an expand control? | read |
 | L7 | content is data-driven | Does the layout hold with long names, 0 items, very many items and translated strings? | layout-audit with long and empty content |
@@ -123,7 +123,7 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack? | layout-audit LONG LINE |
+| Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack, and display sizes (32px and up) tightened about -0.01 to -0.03em unless the face has an optical-size axis? | layout-audit LONG LINE, TRACKING |
 | Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes? | contrast-check LOW, both schemes |
 | Y3 | there is a theme or dark mode | Is the theme derived from tokens and does it cover the chrome, scrollbar included, with no undefined token? | layout-audit UNDEFINED TOKEN; contrast-check in the other theme |
 | Y4 | colour carries meaning (status, an accent, identity colours) | Is status colour used only for status, the accent only on what can be acted on, and every identity colour 30 degrees from status and delta-E 18 from the others, stored with its record? | colour-check ACCENT STATIC, NEAR STATUS, TOO CLOSE |
@@ -167,7 +167,7 @@ fails when a rule has no question here or a question names no rule.
 | M2 | something is opened often or from the keyboard | Does it appear in its final state with no transition? | read |
 | M3 | something enters or a panel opens | Does nothing enter from `scale(0)`, and does a panel grow from the side facing its trigger? | motion-check SCALE0, ORIGIN |
 | M4 | there is a transition | Does every transition name its properties, with no `transition: all` and no ease-in? | motion-check ALL, EASEIN |
-| M5 | there are buttons | Does every button show a pressed state while held, with no delay? | motion-check NOPRESS |
+| M5 | there are buttons | Does every button show a pressed state while held, with no delay, and does a button that changes state keep its element, its focus and its width (morph, don't swap), with no curve running past its end unless the style chose bounce? | motion-check NOPRESS, BOUNCE; focus-check LOSTFOCUS, PUSHED |
 | M6 | there are tooltips | Once one tooltip is open, does the next open at once? | explain-check SLOW NEXT |
 
 ## C - Charts and data
