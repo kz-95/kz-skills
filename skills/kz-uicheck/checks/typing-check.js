@@ -14,16 +14,16 @@
               when it takes focus (the floor is in Appendix Q).
      NOMATCH  a search shows results for what was typed, and the results do not mark the
               letters typed (the search bar of Appendix A, in any search that shows results).
-     DEADENTER  in a suggestion list - a combobox, or a field that controls a listbox - Enter
-              with results showing selects or opens nothing: no result was selected (rule F9).
+     DEADENTER  in a suggestion list - a combobox, or a field that controls a listbox - results
+              are showing and none is selected, so Enter would open nothing (rule F9).
 
    The search probe: the query is the first three characters of the first word of the first
    result showing before typing ("a" when none shows). The results are the items of the list or
-   table the field controls, or else the nearest one around it, when the typing redrew it and
-   the item holds the query; a "No matching..." row is not a result. A result is marked when an
-   element inside it holds only typed letters: a <mark>, or a <b> or <span> doing its job.
-   Anything Enter changes - the page, the address, the focus, the value, a submit - is an
-   answer; a navigation it starts is cancelled, so the check lives.
+   table the field controls, or else the nearest one around it, when the typing changed the
+   text of the items showing and the item holds the query; a "No matching..." row is not a
+   result. A result is marked when a <mark>, <b>, <strong> or <span> inside it holds exactly
+   the letters typed. DEADENTER presses nothing: Enter picks the top suggestion only when one
+   is selected, so it reads the field's aria-activedescendant and the list's aria-selected="true".
 
    Why the middle: typing at the end hides the caret defect, because "jumped to the end"
    and "stayed at the end" look the same. An empty field is filled first - a phone number in
@@ -186,11 +186,11 @@
     };
     var word = (((items()[0] || {}).innerText || '').match(/[A-Za-z0-9]+/) || [])[0];   /* innerText: cells apart */
     var q = word ? word.slice(0, 3).toLowerCase() : 'a';
+    var text = function () { return items().map(function (r) { return r.textContent; }).join('\n'); };
     sf.scrollIntoView({ block: 'center', behavior: 'instant' });
     sf.focus();
     await wait(30);
-    var redrawn = false, mo = new MutationObserver(function () { redrawn = true; });
-    mo.observe(box, { childList: true, subtree: true, characterData: true, attributes: true });
+    var shown0 = text();
     set.call(sf, '');
     for (var c = 0; c < q.length; c++) {
       set.call(sf, sf.value + q[c]);
@@ -198,41 +198,26 @@
       await wait(40);
     }
     await wait(200);                                  /* a debounced search lands here */
-    if (mo.takeRecords().length) { redrawn = true; }
-    mo.disconnect();
-    /* a list that did not change with the typing is not answering it, and "No matching rows" is
-       not a result */
-    var hits = redrawn ? items().filter(function (r) {
+    /* a list whose items showing did not change with the typing is not answering it (an aria-busy
+       flip while remote results load is not an answer), and "No matching rows" is not a result */
+    var hits = text() !== shown0 ? items().filter(function (r) {
       var t = r.textContent.trim().toLowerCase();
       return t.indexOf(q) >= 0 && !/^\W*(no|nothing)\b/.test(t);
     }) : [];
     if (hits.length) {
       var plain = hits.filter(function (r) {
-        return !Array.prototype.some.call(r.querySelectorAll('*'), function (m) {
-          var t = m.textContent.trim().toLowerCase();
-          return t && q.indexOf(t) >= 0;
+        return !Array.prototype.some.call(r.querySelectorAll('mark, b, strong, span'), function (m) {
+          return m.textContent.trim().toLowerCase() === q;
         });
       });
       if (plain.length) {
         note('NOMATCH', sf, plain.length + ' of ' + hits.length + ' results for "' + q + '" do not mark the letters typed: wrap them in <mark> (Appendix A)');
       }
+      /* Enter is never pressed: in a create-on-Enter field it would make a real record */
       if (sf.getAttribute('role') === 'combobox' || isList(controlled(sf))) {
-        var answered = false, href = location.href, v0 = sf.value;
-        var seen = new MutationObserver(function () { answered = true; });
-        var stop = function (e) { answered = true; if (e.cancelable) { e.preventDefault(); } };
-        seen.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
-        if (window.navigation) { navigation.addEventListener('navigate', stop); }
-        window.addEventListener('submit', stop, true);
-        ['keydown', 'keypress', 'keyup'].forEach(function (t) {
-          sf.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-        });
-        await wait(200);
-        if (seen.takeRecords().length) { answered = true; }
-        seen.disconnect();
-        if (window.navigation) { navigation.removeEventListener('navigate', stop); }
-        window.removeEventListener('submit', stop, true);
-        if (!answered && location.href === href && sf.value === v0 && document.activeElement === sf) {
-          note('DEADENTER', sf, 'Enter with ' + hits.length + ' result(s) showing selected and opened nothing: select the first result as soon as results appear (rule F9)');
+        var ad = sf.getAttribute('aria-activedescendant');
+        if (!(ad && document.getElementById(ad)) && !box.querySelector('[aria-selected="true"]')) {
+          note('DEADENTER', sf, hits.length + ' result(s) showing and none selected (no aria-activedescendant, no aria-selected="true"), so Enter opens nothing: select the first result as soon as results appear (rule F9)');
         }
       }
     }

@@ -35,7 +35,7 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | T1 | A filter is a panel (sort, value list with counts, range), never a text box or select. Chart and dashboard filters too; chips only up to 6 values, with a count and a clear. Start from `../kz-uiuxrule/snippets/filter-table.html`. | `table-check` `BOX`, `CHARTBOX`. |
 | T2 | Every column gets a filter, computed ones too; materialise the value onto the row. | `table-check` `NOFILTER`. |
 | F8 | Typing never rebuilds the field, moves its caret, moves it on screen or zooms (inputs 16px or more on a phone). | `typing-check` `REBUILT`, `CARET`, `MOVED`, `ZOOM`, at 375px. |
-| F9 | Enter moves to the next field; only the last submits. In a suggestion list the first result is selected as soon as results show, so Enter opens it. | `typing-check` `ENTER`, `DEADENTER`. |
+| F9 | Enter moves to the next field; only the last submits. In a suggestion list the first result is selected as soon as results show, so Enter opens it. | `typing-check` `ENTER`, `DEADENTER` (no result selected). |
 | F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. | `form-check` `KEYBOARD`. |
 | N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
