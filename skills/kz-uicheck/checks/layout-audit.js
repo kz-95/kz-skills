@@ -759,14 +759,14 @@
   /* 21. display type tightens (Appendix Q, rule Y1). Text at 32px and up keeps the letter-spacing
      drawn for reading sizes, so the word opens up into letters; it takes about -0.01 to -0.03em.
      Advisory only: a face with an optical-size axis tightens itself at display sizes, and CSS cannot
-     tell whether the face in use has one. A single character has no tracking to judge. Opt out with
-     data-layout-check="skip". */
+     tell whether the face in use has one. A single character has no tracking to judge, and nor does an
+     icon font's ligature (a family named icon or symbol). Opt out with data-layout-check="skip". */
   Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
     if (advisory.length >= 10 || el.closest(SKIP)) { return; }
     var own = Array.prototype.map.call(el.childNodes, function (n) { return n.nodeType === 3 ? n.nodeValue : ''; }).join('').replace(/\s+/g, ' ').trim();
     if (own.length < 2) { return; }
     var s = getComputedStyle(el), size = parseFloat(s.fontSize);
-    if (size < 32 || (s.letterSpacing !== 'normal' && parseFloat(s.letterSpacing) < 0) || !shown(el)) { return; }
+    if (size < 32 || (s.letterSpacing !== 'normal' && parseFloat(s.letterSpacing) < 0) || /icon|symbol/i.test(s.fontFamily) || !shown(el)) { return; }
     note('TRACKING', el, JSON.stringify(own.slice(0, 24)) + ' at ' + Math.round(size) + 'px with letter-spacing ' + s.letterSpacing +
       ' - display sizes tighten about -0.01 to -0.03em, unless the face has an optical-size axis that does it itself', advisory);
   });
