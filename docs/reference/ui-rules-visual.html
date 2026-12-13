@@ -5313,11 +5313,10 @@ function makeTable(opts) {
 
   /* search highlighting, shared with column formatters */
   function hl(v) {
-    var t = esc(v);
-    if (!state.q) { return t; }
-    var i = t.toLowerCase().indexOf(state.q.toLowerCase());
-    return i === -1 ? t : t.slice(0, i) + '<mark>' + t.slice(i, i + state.q.length) +
-      '</mark>' + t.slice(i + state.q.length);
+    var t = String(v);   /* slice the raw text, then escape each piece: a typed & matches &, not &amp; */
+    var i = state.q ? t.toLowerCase().indexOf(state.q.toLowerCase()) : -1;
+    return i === -1 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + state.q.length)) +
+      '</mark>' + esc(t.slice(i + state.q.length));
   }
 
   function visible() {

@@ -118,8 +118,10 @@ thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom
   var cmp = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
 
+  /* a cell as it is shown: the search matches this text, so hl() can mark what it matched (12,400, not 12400) */
+  function shown(r, c) { return c.num ? r[c.key].toLocaleString() : String(r[c.key]); }
   function passes(r, skip) {
-    if (query && !COLS.some(function (c) { return String(r[c.key]).toLowerCase().indexOf(query) > -1; })) { return false; }
+    if (query && !COLS.some(function (c) { return shown(r, c).toLowerCase().indexOf(query) > -1; })) { return false; }
     return COLS.every(function (c) {
       if (c.key === skip) { return true; }
       if (picked[c.key] && picked[c.key].indexOf(String(r[c.key])) < 0) { return false; }
@@ -163,7 +165,7 @@ thead tr.filters th{padding-top:var(--s1);padding-bottom:var(--s2);border-bottom
     var rows = ROWS.filter(function (r) { return passes(r); });
     if (sort.key) { rows.sort(function (a, b) { return sort.dir * cmp(a[sort.key], b[sort.key]); }); }
     tbl.tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
-      return '<tr>' + COLS.map(function (c) { return '<td class="' + (c.num ? 'num' : '') + '">' + hl(c.num ? r[c.key].toLocaleString() : r[c.key]) + '</td>'; }).join('') + '</tr>';
+      return '<tr>' + COLS.map(function (c) { return '<td class="' + (c.num ? 'num' : '') + '">' + hl(shown(r, c)) + '</td>'; }).join('') + '</tr>';
     }).join('') : '<tr><td class="empty" colspan="' + COLS.length + '">No jobs match. Clear a filter or the search.</td></tr>';
     document.getElementById('count').textContent = rows.length + ' of ' + ROWS.length + ' jobs';
   }
