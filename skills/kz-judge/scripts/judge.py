@@ -4,11 +4,13 @@
     python judge.py check page.html            judge one page (calibrates first if it never has)
     python judge.py calibrate                  re-run the labelled examples for the engine in use
     python judge.py check page.html --strict   exit 1 on findings (they are advisories by default)
+    python judge.py calibrate --strict         exit 1 if a question has no engine that passed its examples
     python judge.py engines                    whether this machine has the engine
 
-The engine is Laya (github.com/NandhaKishorM/laya), a local model: free, offline, slower to load. Found
-through LAYA_PYTHON, then C:\\Harness\\engine\\laya, then this Python if it can import laya. If it is not
-present the check is skipped and says so (exit 0; with --strict, exit 2).
+Two engines. Laya (github.com/NandhaKishorM/laya), a local model: free, offline, slower to load, found
+through LAYA_PYTHON, then C:\\Harness\\engine\\laya, then this Python if it can import laya. And lexicon
+(lexicon.py): word lists and patterns, always present, no install. Each question goes to the first engine
+that passed calibration on it, Laya first; a question no engine passed is not asked.
 
 The page's text facts (error messages, button labels, empty states, delete confirmations) are read in
 headless Chrome; the questions are in questions.py. Costs no tokens of the agent that runs it: only the
@@ -30,6 +32,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from questions import QUESTIONS  # noqa: E402
+import lexicon  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):      # page text may hold any script; a Windows pipe defaults to cp1252
     _s.reconfigure(encoding="utf-8", errors="replace")
@@ -65,7 +68,7 @@ def laya_python():
 
 
 def available():
-    return ["laya"] if laya_python() else []
+    return (["laya"] if laya_python() else []) + ["lexicon"]
 
 
 def noul(spec):
@@ -89,13 +92,21 @@ def ask_laya(items):
     return out["answers"], out["model"], []
 
 
+def ask_lexicon(items):
+    return {i: lexicon.answer(spec_id(spec), t) for i, t, spec in items}, "lexicon " + lexicon.VERSION, []
+
+
+def spec_id(spec):
+    return [k for k, v in QUESTIONS.items() if v is spec][0]
+
+
 def ask(engine, items):
-    return ask_laya(items)
+    return ask_lexicon(items) if engine == "lexicon" else ask_laya(items)
 
 
 # ------------------------------------------------------------------------------------ calibration
 def fingerprint():
-    return hashlib.sha256(json.dumps([QUESTIONS, MARGIN], sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha256(json.dumps([QUESTIONS, MARGIN, lexicon.VERSION], sort_keys=True).encode()).hexdigest()[:12]
 
 
 def calibrate(engine):
@@ -132,7 +143,8 @@ def load_cal():
 def calibration_for(engine):
     c = load_cal().get(engine)
     if not c or c.get("questions") != fingerprint():     # never calibrated, or the questions changed
-        print("calibrating %s on the labelled examples first..." % engine)
+        if engine != "lexicon":                            # the lexicon calibrates in milliseconds, so silently
+            print("calibrating %s on the labelled examples first..." % engine)
         c = calibrate(engine)
     return c
 
@@ -184,26 +196,30 @@ def main():
     ap = argparse.ArgumentParser(description="Judge the UI rules a script cannot measure.")
     ap.add_argument("cmd", choices=["check", "calibrate", "engines"])
     ap.add_argument("page", nargs="?")
-    ap.add_argument("--engine", choices=["auto", "laya"], default="auto")
+    ap.add_argument("--engine", choices=["auto", "laya", "lexicon"], default="auto")
     ap.add_argument("--strict", action="store_true", help="exit 1 when there are findings")
     a = ap.parse_args()
 
     have = available()
     if a.cmd == "engines":
-        print("available: " + (", ".join(have) or "none"))
+        print("available: " + ", ".join(have))
         return
-    engine = (have[0] if have else None) if a.engine == "auto" else (a.engine if a.engine in have else None)
-    if not engine:
-        print("judge skipped: no engine%s. Install laya (pip install laya) or set LAYA_PYTHON. Nothing was judged."
-              % (" (" + a.engine + " is not available)" if a.engine != "auto" else ""))
-        sys.exit(2 if a.strict or a.engine != "auto" else 0)
+    engines = have if a.engine == "auto" else ([a.engine] if a.engine in have else [])
+    if not engines:
+        print("judge skipped: %s is not available. Install laya (pip install laya) or set LAYA_PYTHON." % a.engine)
+        sys.exit(2)
 
     if a.cmd == "calibrate":
-        c = calibrate(engine)
-        print("%s (%s):" % (engine, c["model"]))
-        for qid, res in c["results"].items():
-            print("  %-26s %s  good >= %.2f, bad <= %.2f" % (qid, "trusted" if res["trusted"] else "NOT TRUSTED",
-                                                              res["good_min"], res["bad_max"]))
+        for engine in engines:
+            c = calibrate(engine)
+            print("%s (%s):" % (engine, c["model"]))
+            for qid, res in c["results"].items():
+                print("  %-26s %s  good >= %.2f, bad <= %.2f" % (qid, "trusted" if res["trusted"] else "NOT TRUSTED",
+                                                                  res["good_min"], res["bad_max"]))
+        orphan = [q for q in QUESTIONS if not any(load_cal()[e]["results"][q]["trusted"] for e in engines)]
+        if orphan:
+            print("no engine is trusted with: " + ", ".join(orphan))
+            sys.exit(1 if a.strict else 0)            # CI: a question nobody can answer is a failure
         return
 
     if not a.page:
@@ -211,29 +227,41 @@ def main():
     if not os.path.isfile(a.page):
         sys.exit("no such page: " + a.page)
     found = facts(a.page)
-    cal = calibration_for(engine)
-    trusted = [q for q, res in cal["results"].items() if res["trusted"]]
-    if not trusted:
-        print("%s: no question is trusted on %s (%s), so nothing was judged. See `judge.py calibrate`."
-              % (os.path.basename(a.page), engine, cal["model"]))
+    cals = {e: calibration_for(e) for e in engines}
+    owner = {}                                     # each question to the first engine trusted with it
+    for qid in QUESTIONS:
+        for e in engines:
+            if cals[e]["results"].get(qid, {}).get("trusted"):
+                owner[qid] = e
+                break
+    if not owner:
+        print("%s: no question is trusted on %s, so nothing was judged. See `judge.py calibrate`."
+              % (os.path.basename(a.page), ", ".join(engines)))
         sys.exit(2 if a.strict else 0)
-    items = []
-    for qid in trusted:
-        for n, t in enumerate(found.get(QUESTIONS[qid]["kind"], [])):
-            items.append(("%s|%d" % (qid, n), t, QUESTIONS[qid]))
 
-    print("%s judged by %s (%s)" % (os.path.basename(a.page), engine, cal["model"]))
-    skipped = [q for q in QUESTIONS if q not in trusted]
+    print("%s judged by %s" % (os.path.basename(a.page),
+                               ", ".join("%s (%s)" % (e, cals[e]["model"]) for e in engines if e in owner.values())))
+    for e in engines:
+        mine = [q for q in QUESTIONS if owner.get(q) == e]
+        if mine:
+            print("  %s asks: %s" % (e, ", ".join(mine)))
+    skipped = [q for q in QUESTIONS if q not in owner]
     if skipped:
-        print("  not asked (this engine failed their labelled examples): " + ", ".join(skipped))
+        print("  not asked (no engine passed their labelled examples): " + ", ".join(skipped))
     findings = []
-    if items:
-        answers, _, notes = ask(engine, items)
+    for e in engines:
+        items = []
+        for qid in [q for q in QUESTIONS if owner.get(q) == e]:
+            for n, t in enumerate(found.get(QUESTIONS[qid]["kind"], [])):
+                items.append(("%s|%d" % (qid, n), t, QUESTIONS[qid]))
+        if not items:
+            continue
+        answers, _, notes = ask(e, items)
         for iid, text, _ in items:
             qid = iid.split("|")[0]
             if answers[iid] < QUESTIONS[qid]["threshold"]:
-                findings.append("%s | %s | %s (p=%.2f) | \"%s\"" % (QUESTIONS[qid]["rule"], qid,
-                                                                QUESTIONS[qid]["finding"], answers[iid], text[:80]))
+                findings.append("%s | %s | %s (%s, p=%.2f) | \"%s\"" % (QUESTIONS[qid]["rule"], qid,
+                                QUESTIONS[qid]["finding"], e, answers[iid], text[:80]))
         for n in notes:
             print("  " + n)
     print("  read: " + ", ".join("%d %s" % (len(v), k) for k, v in found.items()))

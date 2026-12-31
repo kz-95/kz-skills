@@ -46,3 +46,7 @@ jobs:
           done
       - name: kz-reflect self-check
         run: cd "$RUNNER_TEMP" && python "$GITHUB_WORKSPACE/skills/kz-reflect/scripts/reflect.py" selfcheck
+      - name: kz-judge passes its labelled examples and the reference page reads clean
+        run: |
+          python skills/kz-judge/scripts/judge.py calibrate --strict
+          python skills/kz-judge/scripts/judge.py check docs/reference/ui-rules-visual.html --strict
