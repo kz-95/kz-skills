@@ -1089,6 +1089,10 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .y1copy+.y1copy{margin-top:var(--s2)}
 .y1wide{font-size:12px}
 .y1fit{font-size:14px;max-width:34em}
+/* the Y1 pair stacks, each half the full width: the wrong column then runs far past 80 characters in
+   any system font (DejaVu Sans is wide enough to hold a half-width column to 80), and the right one
+   visibly stops at its cap */
+.y1-stack{grid-template-columns:1fr}
 .y1disp{margin:0;font-size:40px;line-height:1.1;font-weight:700}
 .y1tight{letter-spacing:-0.02em}
 .y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
@@ -3712,14 +3716,14 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   <p class="rule">Past about 75 characters the eye loses its way back to the next line. Cap the
   text in <code>em</code>, not the page: a <code>ch</code> is the width of a zero, wider than an
   average letter, so <code>65ch</code> runs past 80.</p>
-  <div class="pair">
+  <div class="pair y1-stack">
     <div class="demo wrong">
       <div class="tag">Wrong: small type, full-width lines</div>
       <div class="body" id="y1Bad" data-layout-check="skip">
         <p class="y1copy y1wide">The site report says the roof sheets arrived on Tuesday, two days late, and the crew moved the gutter work forward so the week was not lost. The inspector signs off on Friday if the rain holds.</p>
         <p class="y1copy y1wide">The crew wants the scaffold kept up for another week. If it stays, the painters start on Monday; if it comes down, they wait until the hire firm can come back.</p>
       </div>
-      <p class="note">At a desktop width each line holds 90 characters or more.
+      <p class="note">At a desktop width each line runs well past 100 characters.
       <code>layout-audit.js</code> reports it as <code>LONG LINE</code>.</p>
     </div>
     <div class="demo right">
@@ -8526,6 +8530,20 @@ function drawWfLegend(missing, hasClose, rows) {
   }] : []), rows);
 }
 
+/* Axis labels that would touch are thinned by measurement, keeping the first and the last: a label
+   count chosen for one font collides in a wider one (C-rules: labels never overlap) */
+function thinTicks(list) {
+  var kept = [];
+  Array.prototype.forEach.call(list, function (t, k) {
+    var b = t.getBBox(), prev = kept[kept.length - 1];
+    if (prev && b.x < prev.b.x + prev.b.width + 4) {
+      if (k === list.length - 1) { prev.t.remove(); kept.pop(); }
+      else { t.remove(); return; }
+    }
+    kept.push({ t: t, b: b });
+  });
+}
+
 function drawWf(rows) {
   rows = rows || WF;
   /* A bridge reads left to right: opening, the steps that move it, closing. Sorted by
@@ -8577,13 +8595,14 @@ function drawWf(rows) {
         'stroke-dasharray="2 2" opacity="0.7"/>');
     }
     if (i % Math.ceil(n / 5) === 0 || i === n - 1) {
-      out.push('<text x="' + x(i).toFixed(1) + '" y="' + (H - B + 14) +
+      out.push('<text class="wf-tick" x="' + x(i).toFixed(1) + '" y="' + (H - B + 14) +
         '" text-anchor="middle">' + esc(st.r.step.split(' ')[0]) + '</text>');
     }
   });
   out.push('<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) +
     '" y2="' + y(0) + '"/>');
   svg.innerHTML = out.join('');
+  thinTicks(svg.querySelectorAll('.wf-tick'));
 
 
   READ.wf = function (id) {
@@ -10789,21 +10808,21 @@ sankTable.draw();
    measure. The measure is normalised per site, because a raw total shaded on a map is a
    map of where the sites are. */
 var GEO = [
-  { state: 'Perlis', col: 0, row: 0, rev: 1850, sites: 3 },
-  { state: 'Kelantan', col: 2, row: 0, rev: 2400, sites: 5 },
-  { state: 'Terengganu', col: 3, row: 0, rev: 3100, sites: 6 },
-  { state: 'Sabah', col: 5, row: 0, rev: 5200, sites: 9 },
-  { state: 'Kedah', col: 0, row: 1, rev: 4100, sites: 8 },
-  { state: 'Perak', col: 1, row: 1, rev: 6300, sites: 14 },
-  { state: 'Pahang', col: 3, row: 1, rev: 3600, sites: 9 },
-  { state: 'Labuan', col: 5, row: 1, rev: 0, sites: 0 },
-  { state: 'Penang', col: 0, row: 2, rev: 9400, sites: 12 },
-  { state: 'Selangor', col: 1, row: 2, rev: 18600, sites: 24 },
-  { state: 'Kuala Lumpur', col: 2, row: 2, rev: 15200, sites: 15 },
-  { state: 'Sarawak', col: 5, row: 2, rev: 4800, sites: 11 },
-  { state: 'Negeri Sembilan', col: 2, row: 3, rev: 5100, sites: 10 },
-  { state: 'Melaka', col: 2, row: 4, rev: 3900, sites: 7 },
-  { state: 'Johor', col: 3, row: 4, rev: 11200, sites: 18 }
+  { state: 'Perlis', code: 'PLS', col: 0, row: 0, rev: 1850, sites: 3 },
+  { state: 'Kelantan', code: 'KTN', col: 2, row: 0, rev: 2400, sites: 5 },
+  { state: 'Terengganu', code: 'TRG', col: 3, row: 0, rev: 3100, sites: 6 },
+  { state: 'Sabah', code: 'SBH', col: 5, row: 0, rev: 5200, sites: 9 },
+  { state: 'Kedah', code: 'KDH', col: 0, row: 1, rev: 4100, sites: 8 },
+  { state: 'Perak', code: 'PRK', col: 1, row: 1, rev: 6300, sites: 14 },
+  { state: 'Pahang', code: 'PHG', col: 3, row: 1, rev: 3600, sites: 9 },
+  { state: 'Labuan', code: 'LBN', col: 5, row: 1, rev: 0, sites: 0 },
+  { state: 'Penang', code: 'PNG', col: 0, row: 2, rev: 9400, sites: 12 },
+  { state: 'Selangor', code: 'SGR', col: 1, row: 2, rev: 18600, sites: 24 },
+  { state: 'Kuala Lumpur', code: 'KUL', col: 2, row: 2, rev: 15200, sites: 15 },
+  { state: 'Sarawak', code: 'SWK', col: 5, row: 2, rev: 4800, sites: 11 },
+  { state: 'Negeri Sembilan', code: 'NSN', col: 2, row: 3, rev: 5100, sites: 10 },
+  { state: 'Melaka', code: 'MLK', col: 2, row: 4, rev: 3900, sites: 7 },
+  { state: 'Johor', code: 'JHR', col: 3, row: 4, rev: 11200, sites: 18 }
 ].map(function (r) {
   /* no sites is not zero revenue per site: it is no measurement at all */
   r.per = r.sites ? Math.round(r.rev / r.sites) : null;
@@ -10884,7 +10903,7 @@ function drawGeo(rows) {
     /* the tile carries its own abbreviation, so the map is readable without a hover */
     out.push('<text x="' + (x + cell / 2).toFixed(1) + '" y="' +
       (y + cell / 2 + 3.5).toFixed(1) + '" text-anchor="middle" fill="' +
-      (band >= 2 ? '#fff' : 'var(--text)') + '" font-size="9">' +
+      (band >= 2 ? '#fff' : 'var(--text)') + '" font-size="9" class="geo-lbl" data-code="' + esc(r.code) + '">' +
       esc(r.state.replace('Kuala Lumpur', 'KL').replace('Negeri Sembilan', 'N Sembilan')
         .slice(0, 6)) + '</text>');
   });
@@ -10893,6 +10912,11 @@ function drawGeo(rows) {
     (cuts ? 'RM ' + cuts.lo + 'k to RM ' + cuts.hi + 'k per site, quartile bands'
           : 'no state on screen has a site to measure') + '</text>');
   fr.svg.innerHTML = out.join('');
+  /* a name that does not fit its tile in this font becomes the state's code: the fallback system font
+     on some machines is wide enough to push "Penang" into "Selangor" (measured, not assumed) */
+  fr.svg.querySelectorAll('.geo-lbl').forEach(function (t) {
+    if (t.getComputedTextLength() > cell - pad * 2 - 2) { t.textContent = t.getAttribute('data-code'); }
+  });
 
   READ.geo = function (id) {
     var r = GEO.filter(function (x) { return x.state === id; })[0];
