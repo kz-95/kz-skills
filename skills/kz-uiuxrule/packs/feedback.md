@@ -31,12 +31,16 @@ When the work also added one of these, run its check too:
 
 | ID | Rule |
 |---|---|
-| A1 | **No silent action.** Every action that changes state, takes time, or can fail tells the user what happened. Progress on the control, outcome in a toast. See Appendix B. |
+| A1 | **No silent action.** Every action that changes state, takes time, or can fail tells the user what happened. Progress goes on the control. **The outcome goes where the eye already is**: when the person is looking at the control they pressed, the control shows the result itself - Copy becomes "Copied" for about two seconds, Approve becomes "Approved" with an Undo beside it, Deploy shows its progress - and a toast is for an outcome that happens off-screen. **A long flow ends on a state that says it is done**: a checkout, a deploy, an import or an onboarding finishes on what was done, where the result went and the next step, never a silent redirect to the list it started from. `toast-check.js` reports a control whose outcome went only to a toast (`NOSTATE`). See Appendix B. |
 | A2 | **A repeated message counts, it does not restack.** The same toast arriving again keeps the node that is already on screen, adds a count and restarts its timer. Removing and re-adding it replays the entry animation and reflows the stack, which reads as a broken UI. See Appendix B. |
 | A3 | **A control that claims to clear, clears everything it claims, and its label is derived from what it clears.** "Clear filters" that leaves a hidden series hidden, a measure unticked and four marks selected is rule A1 in reverse: an action reporting more than it did. See Appendix M. |
 | A4 | **Ship every applicable state**: loading, empty, error, partial, overflow, no-permission. The state you skip is the one the user hits first. |
+| A5 | **An action answers within 100ms and resolves or shows progress within 400ms.** Below about 100ms a response feels caused by the press; past about 400ms people stop trusting that the press registered and press again - two orders, two messages, two deploys. So the control changes at once (a pressed or pending state), and the work then lands within 400ms or shows progress on the control (A1). Work that needs the network longer updates optimistically - the row is marked done, the like counted, the message shown sent - and rolls back with a message if the server refuses. A spinner that appears only after a second is the slow case, not the fix. `toast-check.js` presses each control marked `data-kz-press-test` and fails one where nothing changes within 400ms (`SLOW`). See Appendix B. |
 | S2 | **Every destructive action is behind a confirm modal that names the target**, with a clearly labelled cancel. Bulk deletes state the count. Never a bare click, never only `window.confirm`. |
 | V1 | **Paint state from the state, not at the event that changed it.** `aria-sort`, `aria-pressed`, a caption, a count, a highlight: they are derived from the one variable that holds the truth, wherever that derivation happens for this stack - inside the draw in an imperative renderer, in the render from props or state in a declarative one. What is forbidden is assigning them from the handler that changed the state, because every other path to that state - a reset, a keyboard shortcut, a restore from the address - then leaves the old rendering behind. **The test:** if the state can be changed by more than one path, is the rendering done by all of them, or once where they all end up? See Appendix M. |
+| B5 | **The next action sits where the hand already is.** (brief) |
+
+A row marked (brief) is the rule's first sentence only; the full rule is in [ui-rules.md](../rules/ui-rules.md).
 
 ## From the appendices
 
@@ -49,13 +53,16 @@ guessing. Pick the lightest feedback that answers *did that work?*
 |---|---|---|
 | Result is visible on screen immediately (sort a column, type in a filter, expand a row, switch a tab) | The changed UI itself | **No** - a toast here double-reports and becomes noise |
 | Action takes time (save, refresh, upload, submit, load more) | Spinner **on the triggering control** + `aria-busy="true"` + disable it, and a skeleton in the region being replaced | Only on the outcome |
-| Action succeeded but its result is off-screen or invisible (saved, copied, emailed, exported, synced) | Toast | **Yes** |
+| The result belongs to the control just pressed (copy, follow, approve, star, pin, like) | The control shows it: its label becomes the outcome ("Copied", "Approved" with Undo) for about two seconds | **No** - the eye is already on the control |
+| Action succeeded but its result is off-screen or invisible (saved elsewhere, emailed, exported, synced) | Toast | **Yes** |
+| A long flow finished (checkout, deploy, import, onboarding) | A completion state: what was done, where it went, the next step | No - it is a screen of its own, not a message over one |
 | Action failed | Toast saying what failed and what to do next, longer dismiss timeout | **Yes** |
 | Action is destructive | Confirm modal first (S2), then a success toast carrying **Undo** | **Yes, with Undo** |
 | Action was cancelled | Brief toast confirming nothing happened | Yes, short |
 
 Requirements:
 
+- **Answer the press within 100ms, and resolve or show progress within 400ms (rule A5).** Past that people press again. Network work longer than that updates optimistically and rolls back if refused.
 - **Progress goes on the control, not only in a toast.** A user who clicked *Refresh*
   looks at the Refresh button. Replace its label with a spinner + present-tense verb
   ("Refreshing"), set `aria-busy="true"`, and block re-entry so it cannot be double-fired.

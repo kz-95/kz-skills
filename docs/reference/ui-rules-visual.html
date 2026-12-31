@@ -9,17 +9,17 @@
 <meta name="theme-color" content="#fbfaf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
 <title>UI rules for AI agents, seen: live wrong/right examples | kz-skills</title>
-<meta name="description" content="Live wrong/right examples for 57 stack-neutral UI rules, 6 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta name="description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <link rel="canonical" href="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="UI rules for AI agents, seen: live wrong/right examples">
-<meta property="og:description" content="Live wrong/right examples for 57 stack-neutral UI rules, 6 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta property="og:description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <meta property="og:url" content="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html">
 <meta property="og:image" content="https://kz-95.github.io/kz-skills/assets/carousel-poster.png">
 <meta property="og:image:alt" content="Wrong and right UI samples side by side from the UI Rules, Seen reference page">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UI rules for AI agents, seen: live wrong/right examples">
-<meta name="twitter:description" content="Live wrong/right examples for 57 stack-neutral UI rules, 6 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta name="twitter:description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <meta name="twitter:image" content="https://kz-95.github.io/kz-skills/assets/carousel-poster.png">
 <meta name="twitter:image:alt" content="Wrong and right UI samples side by side from the UI Rules, Seen reference page">
 <script type="application/ld+json">
@@ -27,7 +27,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "UI Rules, Seen",
-  "description": "Live wrong/right examples for 57 stack-neutral UI rules, 6 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.",
+  "description": "Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.",
   "author": { "@type": "Person", "name": "kz-95", "url": "https://github.com/kz-95" },
   "isPartOf": { "@type": "WebSite", "url": "https://kz-95.github.io/kz-skills/" },
   "url": "https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html",
@@ -1096,6 +1096,34 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .y5tile p{margin:0;font-size:12px;color:var(--muted)}
 .y5tile .y5big{margin:2px 0;font-size:40px;line-height:1.1;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .y5tile .y5fit{white-space:nowrap;font-size:30px}
+/* A5 answer, A1 outcome and completion, B5 reach, D6 tells, D1 direction, M7 edge */
+.a5row{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+.a5row .st{font-size:13px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cko{border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);background:var(--bg);display:flex;flex-direction:column;gap:var(--s2);min-height:150px}
+.cko h4{margin:0;font-size:14px}
+.cko p{margin:0;font-size:13px;color:var(--muted)}
+.cko .acts{display:flex;gap:var(--s2);flex-wrap:wrap}
+.b5phone{position:relative;width:250px;height:480px;border:1px solid var(--line);border-radius:22px;background:var(--bg);overflow:hidden}
+.b5sheet{position:absolute;left:0;right:0;bottom:0;height:90%;background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 21px 21px;display:flex;flex-direction:column;padding:var(--s3);gap:var(--s2);box-sizing:border-box}
+.b5sheet header{display:flex;justify-content:space-between;align-items:center;gap:var(--s2)}
+.b5sheet header b{font-size:14px}
+.b5sheet ul{list-style:none;margin:0;padding:0;flex:1}
+.b5sheet li{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.b5sheet .full{width:100%;height:44px}
+.tdash{border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);background:var(--bg);display:flex;flex-direction:column;gap:var(--s2)}
+.tdash h3{margin:0;font-size:16px}
+.tdash .nums{display:flex;gap:var(--s4)}
+.tdash .nums b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tdash .nums span{font-size:12px;color:var(--muted)}
+.tdash .aichip{align-self:flex-start;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.dir{border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);background:var(--bg);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.dir b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.dir ul{margin:0;padding-left:18px}
+.m7rail{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);touch-action:pan-y;cursor:grab;user-select:none}
+.m7track{display:flex;gap:var(--s2);padding:var(--s2);width:max-content}
+.m7track.spring{transition:transform 500ms var(--ease-spring)}
+.m7track div{width:110px;height:72px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-size:12px}
 .d6card b{display:block}
 .d6card p{margin:2px 0 0;color:var(--muted)}
 .d6bad{border-left:4px solid var(--c2)}
@@ -2106,6 +2134,36 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   </div>
 </section>
 
+<section id="b5-reach">
+  <h2>Rule B5: the next action sits where the hand already is</h2>
+  <p class="rule">On a phone a sheet puts its primary action at the bottom, where the thumb that
+  holds the phone already is. A confirm in the top corner makes every confirmation a regrip.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the primary action in the top corner</div>
+      <div class="body">
+        <div class="b5phone"><div class="b5sheet" data-sheet id="b5Bad" data-layout-check="skip">
+          <header><b>Move 3 files</b><button class="btn primary" type="button" data-tip="Moves the files">Move</button></header>
+          <ul><li>Site photos</li><li>Invoices 2026</li><li>Drawings</li><li>Archive</li></ul>
+        </div></div>
+      </div>
+      <p class="note">Every move starts with a stretch to the far corner. <code>layout-audit.js</code>
+      reports <code>REACH</code> at phone width.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: full width at the bottom</div>
+      <div class="body">
+        <div class="b5phone"><div class="b5sheet" data-sheet id="b5Good">
+          <header><b>Move 3 files</b></header>
+          <ul><li>Site photos</li><li>Invoices 2026</li><li>Drawings</li><li>Archive</li></ul>
+          <button class="btn primary full" type="button" data-tip="Moves the files">Move 3 files</button>
+        </div></div>
+      </div>
+      <p class="note">The action is where the thumb rests, 44px tall, and names what it does.</p>
+    </div>
+  </div>
+</section>
+
 
 <h2 class="grp-hd" id="t">T - Tables and columns</h2>
 <p class="grp-lede">What every column owes the reader, and what a table must not do twice.</p>
@@ -2993,6 +3051,86 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   </div>
 </section>
 
+<section id="a5-answer">
+  <h2>Rule A5: answer within 100ms, resolve or show progress within 400ms</h2>
+  <p class="rule">Past about 400ms people stop trusting that the press registered and press
+  again. The control changes at once, then the work lands or shows its progress on the
+  control; slower network work updates optimistically and rolls back if refused.</p>
+  <div class="pair">
+    <div class="demo wrong" data-toast-check="skip">
+      <div class="tag">Wrong: nothing for 1.2 seconds</div>
+      <div class="body a5row">
+        <button class="btn" id="a5Bad" type="button" data-kz-press-test data-tip="Saves after a 1.2 second wait with no sign it is working">Save</button>
+        <span class="st" id="a5BadSt">Not saved</span>
+      </div>
+      <p class="note">Press it: for 1.2 seconds nothing moves, so the second press is already on
+      its way. <code>toast-check.js</code> reports <code>SLOW</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: pending at once, then the result</div>
+      <div class="body a5row">
+        <button class="btn" id="a5Good" type="button" data-kz-press-test data-tip="Shows Saving at once, then Saved">Save</button>
+        <span class="st" id="a5GoodSt">Not saved</span>
+      </div>
+      <p class="note">The label turns to <code>Saving</code> on the press, with
+      <code>aria-busy</code> and no second press accepted, and to <code>Saved</code> when the
+      work lands.</p>
+    </div>
+  </div>
+</section>
+
+<section id="a1-outcome">
+  <h2>Rule A1: the outcome goes where the eye already is</h2>
+  <p class="rule">When the person is looking at the control they pressed, the control shows the
+  result itself. A toast is for an outcome that lands off-screen.</p>
+  <div class="pair">
+    <div class="demo wrong" data-toast-check="skip">
+      <div class="tag">Wrong: the button stays the same, a toast says it</div>
+      <div class="body a5row">
+        <code class="st">npx skills add kz-95/kz-skills</code>
+        <button class="btn" id="a1oBad" type="button" data-kz-press-test data-tip="Copies the command and reports it in a toast">Copy</button>
+      </div>
+      <p class="note">The eye is on Copy, and Copy never changes; the news arrives in the
+      corner. <code>toast-check.js</code> reports <code>NOSTATE</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the button becomes the outcome</div>
+      <div class="body a5row">
+        <code class="st">npx skills add kz-95/kz-skills</code>
+        <button class="btn" id="a1oGood" type="button" data-kz-press-test data-tip="Copies the command; the button says Copied">Copy</button>
+        <span class="sr-only" role="status" id="a1oGoodSay"></span>
+      </div>
+      <p class="note">The label reads <code>Copied</code> for two seconds, and a quiet status
+      line tells a screen reader the same.</p>
+    </div>
+  </div>
+</section>
+
+<section id="a1-done">
+  <h2>Rule A1: a long flow ends on a state that says it is done</h2>
+  <p class="rule">A checkout, a deploy, an import or an onboarding finishes on what was done,
+  where the result went and the next step, never a silent redirect.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: back to the list, nothing said</div>
+      <div class="body">
+        <div class="cko" id="a1dBad"><h4>Checkout</h4><p>2 items, $48.00</p>
+          <div class="acts"><button class="btn primary" type="button" id="a1dBadPay" data-tip="Pays and returns to the order list">Pay $48.00</button></div></div>
+      </div>
+      <p class="note">Pay, and the screen is the order list again. Did it go through? Was the
+      card charged? People pay twice, or call.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: done, where it went, what next</div>
+      <div class="body">
+        <div class="cko" id="a1dGood"><h4>Checkout</h4><p>2 items, $48.00</p>
+          <div class="acts"><button class="btn primary" type="button" id="a1dGoodPay" data-tip="Pays and shows the completion state">Pay $48.00</button></div></div>
+      </div>
+      <p class="note">Paid, the amount, the receipt's address, and the two next steps.</p>
+    </div>
+  </div>
+</section>
+
 <section>
   <h2>Rule A3: a control that claims to clear, clears everything it claims</h2>
   <p class="rule">And its label is derived from what it clears. "Clear filters" that leaves
@@ -3391,6 +3529,35 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
 </section>
 
 
+<section id="d1-direction">
+  <h2>Rule D1: with no design system, set a direction first</h2>
+  <p class="rule">Three to five references the person chose, one or two they do not want, the
+  principles those share in a sentence each, and those sentences turned into tokens before the
+  first component.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: straight to the first screen</div>
+      <div class="body">
+        <div class="dir" id="d1Bad"><b>Direction</b><p style="margin:0">None. The first screen took the
+        defaults, and every screen after copied it.</p></div>
+      </div>
+      <p class="note">With nothing chosen, the generated defaults of Appendix C choose for you.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: a written direction, then tokens</div>
+      <div class="body">
+        <div class="dir" id="d1Good"><b>References</b>
+          <ul class="d1refs"><li>A railway timetable</li><li>A Swiss type specimen</li><li>A field notebook</li></ul>
+          <b>Not this</b><ul class="d1avoid"><li>A glossy fintech dashboard</li></ul>
+          <b>Principles, then tokens</b>
+          <ul><li>Dense, tabular, set in one grotesque</li><li>Ink on paper: one accent, no shadows</li><li>Square corners, 2px at most</li></ul>
+        </div>
+      </div>
+      <p class="note">Each principle becomes a token before any component is built.</p>
+    </div>
+  </div>
+</section>
+
 <section id="d6-stripe">
   <h2>Rule D6: no coloured stripe down one side of a card</h2>
   <p class="rule">A thick accent border down the left edge of a card, toast, list item or
@@ -3450,6 +3617,36 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
       </div>
       <p class="note">20px outside, 8px of padding, 12px inside, derived in CSS from the two
       tokens, so changing either one cannot leave the corners disagreeing.</p>
+    </div>
+  </div>
+</section>
+
+<section id="d6-tells">
+  <h2>Rule D6: open on the work, not a greeting or a sparkle</h2>
+  <p class="rule">A greeting across the top of a working screen and an "AI-powered" badge are
+  two of the defaults generated dashboards draw first. They take the best space and say nothing.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: a greeting and a sparkle</div>
+      <div class="body">
+        <div class="tdash" id="tBad" data-layout-check="skip">
+          <h3>Welcome back, Emma &#128075;</h3>
+          <span class="aichip">&#10024; AI-powered insights</span>
+          <div class="nums"><div><b>$48,200</b><span>This month</span></div><div><b>12</b><span>Open invoices</span></div></div>
+        </div>
+      </div>
+      <p class="note">The numbers the person came for sit under a hello and a badge.
+      <code>layout-audit.js</code> reports <code>GREETING</code> and <code>SPARKLE</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the numbers first</div>
+      <div class="body">
+        <div class="tdash" id="tGood">
+          <h3>This month</h3>
+          <div class="nums"><div><b>$48,200</b><span>Billed</span></div><div><b>12</b><span>Open invoices</span></div></div>
+        </div>
+      </div>
+      <p class="note">The heading names what the numbers are; nothing above them.</p>
     </div>
   </div>
 </section>
@@ -3753,6 +3950,79 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
     </div>
   </div>
 </section>
+
+<section id="m7-edge">
+  <h2>Rule M7: a drag that reaches an edge gives, then springs back</h2>
+  <p class="rule">Past its end, a hand-built carousel or sheet follows the finger at about a third
+  of its distance, then springs back with <code>--ease-spring</code>. A dead stop reads as a
+  control that froze.</p>
+  <div class="pair">
+    <div class="demo wrong" data-motion-check="skip">
+      <div class="tag">Wrong: it stops dead at the start</div>
+      <div class="body">
+        <div class="m7rail" data-drag="x" id="m7Bad"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
+      </div>
+      <p class="note">Drag it right from the start: nothing moves, as if it were stuck.
+      <code>motion-check.js</code> reports <code>DEADSTOP</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: it gives, then springs back</div>
+      <div class="body">
+        <div class="m7rail" data-drag="x" id="m7Good"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
+      </div>
+      <p class="note">The same drag pulls the cards a third as far, and they spring back on release.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* A5, A1 outcome and completion, M7 edge */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var bad = $('a5Bad'), good = $('a5Good');
+  bad.addEventListener('click', function () { setTimeout(function () { bad.textContent = 'Saved'; $('a5BadSt').textContent = 'Saved'; }, 1200); });
+  good.addEventListener('click', function () {
+    if (good.getAttribute('aria-busy') === 'true') { return; }
+    good.setAttribute('aria-busy', 'true'); good.textContent = 'Saving';
+    setTimeout(function () { good.removeAttribute('aria-busy'); good.textContent = 'Saved'; $('a5GoodSt').textContent = 'Saved'; }, 1200);
+  });
+  function copy(t) { try { navigator.clipboard && navigator.clipboard.writeText(t).catch(function () {}); } catch (e) { /* no clipboard in this context */ } }
+  $('a1oBad').addEventListener('click', function () { copy('npx skills add kz-95/kz-skills'); if (typeof toast === 'function') { toast({ text: 'Copied to clipboard' }); } });
+  var og = $('a1oGood'), ot;
+  og.addEventListener('click', function () {
+    copy('npx skills add kz-95/kz-skills'); og.textContent = 'Copied'; $('a1oGoodSay').textContent = 'Copied';
+    clearTimeout(ot); ot = setTimeout(function () { og.textContent = 'Copy'; $('a1oGoodSay').textContent = ''; }, 2000);
+  });
+  $('a1dBadPay').addEventListener('click', function () {
+    $('a1dBad').innerHTML = '<h4>Orders</h4><p>Order 1042 - 2 items</p><p>Order 1037 - 1 item</p>';
+  });
+  $('a1dGoodPay').addEventListener('click', function () {
+    $('a1dGood').innerHTML = '<h4 role="status">Paid $48.00</h4><p>Receipt sent to sam@example.com. Arrives Thursday.</p>' +
+      '<div class="acts"><button class="btn primary" type="button">Track order</button><button class="btn" type="button">Back to the shop</button></div>';
+  });
+  /* M7: the same drag, clamped (wrong) or with edge resistance and a spring back (right) */
+  function rail(el, give) {
+    var track = el.firstElementChild, x0 = 0, pos = 0, start = 0, down = false;
+    function min() { return Math.min(0, el.clientWidth - track.scrollWidth); }
+    el.addEventListener('pointerdown', function (e) {
+      down = true; x0 = e.clientX; start = pos; track.classList.remove('spring');
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer has nothing to capture */ }
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!down) { return; }
+      var p = start + (e.clientX - x0), lo = min();
+      if (give) { pos = p > 0 ? p / 3 : p < lo ? lo + (p - lo) / 3 : p; } else { pos = Math.max(lo, Math.min(0, p)); }
+      track.style.transform = 'translateX(' + pos + 'px)';
+    });
+    function up() {
+      if (!down) { return; }
+      down = false; var lo = min();
+      if (give && (pos > 0 || pos < lo)) { pos = pos > 0 ? 0 : lo; track.classList.add('spring'); track.style.transform = 'translateX(' + pos + 'px)'; }
+    }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  rail($('m7Bad'), false); rail($('m7Good'), true);
+})();
+</script>
 <script>
 /* Section M samples. Self-contained so rules-check.js can drive them by id. */
 (function () {

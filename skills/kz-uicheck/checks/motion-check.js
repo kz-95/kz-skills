@@ -1,4 +1,4 @@
-/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5, and the appendix curves).
+/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5, M7, and the appendix curves).
 
    Reads every element's transitions and animations, and every stylesheet the page can see, and reports
    the motion that was written without a decision behind it.
@@ -12,6 +12,9 @@
                 appears from nothing; start at 0.9 to 0.97 with opacity (M3).
      ORIGIN     an anchored panel (menu, listbox, tooltip, popover, dropdown) that animates transform from its
                 centre, so it grows from the middle of the page rather than from the control that opened it (M3).
+     DEADSTOP   a drag surface marked data-drag, pulled past its start edge, did not move at all: a custom drag
+                gives at the edge and springs back (M7). The only part that touches the page, and only marked
+                surfaces.
      NOPRESS    a button with no :active rule anywhere, so a press changes nothing until the action lands (M5).
                 Read on native buttons and anything classed .btn or .button; a custom role=button (a chart mark,
                 a selectable row) answers through its selection and is not read.
@@ -25,7 +28,8 @@
 
    Reports once per kind of element (tag + first class), with how many share it. A deliberately wrong sample
    opts out with data-motion-check="skip" on itself or an ancestor. Reads computed styles only: it never
-   clicks, hovers or moves anything, so it is safe on any page and needs no reload after. */
+   clicks, hovers or moves anything, so it is safe on any page and needs no reload after - except that
+   a surface the page marks data-drag is dragged once (DEADSTOP), and then the result is a promise. */
 (function motionCheck() {
   var LAYOUT = /^(width|height|min-width|max-width|min-height|max-height|top|right|bottom|left|inset|margin|padding)(-|$)/;
   var ANCHORED = '[role=menu],[role=listbox],[role=tooltip],[popover]:not(dialog),.popover,.dropdown,.menu,.tooltip';
@@ -167,13 +171,48 @@
   if (moving && !reduce && !unread) { advisory.push('NOREDUCE | things move on this page and no stylesheet has a prefers-reduced-motion query - give it a gentler transition (a fade), not none (M1)'); }
   if (unread) { advisory.push('UNREAD | ' + unread + ' stylesheet(s) could not be read (cross-origin), so their :active, @keyframes and reduced-motion rules were not seen'); }
 
-  var problems = order.map(function (k) { return found[k].msg + (found[k].n > 1 ? ' | ' + found[k].n + ' elements share this' : ''); });
-  if (problems.length) {
-    console.warn('motion check: ' + problems.length + ' kind(s) of motion with a problem');
-    problems.forEach(function (p) { console.log('  ' + p); });
-  } else {
-    console.log('%cmotion check: clean - ' + all.length + ' elements read', 'color:#1f7a4d;font-weight:700');
+  /* DEADSTOP (rule M7): a drag surface the page marks with data-drag ("x", the default, or "y") - a
+     carousel, a sheet, a swipe list - is dragged past its start edge. A surface that gives (moves a
+     fraction of the drag, then springs back) passes; one whose content does not move at all stops dead,
+     and a dead stop reads as a broken control. Only marked surfaces are touched: everything above this
+     only reads styles. The drag uses pointer events, so it tests a custom drag; native scrolling has
+     its own edge feel and is not judged. */
+  var drags = Array.prototype.filter.call(document.querySelectorAll('[data-drag]'), function (el) {
+    var r = el.getBoundingClientRect(); return !skipped(el) && r.width > 0 && r.height > 0;
+  });
+  function finish(extra) {
+    var problems = order.map(function (k) { return found[k].msg + (found[k].n > 1 ? ' | ' + found[k].n + ' elements share this' : ''); }).concat(extra);
+    if (problems.length) {
+      console.warn('motion check: ' + problems.length + ' kind(s) of motion with a problem');
+      problems.forEach(function (p) { console.log('  ' + p); });
+    } else {
+      console.log('%cmotion check: clean - ' + all.length + ' elements read', 'color:#1f7a4d;font-weight:700');
+    }
+    advisory.forEach(function (a) { console.log('  advisory: ' + a); });
+    return problems.length ? problems.concat(advisory) : ['clean (' + all.length + ' elements read' + (drags.length ? ', ' + drags.length + ' drag surface(s) pulled' : '') + ')'].concat(advisory);
   }
-  advisory.forEach(function (a) { console.log('  advisory: ' + a); });
-  return problems.length ? problems.concat(advisory) : ['clean (' + all.length + ' elements read)'].concat(advisory);
+  if (!drags.length) { return finish([]); }
+  return (async function () {
+    var dead = [], pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    for (var i = 0; i < drags.length && i < 6; i++) {
+      var el = drags[i], y = el.getAttribute('data-drag') === 'y', mover = el.firstElementChild || el;
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (y) { el.scrollTop = 0; } else { el.scrollLeft = 0; }
+      await pause(60);
+      var r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+      var before = mover.getBoundingClientRect();
+      var opt = function (dx, dy) { return { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x0 + dx, clientY: y0 + dy, buttons: 1 }; };
+      el.dispatchEvent(new PointerEvent('pointerdown', opt(0, 0)));
+      for (var s = 1; s <= 6; s++) { el.dispatchEvent(new PointerEvent('pointermove', opt(y ? 0 : s * 20, y ? s * 20 : 0))); await pause(16); }
+      var during = mover.getBoundingClientRect();
+      var moved = Math.abs(y ? during.top - before.top : during.left - before.left);
+      el.dispatchEvent(new PointerEvent('pointerup', opt(y ? 0 : 120, y ? 120 : 0)));
+      await pause(500);
+      if (moved < 2) {
+        var c = (el.getAttribute('class') || '').trim().split(/\s+/)[0];
+        dead.push('DEADSTOP | ' + (el.id ? '#' + el.id : el.tagName.toLowerCase() + (c ? '.' + c : '')) + ' | dragged 120px past its start edge and its content did not move - give at the edge (about a third of the drag), then spring back (M7)');
+      }
+    }
+    return finish(dead);
+  })();
 })();

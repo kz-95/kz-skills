@@ -21,7 +21,8 @@ differ because the outputs differ. The rules below do not.
    wastes the user's turn. Say in one line what you read, then ask only the remainder.
 2. **Three to five decisions, never more**, and every one must change the output. Fewer
    means the asking step under-asked; more means it is dumping its job on the user.
-   The first-call card's two lines (type and size) are the one exception.
+   The first-call card's two lines (type and size), and its third on a project with no design
+   system (direction), are the one exception.
 3. **One option per question is marked `(recommended)`**, with four words of why - the
    one you would pick having read the repo. A card with no recommendation hands the
    thinking back to the user, which is the opposite of the job.
@@ -48,6 +49,18 @@ ASK CARD - first kz call
   2. Size?          [ trivial | component (recommended - one screen) | project | custom ]
 Assumed if you do not answer: the recommended type and size.
 ```
+
+On a project with no design system - nothing found under rule 1's look, and size `project` - the card
+gains a third line, because without a direction the first screen falls back on the generated defaults
+(`../kz-uiuxrule/rules/ui-rules.md` D1 and Appendix C):
+
+```
+  3. Direction?     [ I will name 3-5 references and 1-2 to avoid (recommended - no design system found) | match an existing product: name it | custom ]
+Assumed if you do not answer: ASSUMED - a plain, dense, one-accent direction, written down as tokens before the first screen.
+```
+
+The answers are written into the project as a short direction (the references, what to avoid, the
+principles they share in a sentence each) and turned into tokens before any component is built.
 
 When `kz-crew021` or `kz-uiuxrule` raises its own card on that same call, these two lines
 join it (rule 6).

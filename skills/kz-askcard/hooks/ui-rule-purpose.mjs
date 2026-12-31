@@ -176,9 +176,11 @@ function firstCallCard(skill, text) {
   const types = packs.map(([n]) => (n === rec ? n + " (recommended)" : n)).join(" | ");
   const sizes = ["trivial", "component", "project"].map((s) => (s === size ? s + " (recommended)" : s)).join(" | ");
   return [
-    "FIRST KZ CALL THIS SESSION: ask ONE Ask Card with these two lines before any work.",
+    "FIRST KZ CALL THIS SESSION: ask ONE Ask Card with these lines before any work.",
     "  1. Type of work?  [ " + types + " | custom ]" + (rec ? "" : "  (mark the closest one recommended)"),
     "  2. Size?          [ " + sizes + " | custom ]",
+    "  On a project with no design system found (no tokens, theme file or component library), add:",
+    "  3. Direction?     [ I will name 3-5 references and 1-2 to avoid (recommended) | match a named product | custom ]",
     "Then read kz-uiuxrule/packs/LOOKUP.md and the one pack for that type, and run only that",
     "pack's checks on the screen the work is on (--hash, --tap, --wait); a run that reports",
     "WRONG SCREEN is a failure. Later kz calls this session reuse the answer and ask nothing.",

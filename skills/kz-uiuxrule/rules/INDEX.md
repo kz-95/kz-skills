@@ -109,7 +109,7 @@ fields instead of linking to them, and a pattern so strict it rejects a real nam
 ## A. Actions and feedback
 
 **Rules:** S2 (standing - destructive behind a confirm that names the target), A1 (no silent
-action), A2 (a repeated message counts, it does not restack), B3 (a control that cannot act
+action; the outcome on the control when the eye is on it, a completion state at the end of a long flow), A5 (answer within 100ms, resolve or show progress within 400ms), B5 (the next action where the hand already is), A2 (a repeated message counts, it does not restack), B3 (a control that cannot act
 is not a button), B4 (everything that acts answers the pointer with the same halo), A3 (a control that clears, clears everything it claims).
 **Read:** Appendix B (action feedback, toast anatomy, position, stacking).
 **The trap:** the toast that reports more than the action did (A3), and re-adding a toast
@@ -164,10 +164,10 @@ secondary text on a coloured surface.
 
 ## M. Motion
 
-**Rules:** M1-M6 in [motion-rules.md](motion-rules.md) - functional or absent (M1), how
+**Rules:** M1-M7 in [motion-rules.md](motion-rules.md) - functional or absent (M1), how
 often it is seen decides whether it moves (M2), nothing from nothing and grow from the
 trigger (M3), name the property and start fast (M4), a press answers at once (M5), the
-next tooltip opens at once (M6). Plus B4 (the hover halo) and D6 (no generic styling).
+next tooltip opens at once (M6), a drag that reaches an edge gives (M7). Plus B4 (the hover halo) and D6 (no generic styling).
 **Read:** motion-rules.md in full - one short file, with the duration bands, the named
 curves, reduced motion, stagger, gestures and performance. Motion-only work can use the
 `kz-motionrule` skill, which reads that file and nothing else.
@@ -229,7 +229,7 @@ reading it (X2, Appendix M).
 
 ## D. Fitting the design system
 
-**Rules:** D1 (find the design system first), D2, L2, D3 (compose before building), D4 (match
+**Rules:** D1 (find the design system first, or set a direction from references where there is none), D2, L2, D3 (compose before building), D4 (match
 surrounding UI), D5 (production-ready unless told otherwise), D6 (no generic AI-default
 styling), L1 (hierarchy before decoration), L9 (count what the user holds at once).
 **Read:** the precedence ladder at the top of [ui-rules.md](ui-rules.md) - the project's own

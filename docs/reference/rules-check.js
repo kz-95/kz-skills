@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the answer time in A5, the outcome and the finished flow in A1, the reach in B5, the direction in D1, the greeting and sparkle tells in D6, the edge in M7, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
@@ -1621,6 +1621,68 @@
       ok('G9', svg.getAttribute('role') === 'img' && filled && title && desc,
          id + ' is not a named figure: needs role="img" and aria-labelledby naming a filled <title> and <desc>');
     });
+  })();
+
+  /* ---- A5, A1 (outcome, completion), B5, D1, D6 tells, M7 ---------------------- */
+  (function () {
+    /* A5: the right Save answers on the press; the wrong one still says nothing */
+    $('a5Good').click();
+    ok('A5', $('a5Good').textContent.trim() === 'Saving' && $('a5Good').getAttribute('aria-busy') === 'true',
+       'the right Save did not turn to Saving with aria-busy on the press');
+    $('a5Bad').click();
+    ok('A5 (wrong sample)', $('a5Bad').textContent.trim() === 'Save', 'the wrong Save now answers at once, so it no longer shows the defect');
+    ok('A5 (wrong sample)', $('a5Bad').closest('[data-toast-check="skip"]'), 'the wrong sample is not opted out of toast-check.js');
+
+    /* A1: the outcome on the control */
+    $('a1oGood').click();
+    ok('A1', $('a1oGood').textContent.trim() === 'Copied', 'the right Copy did not become Copied');
+    ok('A1', $('a1oGoodSay').textContent.trim() === 'Copied', 'the right Copy did not tell a screen reader');
+    $('a1oBad').click();
+    ok('A1 (wrong sample)', $('a1oBad').textContent.trim() === 'Copy', 'the wrong Copy now changes, so it no longer shows the defect');
+
+    /* A1: the end of a long flow */
+    $('a1dGoodPay').click();
+    ok('A1', /Paid/.test($('a1dGood').textContent) && /Track order/.test($('a1dGood').textContent),
+       'the right checkout does not end on a completion state with a next step');
+    $('a1dBadPay').click();
+    ok('A1 (wrong sample)', !/Paid/.test($('a1dBad').textContent), 'the wrong checkout now confirms, so it no longer shows the defect');
+
+    /* B5: where the primary action sits inside the sheet */
+    function at(id) {
+      var d = $(id), b = d.querySelector('.btn.primary'), r = d.getBoundingClientRect(), q = b.getBoundingClientRect();
+      return (q.top + q.height / 2 - r.top) / r.height;
+    }
+    ok('B5', at('b5Good') > 2 / 3, 'the right sheet\'s primary action is not in its bottom third');
+    ok('B5 (wrong sample)', at('b5Bad') < 1 / 3, 'the wrong sheet\'s primary action left the top third, so it no longer shows the defect');
+    ok('B5 (wrong sample)', $('b5Bad').getAttribute('data-layout-check') === 'skip', 'the wrong sample is not opted out of layout-audit.js');
+
+    /* D1: a written direction */
+    ok('D1', $('d1Good').querySelectorAll('.d1refs li').length >= 3 && $('d1Good').querySelectorAll('.d1avoid li').length >= 1,
+       'the right direction lost its references or what to avoid');
+    ok('D1 (wrong sample)', !$('d1Bad').querySelector('li'), 'the wrong sample now lists references, so it no longer shows the defect');
+
+    /* D6 tells: the same tests layout-audit.js runs */
+    var GREET = /^(welcome( back)?|good (morning|afternoon|evening)|hi|hello|hey)\b[\s,!]/i, SPARK = String.fromCharCode(0x2728);
+    ok('D6', !GREET.test($('tGood').querySelector('h3').textContent.trim() + ' ') && $('tGood').textContent.indexOf(SPARK) < 0,
+       'the right dashboard opens on a greeting or carries a sparkle');
+    ok('D6 (wrong sample)', GREET.test($('tBad').querySelector('h3').textContent.trim() + ' ') && $('tBad').textContent.indexOf(SPARK) > -1,
+       'the wrong dashboard lost its greeting or sparkle, so it no longer shows the defect');
+
+    /* M7: a drag past the start edge */
+    function pull(id) {
+      var el = $(id), tr = el.firstElementChild, r = el.getBoundingClientRect(), x = r.left + 40, y = r.top + r.height / 2;
+      var o = function (dx) { return { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x + dx, clientY: y, buttons: 1 }; };
+      var b0 = tr.getBoundingClientRect().left;
+      el.dispatchEvent(new PointerEvent('pointerdown', o(0)));
+      el.dispatchEvent(new PointerEvent('pointermove', o(120)));
+      var moved = tr.getBoundingClientRect().left - b0;
+      el.dispatchEvent(new PointerEvent('pointerup', o(120)));
+      return moved;
+    }
+    var g = pull('m7Good');
+    ok('M7', g > 20 && g < 80, 'the right rail moved ' + Math.round(g) + 'px for a 120px pull past its edge; it should give about a third');
+    ok('M7 (wrong sample)', Math.abs(pull('m7Bad')) < 2, 'the wrong rail now gives at the edge, so it no longer shows the defect');
+    ok('M7 (wrong sample)', $('m7Bad').closest('[data-motion-check="skip"]'), 'the wrong sample is not opted out of motion-check.js');
   })();
 
   if (!problems.length) {

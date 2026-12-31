@@ -3,7 +3,9 @@
    Includes COVERED: a fixed or sticky rail sitting on the content it should leave room for; AMOUNT WRAP:
    an amount broken over lines (Y5); LONG LINE: prose past 80 characters a line (Y1); BAR COVERS: a bottom
    bar still over the last row when scrolled to the end (L8); RADIUS: a rounded child in its rounded
-   parent's corner whose radius is not the outer radius minus the inset (D6).
+   parent's corner whose radius is not the outer radius minus the inset (D6); GREETING and SPARKLE: a greeting
+   banner or an AI sparkle in the interface (D6 tells); REACH: a dialog's primary action out of thumb reach
+   on a phone (B5).
    Advisory, never a failure: TRACKING, text at 32px or more with letter-spacing normal or above 0
    (Appendix Q, Y1). It cannot be a failure because CSS cannot tell whether the face has an
    optical-size axis that tightens it by itself. */
@@ -770,6 +772,61 @@
     note('TRACKING', el, JSON.stringify(own.slice(0, 24)) + ' at ' + Math.round(size) + 'px with letter-spacing ' + s.letterSpacing +
       ' - display sizes tighten about -0.01 to -0.03em, unless the face has an optical-size axis that does it itself', advisory);
   });
+
+  /* 20. a working screen opens on its work, not a greeting (rule D6, Appendix C). "Welcome back, Emma"
+     with a wave across the top of a dashboard takes the most valuable space on the screen and says
+     nothing the person needs; it is the first thing generated dashboards draw. A heading or banner
+     whose text opens with a greeting fails. A sign-in or onboarding page is where a greeting belongs:
+     opt it out with data-layout-check="skip". */
+  (function () {
+    var GREET = /^(welcome( back)?|good (morning|afternoon|evening)|hi|hello|hey)\b[\s,!]/i, seen = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('h1, h2, h3, [role="heading"], [class*="banner"], [class*="welcome"], [class*="greeting"]'), function (el) {
+      if (seen >= 3 || el.closest(SKIP) || !shown(el)) { return; }
+      var t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length > 80 || !GREET.test(t + ' ')) { return; }
+      if (Array.prototype.some.call(el.querySelectorAll('h1, h2, h3, [role="heading"], [class*="banner"], [class*="welcome"], [class*="greeting"]'), function (h) { return GREET.test(h.textContent.trim() + ' '); })) { return; }
+      seen++;
+      note('GREETING', el, JSON.stringify(t.slice(0, 40)) + ' opens the screen - start with the work (the numbers, the list, the next action); a greeting is a generated-UI tell');
+    });
+  })();
+
+  /* 21. no "AI" decoration (rule D6, Appendix C): a sparkle glyph or an "AI-powered" badge in the
+     interface is decoration presenting itself as information. Prose about AI (a paragraph, an
+     article, a quote) is content, not chrome, and is not judged. Opt out with data-layout-check="skip". */
+  (function () {
+    var SPARKLE = String.fromCharCode(0x2728), AIWORDS = /\bAI[- ]powered\b|\bpowered by AI\b/i, found = 0;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode()) && found < 3) {
+      var el = n.parentElement, v = n.nodeValue;
+      if (!el || (v.indexOf(SPARKLE) < 0 && !AIWORDS.test(v))) { continue; }
+      if (el.closest(SKIP + ', p, article, blockquote, code, pre, li, td') || !shown(el)) { continue; }
+      found++;
+      note('SPARKLE', el, JSON.stringify(v.trim().slice(0, 30)) + ' - an AI sparkle or "AI-powered" badge in the interface is decoration; say what the feature does, or nothing');
+    }
+  })();
+
+  /* 22. on a phone, a sheet's or dialog's primary action is within thumb reach (rule B5). A thumb holding
+     a phone reaches the lower part of the screen; a Confirm in the top corner of a full-height sheet
+     makes every confirmation a regrip. At 480px or narrower, in an open dialog or sheet at least 45% of
+     the window tall, a primary button whose centre sits in the sheet's top third fails. The primary button: type=submit,
+     data-primary, or a class naming primary or cta. Opt out with data-layout-check="skip". */
+  (function () {
+    if (innerWidth > 480) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"], [data-sheet]'), function (d) {
+      if (d.closest(SKIP) || !shown(d)) { return; }
+      var prim = Array.prototype.filter.call(d.querySelectorAll('button, [role="button"], input[type="submit"], a'), function (b) {
+        return shown(b) && !b.closest(SKIP) && (b.type === 'submit' || b.hasAttribute('data-primary') || /(^|[\s_-])(primary|cta)([\s_-]|$)/i.test(b.getAttribute('class') || ''));
+      })[0];
+      if (!prim) { return; }
+      /* measured inside the sheet, so it holds wherever the sheet is drawn; a short dialog is in reach whatever its layout */
+      var box = d.getBoundingClientRect(), r = prim.getBoundingClientRect(), at = (r.top + r.height / 2 - box.top) / box.height;
+      if (box.height >= innerHeight * 0.45 && at < 1 / 3) {
+        note('REACH', prim, JSON.stringify(prim.textContent.trim().slice(0, 24)) + ' sits ' + Math.round(at * 100) +
+          '% of the way down a tall sheet - on a phone put the primary action at the bottom, within thumb reach');
+      }
+    });
+  })();
+
 
   advisory.forEach(function (a) { console.log('  advisory: ' + a); });
   return problems.length ? problems.concat(advisory) : ['clean'].concat(advisory);

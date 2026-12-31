@@ -4,6 +4,18 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (gaps from six UI and motion reels)
+- **A5: an action answers within 100ms and resolves or shows progress within 400ms** (the Doherty threshold). Past about 400ms people press again. Slower network work updates optimistically and rolls back if refused. `toast-check` presses each control marked `data-kz-press-test` and fails one where nothing changes within 400ms (`SLOW`).
+- **B5: the next action sits where the hand already is** (Fitts: distance as well as size). On a phone a sheet's primary action goes at the bottom, in thumb reach. `layout-audit` fails, at 480px or narrower, a tall dialog's or sheet's primary button in its top third (`REACH`), measured inside the sheet so it holds wherever the sheet is drawn.
+- **M7: a drag that reaches an edge gives, then springs back.** A hand-built carousel, sheet or swipe list follows about a third of the pull past its end, then springs back with `--ease-spring`. `motion-check` drags each surface marked `data-drag` past its start and fails one that does not move (`DEADSTOP`); it is the only part of `motion-check` that touches the page, and only marked surfaces.
+- **A1: the outcome goes where the eye already is,** and **a long flow ends on a state that says it is done.** Copy becomes Copied, Approve becomes Approved with Undo; a toast only for results off-screen. A checkout, deploy or onboarding ends on what was done and what next. `toast-check` reports a control whose outcome went only to a toast (`NOSTATE`); the finished flow has a sample and a ledger question, no automatic code.
+- **D1: with no design system, set a direction first:** three to five references, one or two to avoid, the principles they share, turned into tokens before the first component. The first-call card (kz-askcard and its hook) gains a third line on a project with no design system. No check can judge taste; the ledger asks for the written direction.
+- **Two generated-UI tells (D6, Appendix C):** a greeting across the top of a working screen ("Welcome back, Emma" with a wave) and an AI sparkle or "AI-powered" badge. `layout-audit` reports them as `GREETING` and `SPARKLE`.
+- Seven wrong/right pairs on the reference page (`a5-answer`, `a1-outcome`, `a1-done`, `b5-reach`, `d1-direction`, `d6-tells`, `m7-edge`), asserted in `rules-check.js`. 102 rules (64 UI, 7 motion); the ledger writes 190 questions. `kz-flashrule` carries A5, B5, M7 and the A1 and D6 additions; the feedback, layout, overlay and motion packs carry the new rules; hero GIF, banner and social image redrawn with the count.
+
+### Fixed
+- The reference page's meta description said 57 UI rules; it says 64 now.
+
 ### Added (lessons from 32 UI and motion reels)
 Thirty-two short UI and motion reels were watched, transcribed and set against the rules. Eight gaps came out of it; each was proven on a wrong and a right page before it was kept, and only what agents get wrong by default became a check. H1 below is the first. Dropped on the way: rolling digits, a pure-black ban, decoy pricing, icon stroke matched to text weight.
 - **L4: a raised surface differs from what it sits on, in both themes.** A card lifted by a shadow alone and painted its ground's colour vanishes in a dark theme, where the shadow cannot be seen. `contrast-check` reports it per theme (`FLATDARK`); a ring with no blur counts as an edge, a gradient in the way is `UNKNOWN`.

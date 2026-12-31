@@ -31,6 +31,7 @@ When the work also added one of these, run its check too:
 | H1 | **In a buying flow, nothing that costs money is chosen for the user, and refusing is as easy as accepting.** On a checkout, a pricing page, a subscription and a consent prompt, an add-on, insurance, a donation or an upgrade starts unticked, and the total grows only when the person adds it. A ticked extra they never chose is a charge they find on the statement, and the refund, the chargeback and the lost customer follow it. A consent choice offers accepting and refusing as equals: the same size and weight, side by side, the same number of steps. "Reject all" sits beside "Accept all"; a refusal moved behind "Manage options", a screen and a dozen switches away, is consent nobody gave, and in the EU it is a legal exposure as well. Outside a buying flow this rule says nothing. `form-check.js` fails a checkbox or switch ticked on load whose label or row carries a price (`PRETICK`), and reports an Accept, Allow or Agree control with no Reject or Decline of comparable size beside it as an advisory (`UNEVEN`), since how equal two controls look is judged by eye. |
 | N3 | **When there are more destinations than slots, the user picks which ones and in what order.** (brief) |
 | N5 | **The mark showing where you are belongs to the thing it marks.** (brief) |
+| B5 | **The next action sits where the hand already is.** (brief) |
 
 A row marked (brief) is the rule's first sentence only; the full rule is in [ui-rules.md](../rules/ui-rules.md).
 
