@@ -39,9 +39,9 @@ jobs:
           for w in 1280 375; do
             python skills/kz-uicheck/scripts/run-checks.py docs/reference/ui-rules-visual.html --width $w
           done
-      - name: The snippets and the landing page are clean (1280 and 375, both themes)
+      - name: The snippets, the motion specimen and the landing page are clean (1280 and 375, both themes)
         run: |
-          for f in skills/kz-uiuxrule/snippets/*.html docs/index.html; do
+          for f in skills/kz-uiuxrule/snippets/*.html skills/kz-animate/snippets/*.html docs/index.html; do
             for w in 1280 375; do python skills/kz-uicheck/scripts/run-checks.py "$f" --width $w; done
           done
       - name: kz-reflect self-check

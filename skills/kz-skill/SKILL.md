@@ -1,12 +1,12 @@
 ---
 name: kz-skill
-description: "Router for the kz skillset, and home of its speed contract (size the change first, read and check only what it touches) - the fast lane for a single small job (kz-fastfix), a one-page check of the most critical rules (kz-flashrule), running a whole project with a costed multi-agent crew (kz-crew021), engineering rules for any code work (kz-engrules), building and reviewing interfaces against a stack-neutral rule corpus (kz-uiuxrule), the motion rules alone (kz-motionrule), the diagram rules alone (kz-diagramrule), runnable browser checks that measure rather than judge (kz-uicheck), the one-card rule for asking a user anything (kz-askcard), the wording a script cannot measure (kz-judge), turning a verified correction into a proposed rule or check (kz-reflect), and repairing one stubborn defect in a critic/fixer/gate loop (kz-loopfix). Use when a request spans more than one of those, or when it is unclear which applies. Triggers on \"/kz-skill\", \"kz skill\", \"kz skillset\"."
+description: "Router for the kz skillset, and home of its speed contract (size the change first, read and check only what it touches) - the fast lane for a single small job (kz-fastfix), a one-page check of the most critical rules (kz-flashrule), running a whole project with a costed multi-agent crew (kz-crew021), engineering rules for any code work (kz-engrules), building and reviewing interfaces against a stack-neutral rule corpus (kz-uiuxrule), the motion rules alone (kz-motionrule), motion design from studied patterns (kz-animate), the diagram rules alone (kz-diagramrule), browser checks that measure rather than judge (kz-uicheck), the one-card rule for asking a user anything (kz-askcard), the wording a script cannot measure (kz-judge), turning a verified correction into a proposed rule or check (kz-reflect), and repairing one stubborn defect in a critic/fixer/gate loop (kz-loopfix). Use when a request spans more than one, or it is unclear which applies. Triggers on \"/kz-skill\", \"kz skill\", \"kz skillset\"."
 license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 ---
 
 # kz-skill
 
-Thirteen skills, one entry point. This file picks; the named skill does the work. Read only
+Fourteen skills, one entry point. This file picks; the named skill does the work. Read only
 the one you need. Each can be called directly (`/kz-uiuxrule`, `/kz-crew021`, ...); come here
 when a request spans more than one or its lane is not obvious. A skill nested inside another
 is not a command: its parent reads it.
@@ -20,6 +20,7 @@ is not a command: its parent reads it.
 | `../kz-crew021/` | A whole project, idea to maintenance: phases, scope relay, PoC spike, contract-first parallel build, dispatch gates, budget, retro |
 | `../kz-uiuxrule/` | Creating, changing, reviewing or standardising UI beyond one element - 64 UI rules, 7 motion, 21 chart, 10 diagram, 16 principles, four modes |
 | `../kz-motionrule/` | Only motion: an animation, a transition, an easing curve, a press or hover effect, an entrance, a drag edge. The seven M rules and the motion check |
+| `../kz-animate/` | Designing how something moves: presses, status buttons, AI thinking and loading states, type reveals, masks, drags, promo video. A catalog of patterns from studied motion reels, the craft, and a live specimen of twelve, checked |
 | `../kz-diagramrule/` | Only a diagram: architecture, flowchart, sequence, state machine, data model, swimlane. The ten G rules and the diagram check |
 | `../kz-uicheck/` | Measuring UI: fourteen paste-in console checks (layout, tables, typing, popovers, contrast, modals, focus, forms, motion, diagrams, toasts, explainers, figures that must agree, what a colour means), on any page |
 | `../kz-judge/` | After `kz-uicheck`: the wording rules a script cannot measure, judged by word lists that need no install, or a local Laya model where it passes calibration, at no cost to the agent's tokens |
@@ -122,6 +123,7 @@ kz-engrules      the floor: applies to every task, UI or not
   kz-flashrule   the core twenty rules, one page; packs/LOOKUP.md routes the rest
   kz-uiuxrule    adds the interface rules on top of it
     kz-motionrule  its motion rules alone, for work that only moves
+    kz-animate     designing motion: which pattern, how it feels built, what the reels get wrong
     kz-diagramrule its diagram rules alone, for work that is only a diagram
     kz-uicheck   the instruments its V rules tell you to run
 kz-judge         the wording judgements a script cannot make
@@ -139,6 +141,8 @@ kz-crew021       the workflow that dispatches the rest across a crew (the large 
 - **A quick rule check of finished work** -> `kz-flashrule`. A failing line opens the full rule.
 - **Project work** -> `kz-crew021`. It calls `kz-uiuxrule` for UI it ships and `kz-loopfix`
   for a defect that came back.
+- **Designing how something moves** (a set of presses, a loader or thinking state, a reveal, a promo
+  animation) -> `kz-animate`; checking motion against the rules -> `kz-motionrule`.
 - **UI only, no project scaffolding** -> `kz-uiuxrule`. Its child
   `../kz-uiuxrule/skills/ui-glance/` is the one-read screenshot pass, read through its parent;
   `kz-uicheck` measures.

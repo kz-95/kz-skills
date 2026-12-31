@@ -19,6 +19,7 @@ only a review of a whole page's motion reads the file in full.
 | Only motion: an animation, a transition, a press or hover effect, an entrance, an easing curve | **This skill** |
 | A component or screen that also moves (a modal, a drawer, a table with a toast) | `../kz-uiuxrule/` - its INDEX routes the motion part here as well |
 | A screenshot to glance at | `../kz-uiuxrule/` mode 0 - a still picture shows no motion |
+| Designing how something should move: which press, loader or reveal, and how it feels built | `../kz-animate/` - patterns from studied reels and a checked specimen; it defers to these rules |
 
 ## What to do
 

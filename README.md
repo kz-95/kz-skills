@@ -4,7 +4,7 @@
 
 <a href="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html"><img src="docs/assets/hero.gif" alt="kz-skills, set as a poster headline on a blue panel: UI rules for AI coding agents, each with a browser check that measures it. Tables, rule T1: a bare text box under each column, table-check.js reports BOX (3 of 3 column filters are a bare text box), the filters become buttons with an open value panel, and the check reports no failures. Contrast, rule Y2, dark theme: a card label at 1.05:1, contrast-check.js reports LOW in dark, the label takes the dark-theme token at 7.84:1, and the check is clean in both themes. Charts, rule C5: a focused donut wedge ringed by its bounding box, layout-audit.js reports FOCUS BOX, the ring follows the wedge and shows its value, and the audit is clean. Diagrams, rule G6: the WRITE label sits on its line, diagram-check.js reports LABEL ON LINE, the label moves beside the line, and the check is clean. Closing card: 102 rules. 14 checks. Any stack. npx skills add kz-95/kz-skills." width="100%"></a>
 
-102 rules (64 UI, 7 motion, 21 chart, 10 diagram) and 16 principles, in thirteen skills, with fourteen browser checks.
+102 rules (64 UI, 7 motion, 21 chart, 10 diagram) and 16 principles, in fourteen skills, with fourteen browser checks.
 A 2 KB lookup sends each type of work to one short generated pack: the rules it needs, a snippet to start from and the exact checks to run.
 Stack-neutral and style-neutral: they work with any framework and any look.
 Plain Markdown, so any agent that reads files can use them.
@@ -26,7 +26,7 @@ In Claude Code, as a plugin:
 ```
 
 From a terminal, the same two steps are `claude plugin marketplace add kz-95/kz-skills` and `claude plugin install kz-skills@kz-skills`.
-The plugin installs and enables all thirteen skills.
+The plugin installs and enables all fourteen skills.
 Then `/kz-flashrule` for everyday UI building, `/kz-uiuxrule` for reviews and audits, or `/kz-skill` if you are not sure which one.
 
 Optional, in Claude Code: the kz hooks make the agent run a check on every UI file it changed before it stops, and refuse a commit message with an AI trailer or an em dash.
@@ -78,7 +78,7 @@ The checks are `.js` files you paste into a browser console, so they need no hos
 
 [Live reference](https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html) | [All 102 rules](docs/rule-index.md) | [For agents: llms.txt](llms.txt) | [Changelog](CHANGELOG.md)
 
-**On this page:** [Ask in plain words](#ask-your-agent-in-plain-words) | [Why](#why-this-exists) | [What it covers](#what-it-covers) | [How it compares](#how-it-compares) | [Measured](#measured-speed-tokens-and-quality) | [The skills](#the-thirteen-skills) | [What loads when](#what-loads-when) | [Most missed](#the-rules-most-often-missed) | [FAQ](#faq) | [Contributing](#contributing) | [License](#license)
+**On this page:** [Ask in plain words](#ask-your-agent-in-plain-words) | [Why](#why-this-exists) | [What it covers](#what-it-covers) | [How it compares](#how-it-compares) | [Measured](#measured-speed-tokens-and-quality) | [The skills](#the-fourteen-skills) | [What loads when](#what-loads-when) | [Most missed](#the-rules-most-often-missed) | [FAQ](#faq) | [Contributing](#contributing) | [License](#license)
 
 ---
 
@@ -218,13 +218,14 @@ To run it again, before and after a change of your own: [`scripts/bench/README.m
 
 ---
 
-## The thirteen skills
+## The fourteen skills
 
 Each skill, and when to reach for it:
 
 - **[`kz-skill`](skills/kz-skill/SKILL.md)**: A request spans several of these, or it is unclear which applies. The router, and the home of the speed contract: size the change first, then read and check only what it touches.
 - **[`kz-uiuxrule`](skills/kz-uiuxrule/SKILL.md)**: Reviews, audits, larger UI work and "make it production": the rules, in four modes (adopt, review, build, loop). Everyday building starts from `kz-flashrule` instead.
 - **[`kz-motionrule`](skills/kz-motionrule/SKILL.md)**: Work that only moves - an animation, a transition, a press effect: the seven motion rules and their check, without the rest of the corpus.
+- **[`kz-animate`](skills/kz-animate/SKILL.md)**: Designing how something moves - presses, status buttons, AI thinking states, type reveals, promo video: the patterns from studied motion reels sorted by what they tell the user, the craft that makes motion feel built, and a live specimen of twelve patterns that passes every check.
 - **[`kz-diagramrule`](skills/kz-diagramrule/SKILL.md)**: Only a diagram: boxes, lines and labels - the ten diagram rules and their check, without the rest of the corpus.
 - **[`kz-uicheck`](skills/kz-uicheck/SKILL.md)**: Before calling UI work done: fourteen paste-in browser checks that measure instead of judge, pointed at the screen the work is on.
 - **[`kz-engrules`](skills/kz-engrules/SKILL.md)**: Any code task at all: the engineering floor everything else sits on, including how branches, commits and merges are done (rules 33-33c).
@@ -242,7 +243,7 @@ Plus [`ui-glance`](skills/kz-uiuxrule/skills/ui-glance/SKILL.md), a child of `kz
 
 ## What loads when
 
-At startup the agent sees only each skill's name and one-line description; files load only when a request matches, so the cost of having all thirteen installed is a few lines of context.
+At startup the agent sees only each skill's name and one-line description; files load only when a request matches, so the cost of having all fourteen installed is a few lines of context.
 Every request is sized first (the speed contract in [`kz-skill`](skills/kz-skill/SKILL.md), engineering rule 29e).
 The first kz call in a session asks one card with two lines: the type of work, from the rows of [`packs/LOOKUP.md`](skills/kz-uiuxrule/packs/LOOKUP.md) with the one your words match marked recommended, and the size (trivial, component or project).
 Later calls reuse the answer.
@@ -259,6 +260,7 @@ A one-line edit goes to `kz-fastfix`, a component reads LOOKUP and the one pack 
 | "Explain these icon buttons" | `packs/LOOKUP.md`, then the `explain` pack (B1-B4, M6 and `snippets/tooltip.html`), then `explain-check.js` |
 | "The filter dropdown won't close on mobile" | `kz-fastfix` SKILL.md and the `N2` line of `kz-flashrule`, then `popover-check.js` once |
 | "Add a hover animation to the cards" | `kz-motionrule` SKILL.md, `motion-rules.md`, then `motion-check.js` |
+| "Design the loading state for the AI answer" | `kz-animate` SKILL.md, its catalog, then `snippets/specimen.html` cell 05 |
 | "Draw our checkout flow" | `kz-diagramrule` SKILL.md, `diagram-rules.md`, then `diagram-check.js` at a wide width and at 375px |
 | "Review this signup form" | `kz-uiuxrule` SKILL.md (review mode), then the `form` pack (F1-F9 and the form appendix), then `form-check.js` and `typing-check.js` |
 | "Is this chart right?" | `kz-uiuxrule` SKILL.md (review mode), then the `chart` pack (the core C rules in full, the rest one line each), `chart-rules.md` only for the appendix of that chart, then `table-check.js` and `layout-audit.js` |
@@ -346,7 +348,7 @@ The skills are Markdown and the hook scripts read a plain JSON payload, but the 
 <summary>Where everything lives</summary>
 
 ```text
-skills/                          the thirteen skills, each a direct child of skills/
+skills/                          the fourteen skills, each a direct child of skills/
   kz-skill/                      the router: which skill fits the request
   kz-uiuxrule/                   the UI rules, in four modes (adopt, review, build, loop)
     packs/LOOKUP.md              task words to one pack and its checks: the first read
@@ -363,6 +365,7 @@ skills/                          the thirteen skills, each a direct child of ski
     snippets/tooltip.html        icon buttons that explain themselves on every device
     skills/ui-glance/            a screenshot reviewed in one pass
   kz-motionrule/                 lane: motion-rules.md and motion-check.js only
+  kz-animate/                    motion design: catalog of studied patterns, craft, a checked specimen
   kz-diagramrule/                lane: diagram-rules.md and diagram-check.js only
   kz-uicheck/                    the browser checks
     checks/layout-audit.js       overflow, clipping, focus boxes, undefined tokens, nested corners

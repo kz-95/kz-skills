@@ -1,6 +1,6 @@
 # How the skills fit together
 
-Thirteen skills and one child. Each can be called on its own. `kz-skill` is the entry point for when a request spans several, or when it is not obvious which applies.
+Fourteen skills and one child. Each can be called on its own. `kz-skill` is the entry point for when a request spans several, or when it is not obvious which applies.
 
 ```
 kz-engrules      the floor: applies to every task, UI or not
@@ -8,6 +8,7 @@ kz-engrules      the floor: applies to every task, UI or not
   kz-flashrule   the core twenty rules, one page; packs/LOOKUP.md routes the rest
   kz-uiuxrule    adds the interface rules on top of it
     kz-motionrule  its motion rules alone, for work that only moves
+    kz-animate     designing motion from studied patterns, with a checked specimen
     kz-diagramrule its diagram rules alone, for work that is only a diagram
     kz-uicheck   the instruments its verification rules tell you to run
 kz-askcard       how any of them asks the user something
@@ -41,6 +42,7 @@ What each lane costs and buys, measured on two models, is in [`benchmark.md`](be
 | Review or audit a screen, "make it production", a release | `kz-uiuxrule` | The rules, in four modes, and the full check suite where the work is large |
 | "Look at this screenshot and tell me what is wrong" | `ui-glance` (child of `kz-uiuxrule`) | One read, one pass, three to six findings |
 | An animation, a transition, a press effect, nothing else | `kz-motionrule` | The seven motion rules and their check, without the rest of the corpus |
+| Designing how something moves: presses, a thinking state, a reveal, promo video | `kz-animate` | Patterns from studied motion reels sorted by what they tell the user, the craft, and a live specimen of twelve, checked |
 | An architecture diagram, a flowchart, a sequence, a state machine, nothing else | `kz-diagramrule` | The ten diagram rules and their check, without the rest of the corpus |
 | "Is this UI done?" | `kz-uicheck` | Twelve checks that measure layout, tables, typing, forms, motion, diagrams, toasts and explainers instead of judging them, on the screen the work is on |
 | A whole project, idea to maintenance | `kz-crew021` | Phases, scope relay, a proof of concept before any fan-out, a budget |
