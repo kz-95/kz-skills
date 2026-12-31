@@ -62,7 +62,7 @@ done until `ledger.py status` prints `complete`. Two rules are never scoped out 
 **A UI task is not closed until its checks have run** (`../kz-uicheck/`: the checks for what
 it touched, the full set at the phase gate). How `kz-uiuxrule`'s modes map onto the
 phases (build = mode 3, CR = mode 2, preview = `ui-glance`, a Must at Production = mode 4,
-kickoff with existing rules = mode 1), the check list, Appendix Z (read before the first UI
+kickoff with existing rules = mode 1, a motion task = `kz-animate` then mode 3), the check list, Appendix Z (read before the first UI
 task) and `V3`/`N4`: `references/08-ui.md`.
 
 **Every brief for UI work carries the block in `../kz-skill/SKILL.md` ("Delegating to

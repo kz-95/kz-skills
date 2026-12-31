@@ -8,7 +8,8 @@ license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 
 How something should move, and why.
 `kz-motionrule` says what motion must never do (M1-M7); `kz-uicheck` measures it; this skill is the design side: which pattern fits, how to make it feel built, and what the popular versions get wrong.
-It comes from motion reels studied one by one: what each pattern tells the user, and where the reel's version breaks a rule.
+It comes from the motion videos studied one by one: what each pattern tells the user, and where the video's version breaks a rule.
+The sources, and where each went, are listed at the end of `references/catalog.md`.
 
 The speed contract holds (`../kz-skill/SKILL.md`).
 One transition or one press state is trivial: the `kz-flashrule` M line and `motion-check`, not this file.
@@ -23,6 +24,7 @@ Read on when the work is designing motion: a set of micro-interactions, a loadin
 | Checking existing motion against the rules | `../kz-motionrule/` and `motion-check` |
 | One transition, one curve, one press state | `../kz-fastfix/` with the `kz-flashrule` M line |
 | A screen that also moves | `../kz-uiuxrule/`; come here for the moving part |
+| A crew run whose tasks move (`kz-crew021`) | Each motion task is designed here and built as a `kz-uiuxrule` mode 3 task; CR checks the guardrails below |
 
 ## How to design a motion
 

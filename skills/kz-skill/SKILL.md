@@ -98,6 +98,8 @@ Check with kz-uicheck: python kz-uicheck/scripts/run-checks.py <page> --checks <
 --width 375, on the screen the work is on (--hash/--storage/--tap/--wait). Paste what it
 printed. A scratch probe outside the project is fine to reach a state no check can.
 Project size: keep the rule ledger (kz-uiuxrule/scripts/ledger.py) and report its status.
+Motion design (presses, loaders, reveals): also read kz-animate/SKILL.md and build from its
+specimen; run motion-check.
 ```
 
 **Money, totals and anything that must add up get a reviewer that did not build it.** It

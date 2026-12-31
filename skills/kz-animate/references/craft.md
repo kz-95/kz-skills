@@ -56,11 +56,13 @@ These held while building ten hook and outro styles for kz-skills in Remotion wi
 
 - **The specimen sheet**: one constant, many variations, numbered and labelled on a grid, a seamless loop of about twelve seconds.
   Four of the studied reels use it; the constant makes the variations readable at a glance.
-- **Before and after**, side by side, with one line naming the change.
+- **Before and after with the measurement on screen**: one rule per scene, the number changing as the fix lands, wrong in red and fix in green, the fixing line of code shown (the two "UX Engine" ads, catalog section 7).
 - **A list that fills in** ("1/5 ... 5/5") so the viewer knows how far through they are.
 - **A comment-a-keyword call to action** in the caption ("comment CODE for the source"); posting and replying stay with a person.
 
 ## Before designing: references
+
+From "10 things to feed Claude that aren't prompts" (Leo Hartman).
 
 With no design system to follow, ask for three to five references and one or two to avoid, write down the principles they share in a sentence each, and turn them into tokens before the first frame (D1).
 Motion copied from one reference looks copied; motion built from the principles several share looks designed.

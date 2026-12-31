@@ -83,6 +83,26 @@ Never interface text (a label, a number, a button), where a style that is notice
 Squash and stretch, Anticipation, Staging, Follow-through, Slow in and slow out, Arcs, Secondary action, Timing, Exaggeration, Solid drawing, Staggering, Origin awareness, Rubber banding, Interruptible motion, Frequency of use, Doherty threshold, Fitts's law, Hick's law, Von Restorff effect, Peak-end rule.
 Each one, as it applies to an interface, is in `craft.md`.
 
+## 7. Promo video: two "UX Engine 2.3" ads (designmotionhq)
+
+Two vertical ads, "White Space" and "Mobile Layout", each walking through five rules as before and after phone screens and ending on a call to action ("Comment ENGINE", "link in bio").
+Their rules are in `kz-uiuxrule` (Y1 line length, F10 keyboards, Y5 amounts, L8 bars); their way of showing a rule is a motion pattern of its own:
+
+| Pattern | What it does | Where kz uses it |
+|---|---|---|
+| One rule per scene | Each scene is one defect and its fix, nothing else | The kz-videos part: headline, wrong, proof, fix, right |
+| The measurement on screen | The number changes as the fix lands ("empty 8%" to "41%", "112 chars per line" to "66", "gap 4" to "16") | The check's real output line in the console, then "clean" |
+| Wrong in red, fix in green | One colour each, the same in every scene | The wrong and right badges and stage borders |
+| The code that fixes it | The line of CSS or HTML shown as the fix lands | The FIX beat |
+| One screen, fixed in order | A single real dashboard at 375px fixed five times, so the viewer follows one thing | The phone-375 video |
+| A typed command, then the call to action | The tool's command typed on screen; a comment keyword or a link | The outros' typed install line |
+
+## Where the other videos went
+
+- **"Unslop" an AI dashboard (Leo Hartman)** is about design, not motion: its before screen gave `kz-uiuxrule` two generated-UI tells (the greeting banner and the AI sparkle, D6) and the spacing and navigation points already in L2, L3 and L8.
+- **"10 things to feed Claude that aren't prompts" (Leo Hartman)** is the references step before designing: `craft.md`, last section, and D1.
+- **The thirty-two UI and motion reels studied for #32** fed the motion appendix this skill cites: morph, don't swap (both labels stacked, so the width holds), and a spring only for a style that chose bounce.
+
 ## The format these reels share
 
 Four of the reels are specimen sheets: one thing held constant (a button, a word, a wait), many variations, a numbered and labelled grid, one accent on a quiet ground, and a seamless loop of about twelve seconds.
