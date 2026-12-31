@@ -26,3 +26,23 @@ jobs:
           for f in skills/kz-uicheck/checks/*.js docs/reference/*.js; do node --check "$f"; done
           node --check skills/kz-askcard/hooks/ui-rule-purpose.mjs
           for f in skills/kz-skill/hooks/*.mjs skills/kz-uicheck/scripts/*.mjs; do node --check "$f"; done
+      # The checks run, not just parse: a check that throws, or a wrong sample that quietly stops
+      # failing, fails the pull request. ubuntu-latest ships Google Chrome, which run-checks.py finds.
+      - name: Every wrong sample still fails, every right one passes (rules-check, state-check)
+        run: |
+          for w in 1400 375; do
+            python skills/kz-uicheck/scripts/run-checks.py docs/reference/ui-rules-visual.html \
+              --checks docs/reference/rules-check.js,docs/reference/state-check.js --width $w --scheme light
+          done
+      - name: The reference page is clean under all fourteen checks (1280 and 375, both themes)
+        run: |
+          for w in 1280 375; do
+            python skills/kz-uicheck/scripts/run-checks.py docs/reference/ui-rules-visual.html --width $w
+          done
+      - name: The snippets and the landing page are clean (1280 and 375, both themes)
+        run: |
+          for f in skills/kz-uiuxrule/snippets/*.html docs/index.html; do
+            for w in 1280 375; do python skills/kz-uicheck/scripts/run-checks.py "$f" --width $w; done
+          done
+      - name: kz-reflect self-check
+        run: cd "$RUNNER_TEMP" && python "$GITHUB_WORKSPACE/skills/kz-reflect/scripts/reflect.py" selfcheck

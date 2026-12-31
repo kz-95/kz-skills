@@ -6,15 +6,15 @@ Two rows match: read both packs. None matches: `../rules/INDEX.md`.
 
 | Words in the task | Pack | Checks |
 |---|---|---|
-| toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm | [feedback](feedback.md) | toast-check, modal-check |
-| tooltip, icon button, [?], hint, help, explainer, hover, halo | [explain](explain.md) | explain-check |
+| toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm, copy, copied, like, follow, approve, bookmark, skeleton, empty state | [feedback](feedback.md) | toast-check, modal-check |
+| tooltip, icon button, [?], hint, help, explainer, hover, halo, toolbar, action row, icon, badge | [explain](explain.md) | explain-check |
 | table, list, grid, rows, column, filter, sort, search, pagination, total, balance, budget, split, money | [table](table.md) | table-check, popover-check, agree-check |
 | chart, graph, plot, legend, axis, series, KPI, dashboard, data viz | [chart](chart.md) | table-check, layout-audit |
-| form, field, input, validation, required, submit, draft, wizard, amount, typing, checkout, payment, pricing, subscription | [form](form.md) | form-check, typing-check |
-| modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link, cookie banner, consent | [overlay](overlay.md) | modal-check, popover-check, focus-check |
-| layout, spacing, mobile, phone, responsive, breakpoint, card, page, scroll, overflow | [layout](layout.md) | layout-audit |
+| form, field, input, validation, required, submit, draft, wizard, amount, typing, checkout, payment, pricing, subscription, autocomplete, suggestion, suggestions, combobox, date picker, stepper, quantity, upload, login, sign in, sign up | [form](form.md) | form-check, typing-check |
+| modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link, cookie banner, consent, navigation, nav, tab bar, bottom bar, breadcrumbs | [overlay](overlay.md) | modal-check, popover-check, focus-check |
+| layout, spacing, mobile, phone, responsive, breakpoint, card, page, scroll, overflow, screen, section, header, footer, hero, landing, sidebar, onboarding, settings, steps, timeline | [layout](layout.md) | layout-audit |
 | colour, color, dark mode, theme, contrast, token, font, typography, palette, status colour | [theme](theme.md) | contrast-check (both themes), colour-check (both themes) |
-| animation, transition, motion, easing, hover effect, press, reduced motion | [motion](motion.md) | motion-check, focus-check |
+| animation, transition, motion, easing, hover effect, press, reduced motion, drag, swipe, carousel, slider, gesture, pull to refresh, spring | [motion](motion.md) | motion-check, focus-check |
 | diagram, flowchart, architecture, sequence, state machine, swimlane, boxes and arrows | [diagram](diagram.md) | diagram-check |
 
 Command, from this folder (one width, the pack's checks only, never all):

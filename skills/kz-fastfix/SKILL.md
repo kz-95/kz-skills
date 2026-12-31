@@ -16,8 +16,11 @@ that single check file (no browser window: `python ../kz-uicheck/scripts/run-che
 --checks <that one> --width 375 --scheme light`); never run `scripts/run-checks.py` without
 `--checks <that one>`, or all checks; never run checks the change did not touch. Label, text or
 style -> none, or `contrast-check.js` (`--scheme both`) if a colour changed; table or column ->
-`table-check.js`; filter or dropdown -> `popover-check`; form field -> `form-check`; diagram ->
-`diagram-check`; a toast -> `toast-check`; a tooltip or `[?]` -> `explain-check`; layout,
+`table-check.js`; filter or dropdown -> `popover-check`; form field -> `form-check` (a field typed
+into -> `typing-check` at 375px); modal -> `modal-check`; animation, transition, press or drag ->
+`motion-check`; diagram -> `diagram-check`; a toast, or a press that saves or copies ->
+`toast-check`; a tooltip or `[?]` -> `explain-check`; a figure shown twice or a total ->
+`agree-check`; status or accent colours -> `colour-check` both themes; layout,
 spacing, size or a new control -> `layout-audit.js` at 375px; a theme toggle -> `contrast-check`
 both themes, then `layout-audit` at 375px for the toggle. Run it on the screen the change is on
 (`--hash ROUTE`, `--tap "#tab,#open"`, `--wait SELECTOR`): a run that reports WRONG SCREEN

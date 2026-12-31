@@ -18,3 +18,11 @@ The fourteen checks that work on **any** page are in `../../skills/kz-uicheck/ch
 To run them against this page, serve the folder (`python -m http.server` in `docs/`), open
 `reference/ui-rules-visual.html`, and paste each file into the console one at a time, on a settled
 page, at a wide width and at 375px.
+
+Without a browser window, the same runs headless (CI runs exactly these on every pull request):
+
+```bash
+python skills/kz-uicheck/scripts/run-checks.py docs/reference/ui-rules-visual.html \
+  --checks docs/reference/rules-check.js,docs/reference/state-check.js --width 1400 --scheme light
+python skills/kz-uicheck/scripts/run-checks.py docs/reference/ui-rules-visual.html --width 375
+```
