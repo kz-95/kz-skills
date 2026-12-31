@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the answer time in A5, the outcome and the finished flow in A1, the reach in B5, the direction in D1, the greeting and sparkle tells in D6, the edge in M7, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the turned strip in L10, the complete menu in N3, the readouts in V1 and V2, the answer time in A5, the outcome and the finished flow in A1, the reach in B5, the direction in D1, the greeting and sparkle tells in D6, the edge in M7, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
@@ -1589,7 +1589,7 @@
     /* G8: a right diagram that scrolls says so - an edge shadow, and the cue line while (and only while)
        it overflows. g8Good is wider than its card at every width, so this always runs at least once. */
     var overflowed = 0;
-    ['g2Good', 'g3Good', 'g5Good', 'g6Good', 'g7Good', 'g8Good'].forEach(function (id) {
+    ['g2Good', 'g3Good', 'g5Good', 'g6Good', 'g7Good', 'g8Good', 'g9Good'].forEach(function (id) {
       var sc = scroller($(id)), cue = sc && sc.nextElementSibling, over = !!sc && sc.scrollWidth > sc.clientWidth + 1;
       if (!sc) { bad('G8', id + ' has no sideways scroller'); return; }
       var shown = !!cue && cue.getAttribute('data-diagram') === 'cue' && cue.getBoundingClientRect().height > 0;
@@ -1683,6 +1683,70 @@
     ok('M7', g > 20 && g < 80, 'the right rail moved ' + Math.round(g) + 'px for a 120px pull past its edge; it should give about a third');
     ok('M7 (wrong sample)', Math.abs(pull('m7Bad')) < 2, 'the wrong rail now gives at the edge, so it no longer shows the defect');
     ok('M7 (wrong sample)', $('m7Bad').closest('[data-motion-check="skip"]'), 'the wrong sample is not opted out of motion-check.js');
+  })();
+
+  /* ---- L10, N3, V1, V2, G9: a pair for each rule that had none --------------------- */
+  (function () {
+    function texts(el) { return Array.prototype.map.call(el.children, function (c) { return c.textContent; }); }
+    function cut(sp) { return sp.scrollWidth > sp.clientWidth + 1; }
+
+    /* L10: the same strip, turned down the light side, every label whole */
+    var b10 = $('l10Bad'), g10 = $('l10Good');
+    if (!b10 || !g10) { bad('L10', 'the L10 pair is missing'); } else {
+      var page = g10.parentElement.querySelector('.l10page'), cur = g10.querySelector('[aria-current]');
+      ok('L10', texts(g10).join('|') === texts(b10).join('|'), 'the turned strip does not hold the same items in the same order as the squeezed one');
+      ok('L10', cs(g10).flexDirection === 'column', 'the right strip does not run down the side');
+      ok('L10', !Array.prototype.some.call(g10.children, cut), 'a label in the turned strip is cut');
+      ok('L10', !!cur && cur.textContent === 'Schedule', 'the turned strip lost the mark on where the reader is');
+      ok('L10', !!page && g10.getBoundingClientRect().left >= page.getBoundingClientRect().right, 'the turned strip is not on the light (right) side of the text');
+      ok('L10 (wrong sample)', Array.prototype.some.call(b10.children, cut), 'no label in the squeezed strip is cut, so it no longer shows the defect');
+      ok('L10 (wrong sample)', b10.closest('[data-layout-check="skip"]'), 'the wrong sample is not opted out of layout-audit.js');
+    }
+
+    /* N3: the menu behind More lists every destination, the bar's included */
+    var nb = $('n3Bad'), ng = $('n3Good'), bar = ['Home', 'Jobs', 'Sites', 'Inbox'];
+    if (!nb || !ng) { bad('N3', 'the N3 pair is missing'); } else {
+      var all = texts(ng);
+      ok('N3', all.length === 8 && bar.every(function (d) { return all.indexOf(d) > -1; }), 'the right menu does not list all eight destinations, the four in the bar included');
+      ok('N3 (wrong sample)', bar.every(function (d) { return texts(nb).indexOf(d) < 0; }), 'the wrong menu now lists the bar destinations, so it no longer shows the defect');
+    }
+
+    /* V1: after Sort then Reset, the right sample reads unsorted; the wrong one still reads sorted */
+    var vs = $('v1GoodSort'), vr = $('v1GoodReset'), ws = $('v1BadSort'), wr = $('v1BadReset');
+    if (!vs || !ws) { bad('V1', 'the V1 pair is missing'); } else {
+      vs.click();
+      ok('V1', vs.getAttribute('aria-pressed') === 'true' && $('v1GoodCap').textContent === 'Sorted A to Z' &&
+         $('v1GoodList').firstElementChild.textContent === 'Bukit Jalil Block C', 'Sort does not order, mark and caption the right sample together');
+      vr.click();
+      ok('V1', vs.getAttribute('aria-pressed') === 'false' && $('v1GoodCap').textContent === 'Original order' &&
+         $('v1GoodList').firstElementChild.textContent === 'Puchong Utama 6', 'after Reset the right sample still reads sorted');
+      ws.click(); wr.click();
+      ok('V1 (wrong sample)', ws.getAttribute('aria-pressed') === 'true' && $('v1BadCap').textContent === 'Sorted A to Z' &&
+         $('v1BadList').firstElementChild.textContent === 'Puchong Utama 6', 'after Reset the wrong sample no longer reads sorted over an unsorted list, so it no longer shows the defect');
+      ws.click(); ws.click();                               /* back to its first state */
+    }
+
+    /* V2: with nothing matched, the right count reads 0; the wrong one keeps its last number */
+    function pick(id, region) { $(id).querySelector('[data-region="' + region + '"]').click(); }
+    if (!$('v2GoodSeg') || !$('v2BadSeg')) { bad('V2', 'the V2 pair is missing'); } else {
+      pick('v2GoodSeg', 'Island'); pick('v2BadSeg', 'Island');
+      ok('V2', $('v2GoodRead').textContent === '0 sites' && !!$('v2GoodList').querySelector('.empty'), 'with nothing matched the right count reads "' + $('v2GoodRead').textContent + '"');
+      ok('V2 (wrong sample)', $('v2BadRead').textContent !== '0 sites' && !!$('v2BadList').querySelector('.empty'), 'the wrong count now follows the empty path, so it no longer shows the defect');
+      pick('v2GoodSeg', 'all'); pick('v2BadSeg', 'all');
+      ok('V2', $('v2GoodRead').textContent === '4 sites', 'back on All the right count reads "' + $('v2GoodRead').textContent + '"');
+    }
+
+    /* G9: a named figure (role, a filled title and desc, ids used once) against a nameless one */
+    var g9 = $('g9Good'), b9 = $('g9Bad');
+    if (!g9 || !b9) { bad('G9', 'the G9 pair is missing'); } else {
+      var ids = (g9.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+      ok('G9', g9.getAttribute('role') === 'img' && ids.length === 2 && ids.every(function (id) {
+        var e = document.getElementById(id);
+        return !!e && !!e.textContent.trim() && document.querySelectorAll('[id="' + id + '"]').length === 1;
+      }) && g9.firstElementChild.tagName.toLowerCase() === 'title', 'the right diagram is not a named figure with its title first, a description, and ids used once');
+      ok('G9 (wrong sample)', !b9.getAttribute('role') && !b9.querySelector('title'), 'the wrong diagram gained a name, so it no longer shows the defect');
+      ok('G9 (wrong sample)', b9.closest('[data-diagram-check="skip"]'), 'the wrong sample is not opted out of diagram-check.js');
+    }
   })();
 
   if (!problems.length) {

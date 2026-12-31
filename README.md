@@ -232,7 +232,7 @@ Each skill, and when to reach for it:
 - **[`kz-flashrule`](skills/kz-flashrule/SKILL.md)**: Everyday building of a component, a form or a screen, and a fast rule check of finished work: the core, the twenty-odd rules agents break most, on one page, each with its ID and the one check that catches it. Everything else is one pack per type of work, found through [`packs/LOOKUP.md`](skills/kz-uiuxrule/packs/LOOKUP.md).
 - **[`kz-askcard`](skills/kz-askcard/SKILL.md)**: About to ask the user something: once on the first kz call in a session (the type of work and the size), and after that only when the request is genuinely ambiguous. Three to five decisions, one recommended, a custom option.
 - **[`kz-crew021`](skills/kz-crew021/SKILL.md)**: A whole project, idea to maintenance, with a costed multi-agent crew.
-- **[`kz-judge`](skills/kz-judge/SKILL.md)**: After the checks: the wording rules a script cannot measure (errors, button labels, empty states, delete confirmations), judged by a local Laya, only on questions it has passed on labelled examples. Costs the agent no tokens.
+- **[`kz-judge`](skills/kz-judge/SKILL.md)**: After the checks: the wording rules a script cannot measure (errors, button labels, empty states, delete confirmations), judged by word lists that need no install, or a local Laya model where it does better, each only on questions it has passed on labelled examples. Costs the agent no tokens.
 - **[`kz-reflect`](skills/kz-reflect/SKILL.md)**: A mistake was noticed and the fix verified: log it, classify it, and propose the rule or check change for a person to approve.
 - **[`kz-loopfix`](skills/kz-loopfix/SKILL.md)**: One defect that "fix it and move on" already failed once: critic, fixer, then a gate.
 
@@ -383,7 +383,7 @@ skills/                          the thirteen skills, each a direct child of ski
   kz-flashrule/                  the core rules on one page; LOOKUP routes the rest
   kz-askcard/                    one card for asking the user, and the purpose hook
   kz-crew021/                    a whole project with a costed crew
-  kz-judge/                      wording rules judged by a small model
+  kz-judge/                      wording rules judged by word lists or a local model
   kz-reflect/                    turns a verified mistake into a proposed rule change
   kz-loopfix/                    critic, fixer and gate for one stubborn defect
 docs/

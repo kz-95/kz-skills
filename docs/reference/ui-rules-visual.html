@@ -1093,6 +1093,33 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
    any system font (DejaVu Sans is wide enough to hold a half-width column to 80), and the right one
    visibly stops at its cap */
 .y1-stack{grid-template-columns:1fr}
+/* L10: a strip that will not fit across, squeezed (wrong) or turned down the light side (right) */
+.l10across{display:flex;gap:2px;width:260px;max-width:100%;border:1px solid var(--line);border-radius:var(--r);
+  padding:2px;background:var(--surface-2)}
+.l10across span{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px;
+  font-size:13px;text-align:center;border-radius:7px}
+.l10box{display:flex;gap:var(--s4);align-items:flex-start;width:300px;max-width:100%}
+.l10page{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.l10down{display:flex;flex-direction:column;gap:2px;flex:none;border:1px solid var(--line);border-radius:var(--r);
+  padding:2px;background:var(--surface-2)}
+.l10down span{padding:6px 10px;font-size:13px;white-space:nowrap;border-radius:7px}
+.l10across span[aria-current],.l10down span[aria-current]{background:var(--surface);font-weight:600}
+/* N3: the bar, and the More menu shown open */
+.n3bar{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface-2);font-size:12px;text-align:center}
+.n3bar span{padding:8px 2px}
+.n3bar span:last-child{font-weight:600}
+.n3cap{margin:var(--s3) 0 var(--s1);font-size:12px;color:var(--muted)}
+.n3menu{margin:0;padding:var(--s1) 0;list-style:none;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);font-size:13px}
+.n3menu li{padding:5px var(--s3)}
+/* V1, V2: a small list whose readout must follow the state on every path */
+.vlist{margin:var(--s3) 0 0;padding:0;list-style:none;font-size:13px}
+.vlist li{padding:5px 0;border-bottom:1px solid var(--line)}
+.vlist li.empty{color:var(--muted);border-bottom:0}
+.vread{margin:var(--s3) 0 0;font-size:13px;font-weight:600}
+/* a toggle shows whether it is on: the wrong V1 sample's stale "pressed" is then visible, as a user sees it */
+.vtog[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .y1disp{margin:0;font-size:40px;line-height:1.1;font-weight:700}
 .y1tight{letter-spacing:-0.02em}
 .y5row{display:flex;gap:var(--s3);flex-wrap:wrap}
@@ -1911,6 +1938,35 @@ section[id]{scroll-margin-top:56px}
 
 <p class="grp-lede">The controls a user presses, and how each says what it does.</p>
 
+<section id="l10-down">
+  <h2>Rule L10: a strip that will not fit across fits down, on the light side</h2>
+  <p class="rule">When a bar's items need more room than the width gives, turn the bar through
+  ninety degrees before squeezing or hiding them. It stays the same control: same items, same
+  order, same mark on where you are. It goes on the side the page is lighter on.</p>
+  <div class="pair">
+    <div class="demo wrong" data-layout-check="skip">
+      <div class="tag">Wrong: six sections squeezed into one row</div>
+      <div class="body">
+        <div class="l10across" id="l10Bad"><span>Overview</span><span aria-current="true">Schedule</span><span>Materials</span><span>Invoices</span><span>Photos</span><span>Reports</span></div>
+      </div>
+      <p class="note">Every label is cut to a few letters: the strip still fits, and none of it
+      can be read. <code>layout-audit.js</code> reports the cut labels as <code>CLIPPED</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the same strip, turned down the right</div>
+      <div class="body">
+        <div class="l10box">
+          <p class="l10page">The schedule for Kepong Baru 2: the roof crew starts Monday, the
+          painters follow once the scaffold comes down.</p>
+          <div class="l10down" id="l10Good"><span>Overview</span><span aria-current="true">Schedule</span><span>Materials</span><span>Invoices</span><span>Photos</span><span>Reports</span></div>
+        </div>
+      </div>
+      <p class="note">The text's left edge is the heavy one (every line starts there), so the
+      strip takes the right. Same six, same order, Schedule still marked.</p>
+    </div>
+  </div>
+</section>
+
 <section id="l8-bar">
   <h2>Rule L8: a bottom bar never covers the last row</h2>
   <p class="rule">A scrolling phone screen is bars and one scroller. The bars are siblings of the
@@ -2475,7 +2531,7 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   <p class="rule">Check on blur, clear on input, never on keystroke - and take the input
   type that brings the right keyboard and the right autofill on a phone.</p>
   <div class="pair">
-    <div class="demo wrong" data-form-check="skip">
+    <div class="demo wrong" data-form-check="skip" data-judge="skip">
       <div class="tag">Wrong: red before the word is finished</div>
       <div class="body">
         <label class="fld"><span>Email</span>
@@ -3470,6 +3526,35 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   state change still has to be visible - only the travel goes.</p>
 </section>
 
+<section id="n3-menu">
+  <h2>Rule N3: the menu behind More holds every destination</h2>
+  <p class="rule">A bar has four or five slots. The menu behind the last one lists every
+  destination, the ones in the bar too, so anything can be reached from one place whatever the
+  bar shows.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: More holds only the leftovers</div>
+      <div class="body">
+        <div class="n3bar"><span>Home</span><span>Jobs</span><span>Sites</span><span>Inbox</span><span>More</span></div>
+        <p class="n3cap">More, open:</p>
+        <ul class="n3menu" id="n3Bad"><li>Reports</li><li>Team</li><li>Billing</li><li>Settings</li></ul>
+      </div>
+      <p class="note">Someone who was told "it's under More" finds it in the bar instead, and once
+      the bar is rearranged, the menu changes too.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: More lists all eight</div>
+      <div class="body">
+        <div class="n3bar"><span>Home</span><span>Jobs</span><span>Sites</span><span>Inbox</span><span>More</span></div>
+        <p class="n3cap">More, open:</p>
+        <ul class="n3menu" id="n3Good"><li>Home</li><li>Jobs</li><li>Sites</li><li>Inbox</li><li>Reports</li><li>Team</li><li>Billing</li><li>Settings</li></ul>
+      </div>
+      <p class="note">The bar is a shortcut to four of them; the menu is the complete list, and
+      stays the same however the bar is arranged.</p>
+    </div>
+  </div>
+</section>
+
 <h2 class="grp-hd" id="y">Y - Type, colour and theming</h2>
 
 <p class="grp-lede">The surfaces that get forgotten, and the motion that goes with them.</p>
@@ -3588,7 +3673,7 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
         </div>
         <div class="d6card d6err" id="d6Err">
           <span class="d6ico" aria-hidden="true">!</span>
-          <div><b>Deploy failed</b><p>2 of 12 services did not start.</p></div>
+          <div><b>Deploy failed</b><p>2 of 12 services did not start. Restart them from the deploy log.</p></div>
         </div>
       </div>
       <p class="note">The glyph carries the status. The error colours its whole border, the
@@ -4291,6 +4376,27 @@ diagram here is a named figure (G9): <code>role="img"</code> with a title and a 
   </div>
 </section>
 
+<section id="g9-name">
+  <h2>Rule G9: a diagram is a named figure</h2>
+  <p class="rule">The <code>&lt;svg&gt;</code> carries <code>role="img"</code> and
+  <code>aria-labelledby</code> naming a <code>&lt;title&gt;</code> and a <code>&lt;desc&gt;</code>,
+  with ids used nowhere else on the page.</p>
+  <div class="pair dg-pair">
+    <div class="demo wrong" data-diagram-check="skip">
+      <div class="tag">Wrong: a picture with no name</div>
+      <div class="body"><div class="dg-scroll"><svg class="dg" id="g9Bad" viewBox="0 0 460 180" style="min-width:460px"><path class="ln" d="M116 83 H212 Q220 83 220 75 V46 Q220 38 228 38 H344" marker-end="url(#dgHead)"/><path class="ln" d="M116 97 H228 Q236 97 236 105 V134 Q236 142 244 142 H344" marker-end="url(#dgHead)"/><rect class="box" x="16" y="68" width="100" height="44" rx="6"/><text x="66" y="94" text-anchor="middle">Ingest</text><rect class="box" x="344" y="16" width="100" height="44" rx="6"/><text x="394" y="42" text-anchor="middle">Queue</text><rect class="box" x="344" y="120" width="100" height="44" rx="6"/><text x="394" y="146" text-anchor="middle">Store</text></svg></div><p class="dg-cue" data-diagram="cue" hidden>Scroll sideways to see all of it</p></div>
+      <p class="note">A screen reader reads three box labels and nothing about what joins them.
+      <code>diagram-check.js</code> reports <code>NO NAME</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: a title and one sentence on what it shows</div>
+      <div class="body"><div class="dg-scroll"><svg class="dg" id="g9Good" viewBox="0 0 460 180" role="img" aria-labelledby="g9Good-title g9Good-desc" style="min-width:460px"><title id="g9Good-title">Ingest fan-out</title><desc id="g9Good-desc">Ingest sends each job to a queue and writes a copy to a store.</desc><path class="ln" d="M116 83 H212 Q220 83 220 75 V46 Q220 38 228 38 H344" marker-end="url(#dgHead)"/><path class="ln" d="M116 97 H228 Q236 97 236 105 V134 Q236 142 244 142 H344" marker-end="url(#dgHead)"/><rect class="box" x="16" y="68" width="100" height="44" rx="6"/><text x="66" y="94" text-anchor="middle">Ingest</text><rect class="box" x="344" y="16" width="100" height="44" rx="6"/><text x="394" y="42" text-anchor="middle">Queue</text><rect class="box" x="344" y="120" width="100" height="44" rx="6"/><text x="394" y="146" text-anchor="middle">Store</text></svg></div><p class="dg-cue" data-diagram="cue" hidden>Scroll sideways to see all of it</p></div>
+      <p class="note">It is announced as "Ingest fan-out, image", then the sentence: the figure's
+      point, not its shapes.</p>
+    </div>
+  </div>
+</section>
+
 <script>
 /* G8: a diagram that scrolls says so. The edge shadows and the scrollbar are CSS and need nothing;
    this only shows the line under a scroller while its drawing is wider than it. */
@@ -4487,7 +4593,7 @@ bigger than the mock.</p>
   <p class="rule">Buttons name the verb, errors say what to do next, empty states say how
   to start.</p>
   <div class="pair">
-    <div class="demo wrong">
+    <div class="demo wrong" data-judge="skip">
       <div class="tag">Wrong: generic</div>
       <div class="body stack">
         <div class="err-box" style="align-self:stretch">Something went wrong.</div>
@@ -4549,6 +4655,122 @@ bigger than the mock.</p>
     </div>
   </div>
 </section>
+
+<section id="v1-derive">
+  <h2>Rule V1: paint state from the state, not from the event</h2>
+  <p class="rule">A pressed toggle, a caption, a count: derive them from the one variable that
+  holds the truth, in the render every path ends in, not in the handler of one path. Then a
+  reset, a shortcut or a restored URL leaves nothing stale behind.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the sort button marks itself when pressed</div>
+      <div class="body">
+        <div class="a5row"><button class="btn vtog" type="button" id="v1BadSort" aria-pressed="false">Sort A to Z</button><button class="btn" type="button" id="v1BadReset">Reset</button></div>
+        <p class="vread" id="v1BadCap">Original order</p>
+        <ul class="vlist" id="v1BadList"></ul>
+      </div>
+      <p class="note">Sort, then Reset: the list goes back, but the button still reads pressed and
+      the caption still says sorted, because only the Sort handler ever set them.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: one render reads the state</div>
+      <div class="body">
+        <div class="a5row"><button class="btn vtog" type="button" id="v1GoodSort" aria-pressed="false">Sort A to Z</button><button class="btn" type="button" id="v1GoodReset">Reset</button></div>
+        <p class="vread" id="v1GoodCap">Original order</p>
+        <ul class="vlist" id="v1GoodList"></ul>
+      </div>
+      <p class="note">Both buttons only change the state and call the render, which sets the
+      order, the pressed mark and the caption together.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v2-paths">
+  <h2>Rule V2: an early return is a path</h2>
+  <p class="rule">What a render owns, it does on every path, the empty one included. A count
+  updated after an "if nothing matches, return" goes stale exactly when nothing matches.</p>
+  <div class="pair">
+    <div class="demo wrong">
+      <div class="tag">Wrong: the count is set after the empty return</div>
+      <div class="body">
+        <div class="a5row" id="v2BadSeg"><button class="btn vtog" type="button" data-region="all" aria-pressed="true">All</button><button class="btn vtog" type="button" data-region="Mainland" aria-pressed="false">Mainland</button><button class="btn vtog" type="button" data-region="Island" aria-pressed="false">Island</button></div>
+        <p class="vread" id="v2BadRead">4 sites</p>
+        <ul class="vlist" id="v2BadList"></ul>
+      </div>
+      <p class="note">Pick Island: the list says no sites, and the count above it still says the
+      last number it was given.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the count is set on every path</div>
+      <div class="body">
+        <div class="a5row" id="v2GoodSeg"><button class="btn vtog" type="button" data-region="all" aria-pressed="true">All</button><button class="btn vtog" type="button" data-region="Mainland" aria-pressed="false">Mainland</button><button class="btn vtog" type="button" data-region="Island" aria-pressed="false">Island</button></div>
+        <p class="vread" id="v2GoodRead">4 sites</p>
+        <ul class="vlist" id="v2GoodList"></ul>
+      </div>
+      <p class="note">The count is written before the list branches, so the empty path says
+      0 sites like every other path says its number.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* V1 and V2: a readout that follows the state on every path (right) or on one (wrong) */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var SITES = [{ n: 'Puchong Utama 6', r: 'Mainland' }, { n: 'Bukit Jalil Block C', r: 'Mainland' },
+    { n: 'Seri Kembangan D3', r: 'Mainland' }, { n: 'Jalan Ampang 9', r: 'Mainland' }];
+  function fill(list, rows) {
+    list.innerHTML = rows.map(function (x) { return '<li>' + x.n + '</li>'; }).join('');
+  }
+  function sorted() { return SITES.slice().sort(function (a, b) { return a.n.localeCompare(b.n); }); }
+
+  /* V1 wrong: the Sort handler paints the button and the caption; Reset changes only the list */
+  var badOn = false;
+  fill($('v1BadList'), SITES);
+  $('v1BadSort').onclick = function () {
+    badOn = !badOn;
+    fill($('v1BadList'), badOn ? sorted() : SITES);
+    this.setAttribute('aria-pressed', String(badOn));
+    $('v1BadCap').textContent = badOn ? 'Sorted A to Z' : 'Original order';
+  };
+  $('v1BadReset').onclick = function () { badOn = false; fill($('v1BadList'), SITES); };
+
+  /* V1 right: every path sets the state, one render paints all of it */
+  var goodOn = false;
+  function renderV1() {
+    fill($('v1GoodList'), goodOn ? sorted() : SITES);
+    $('v1GoodSort').setAttribute('aria-pressed', String(goodOn));
+    $('v1GoodCap').textContent = goodOn ? 'Sorted A to Z' : 'Original order';
+  }
+  $('v1GoodSort').onclick = function () { goodOn = !goodOn; renderV1(); };
+  $('v1GoodReset').onclick = function () { goodOn = false; renderV1(); };
+  renderV1();
+
+  /* V2: a region filter; no site is on an island */
+  function rowsFor(region) { return SITES.filter(function (x) { return region === 'all' || x.r === region; }); }
+  function seg(id, render) {
+    Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) {
+      b.onclick = function () {
+        Array.prototype.forEach.call($(id).querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        render(b.getAttribute('data-region'));
+      };
+    });
+  }
+  function renderV2Bad(region) {
+    var rows = rowsFor(region);
+    if (!rows.length) { $('v2BadList').innerHTML = '<li class="empty">No sites in this region. Pick All to see every site.</li>'; return; }
+    fill($('v2BadList'), rows);
+    $('v2BadRead').textContent = rows.length + (rows.length === 1 ? ' site' : ' sites');
+  }
+  function renderV2Good(region) {
+    var rows = rowsFor(region);
+    $('v2GoodRead').textContent = rows.length + (rows.length === 1 ? ' site' : ' sites');
+    if (!rows.length) { $('v2GoodList').innerHTML = '<li class="empty">No sites in this region. Pick All to see every site.</li>'; return; }
+    fill($('v2GoodList'), rows);
+  }
+  seg('v2BadSeg', renderV2Bad); seg('v2GoodSeg', renderV2Good);
+  renderV2Bad('all'); renderV2Good('all');
+}());
+</script>
 
 <section id="v4-agree">
   <h2>Rule V4: one quantity, one value, and the parts add up</h2>

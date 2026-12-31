@@ -72,8 +72,8 @@ loads it with `await import()`.
 ## What these cannot measure
 
 Whether an error says what to do next, a button names its action, an empty state says how to start, or a
-delete confirmation names its target: words, not geometry. `../kz-judge/` judges those with a small decision
-model, if one is available, and costs the agent no tokens.
+delete confirmation names its target: words, not geometry. `../kz-judge/` judges those with word lists that need no
+install (or a local model where it does better), and costs the agent no tokens.
 
 ## Running them
 

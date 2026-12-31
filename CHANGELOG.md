@@ -4,6 +4,13 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (finishing the review)
+- **Five wrong/right pairs for the rules that had none: L10, N3, V1, V2 and G9.** L10 squeezes six sections into one row against the same strip turned down the light side; N3 shows a More menu holding only the leftovers against one listing all eight destinations; V1 sorts and resets a list whose wrong half leaves its toggle pressed and its caption saying "sorted"; V2 filters to nothing while the wrong count keeps its last number; G9 shows a diagram with no name against a named figure. Each is asserted in `rules-check.js`, the wrong half included, and the G9 diagram is held to G8's scroll cue at 375px.
+- **kz-judge judges on every machine.** A second engine, `lexicon` (`scripts/lexicon.py`), answers the four wording questions with word lists and patterns, no install. It is held to the same calibration gate as Laya and passes all four, on the original examples and on a second set of four good and four bad per question (written with it, so not a blind test). Each question goes to the first engine that passed it, Laya first. `calibrate --strict` fails when a question has no trusted engine, and CI now calibrates and judges the reference page, whose wrong samples opt out with `data-judge="skip"`.
+
+### Fixed (found by the judge)
+- The D6 right sample's error card said what failed and not what to do; it now ends "Restart them from the deploy log." The V2 empty state says how to get back ("Pick All to see every site").
+
 ### Fixed (a review of all thirteen skills)
 - **CI runs the checks, not only parses them.** Every pull request now runs `rules-check.js` and `state-check.js` on the reference page at 1400 and 375px, all fourteen checks on the reference page, the four snippets and the landing page at 1280 and 375px in both themes, and the `kz-reflect` self-check. Before this, a check that threw or a wrong sample that stopped failing merged green. `run-checks.py` takes a check file by path for this (`--checks path/to/check.js`), and `state-check.js` returns the `clean` first line the runner reads.
 - **Every finding code is named in the check docs.** Twenty-seven codes the checks print (`NOSORT`, `NOFILTER`, `NOSEARCH`, `NOHELP`, `NOCOUNT`, `BOX`, `EAGER`, `NOLABEL`, `NONUDGE`, `REQMARK`, `SUBMIT`, `TYPE`, `ESCAPE`, `OUTSIDE`, `NODONE`, `PICKCLOSE`, `RETURN`, `FOCUS`, `UNTESTED`, `TABINDEX`, `UNREACHABLE`, `NOREDUCE`, `UNREAD`, `TRIVIAL`, `PAGE OVERFLOW`, `NO ACCENT`, `NO IDENTITY`) appeared in no doc, though `references/checks.md` promised every code. `validate.py` now fails when a check prints a code neither `kz-uicheck/SKILL.md` nor `references/checks.md` names.
