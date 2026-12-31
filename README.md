@@ -178,7 +178,7 @@ The downsides are real:
 
 ## Measured: speed, tokens and quality
 
-The current skills (type routing: one lookup, one pack per type of work, twelve checks) were measured against no skills and against the skills just before type routing, on eight single-file HTML tasks: a label change, a new column, a dark mode toggle, a table, a chart filter, a form, a delete with Undo and a save confirmation, and a build with three follow-ups.
+The skills as of type routing (November 2026: one lookup, one pack per type of work, twelve checks) were measured against no skills and against the skills just before type routing, on eight single-file HTML tasks: a label change, a new column, a dark mode toggle, a table, a chart filter, a form, a delete with Undo and a save confirmation, and a build with three follow-ups.
 Each run was a fresh headless Claude Code 2.1.329 session on a named model, three runs per task on Sonnet 5.5 and two on Opus 5.5, 228 runs in one shuffled batch.
 A factor is the lane's median over the no-skill median for the same task and model, then the median over tasks.
 A check failure introduced is a failing `kz-uicheck` check run (check x colour scheme, at 1280px and 390px) that the starter page did not have; the number in brackets is no skills on the same tasks.
