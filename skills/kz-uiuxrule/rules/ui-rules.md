@@ -74,7 +74,7 @@ Where the values come from, and what to build out of.
 
 | # | Rule |
 |---|---|
-| D1 | **Find the design system first**: tokens, theme file, config, component library. Design into it, not beside it. |
+| D1 | **Find the design system first**: tokens, theme file, config, component library. Design into it, not beside it. **Where there is none, set a direction before the first screen**: three to five references the person chose (a product, a poster, a type specimen, a magazine) and one or two they do not want, the principles those share written in a sentence each - the type, the density, the colour, the corners, the motion - and those sentences turned into tokens before any component is built. Without it the first screen falls back on the generated defaults in Appendix C, and every screen after copies the first. No check can judge taste; the ledger asks for the written direction as its evidence. |
 | D2 | **No raw values where a token exists.** No hex colors, magic px, or one-off font sizes. |
 | D3 | **Compose from existing components first.** New component only when nothing existing can be reasonably parameterized. |
 | D4 | **Match the surrounding UI.** Before adding this screen's first table, toolbar or empty state, open the two nearest screens that already have one and copy what they do. Where they are consistent and disagree with this file, they win - this is the visual half of engineering rules 12 and 13, and it is the tie-breaker the precedence ladder points at; where they are inconsistent, this file decides. Nearby inconsistencies get fixed when obvious, safe and related (engineering rule 27), and mentioned. |
@@ -109,6 +109,7 @@ The controls the user presses, and how each one says what it does.
 | B2 | **Every button is explainable, and its accessible name is not the explanation.** A floating tooltip on hover devices, a tappable `[?]` on touch. The accessible name never depends on either, and that part is a safety floor: it is owed on an existing screen too, where adding tooltips across a screen that has none is not (rule B1, L2b). See Appendix D. |
 | B3 | **A control that cannot act is rendered as a key, not as a button - after making sure it cannot act.** If a legend entry, chip, row or badge genuinely has nothing to act on, it loses the border, the hover state and the pressed state, and gains a word saying what it is. A button that does nothing teaches the user to distrust every other button on the page. Demoting something to a key is the cheap way out of building the interaction, so find the action first; where the control is a legend entry, [chart-rules.md](chart-rules.md) C20 says what that action is. See Appendix M and [chart-rules.md](chart-rules.md) Appendix CI. |
 | B4 | **Everything that acts answers the pointer, and it answers the same way.** When the pointer is over something clickable - and when it has keyboard focus, and while it is pressed - it shows one visible change, so the user learns what is clickable by moving over it. A **halo**, a ring or soft glow drawn around the item, is the right default: it takes no layout space, so nothing shifts under the cursor; it reads on any background; and the same ring serves as the focus indicator, so it must be **visible: at least 3:1 against the surface it sits on**, in both themes. A pale tint is decoration, not a cue. This is the other half of B3: B3 takes the hover state away from what cannot act, this gives it to everything that can, and only to that. Four conditions: it appears **on state, not at rest** (at rest it is the decoration L4 rejects, which is a different thing); **every clickable thing gets the same one**, so the cue means one thing; it **never moves or resizes the item**; and on touch, where there is no hover, the press state carries it. A large target - a row, a card - is ringed as a whole, not just its text, and a round or irregular item is ringed along its own outline, never its bounding box (C5, Appendix CC). See Appendix B4. |
+| B5 | **The next action sits where the hand already is.** How long a target takes to hit depends on its size and on how far the pointer or thumb has to travel to it (Fitts), so the follow-up to a step is placed beside the control that started it, never across the screen; a dialog's confirm sits by its cancel at the end people read to; and on a phone a sheet or dialog puts its primary action in the bottom of the screen, where a thumb holding the phone reaches without a regrip. Targets meant to be hit often or in a hurry - close, dismiss, the next step - are large; a destructive one is kept away from the frequent one. `layout-audit.js` fails, at phone width, a dialog's primary action in the top third of the screen (`REACH`). |
 
 ### T: Tables and columns
 
@@ -144,10 +145,11 @@ What happens after a press, and how it is reported.
 
 | # | Rule |
 |---|---|
-| A1 | **No silent action.** Every action that changes state, takes time, or can fail tells the user what happened. Progress on the control, outcome in a toast. See Appendix B. |
+| A1 | **No silent action.** Every action that changes state, takes time, or can fail tells the user what happened. Progress goes on the control. **The outcome goes where the eye already is**: when the person is looking at the control they pressed, the control shows the result itself - Copy becomes "Copied" for about two seconds, Approve becomes "Approved" with an Undo beside it, Deploy shows its progress - and a toast is for an outcome that happens off-screen. **A long flow ends on a state that says it is done**: a checkout, a deploy, an import or an onboarding finishes on what was done, where the result went and the next step, never a silent redirect to the list it started from. `toast-check.js` reports a control whose outcome went only to a toast (`NOSTATE`). See Appendix B. |
 | A2 | **A repeated message counts, it does not restack.** The same toast arriving again keeps the node that is already on screen, adds a count and restarts its timer. Removing and re-adding it replays the entry animation and reflows the stack, which reads as a broken UI. See Appendix B. |
 | A3 | **A control that claims to clear, clears everything it claims, and its label is derived from what it clears.** "Clear filters" that leaves a hidden series hidden, a measure unticked and four marks selected is rule A1 in reverse: an action reporting more than it did. See Appendix M. |
 | A4 | **Ship every applicable state**: loading, empty, error, partial, overflow, no-permission. The state you skip is the one the user hits first. |
+| A5 | **An action answers within 100ms and resolves or shows progress within 400ms.** Below about 100ms a response feels caused by the press; past about 400ms people stop trusting that the press registered and press again - two orders, two messages, two deploys. So the control changes at once (a pressed or pending state), and the work then lands within 400ms or shows progress on the control (A1). Work that needs the network longer updates optimistically - the row is marked done, the like counted, the message shown sent - and rolls back with a message if the server refuses. A spinner that appears only after a second is the slow case, not the fix. `toast-check.js` presses each control marked `data-kz-press-test` and fails one where nothing changes within 400ms (`SLOW`). See Appendix B. |
 
 ### H: Honest buying flows
 
@@ -183,7 +185,7 @@ The figures behind text and surfaces.
 
 ### M: Motion
 
-When movement is doing work. **The motion rules, M1-M6, live in
+When movement is doing work. **The motion rules, M1-M7, live in
 [motion-rules.md](motion-rules.md)**, with the duration bands, the named curves and the
 mechanics behind them - one file, so motion work can read it alone. They are cited here by
 ID like any other rule.
@@ -493,13 +495,16 @@ guessing. Pick the lightest feedback that answers *did that work?*
 |---|---|---|
 | Result is visible on screen immediately (sort a column, type in a filter, expand a row, switch a tab) | The changed UI itself | **No** - a toast here double-reports and becomes noise |
 | Action takes time (save, refresh, upload, submit, load more) | Spinner **on the triggering control** + `aria-busy="true"` + disable it, and a skeleton in the region being replaced | Only on the outcome |
-| Action succeeded but its result is off-screen or invisible (saved, copied, emailed, exported, synced) | Toast | **Yes** |
+| The result belongs to the control just pressed (copy, follow, approve, star, pin, like) | The control shows it: its label becomes the outcome ("Copied", "Approved" with Undo) for about two seconds | **No** - the eye is already on the control |
+| Action succeeded but its result is off-screen or invisible (saved elsewhere, emailed, exported, synced) | Toast | **Yes** |
+| A long flow finished (checkout, deploy, import, onboarding) | A completion state: what was done, where it went, the next step | No - it is a screen of its own, not a message over one |
 | Action failed | Toast saying what failed and what to do next, longer dismiss timeout | **Yes** |
 | Action is destructive | Confirm modal first (S2), then a success toast carrying **Undo** | **Yes, with Undo** |
 | Action was cancelled | Brief toast confirming nothing happened | Yes, short |
 
 Requirements:
 
+- **Answer the press within 100ms, and resolve or show progress within 400ms (rule A5).** Past that people press again. Network work longer than that updates optimistically and rolls back if refused.
 - **Progress goes on the control, not only in a toast.** A user who clicked *Refresh*
   looks at the Refresh button. Replace its label with a spinner + present-tense verb
   ("Refreshing"), set `aria-busy="true"`, and block re-entry so it cannot be double-fired.
@@ -599,6 +604,8 @@ forbidden by physics; all of them are defaults that nobody chose.
 | Centred hero text on an internal tool screen | Left-aligned, dense, scannable |
 | Three evenly-spaced feature cards with an icon, a heading and two lines each | Whatever the actual content needs |
 | Filler copy: "Powerful", "Seamless", "Effortless", "Blazing fast" | Say the specific thing (rule K1) |
+| A greeting across the top of a working screen: "Welcome back, Emma" with a wave | Open on the work: the numbers, the list, the next action. `layout-audit.js` `GREETING` |
+| An AI sparkle or an "AI-powered" badge in the interface | Say what the feature does, or nothing. `layout-audit.js` `SPARKLE` |
 
 The test: **would someone have chosen this, or is it just what appeared?** If the second,
 it is a tell. This matters most on the surfaces a user sees every day, where the default

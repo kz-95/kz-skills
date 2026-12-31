@@ -1,4 +1,4 @@
-/* toast-check.js - paste into the browser console on any page (rules A1, A2; ui-rules.md Appendix B).
+/* toast-check.js - paste into the browser console on any page (rules A1, A2, A5; ui-rules.md Appendix B).
 
    Finds the page's toast system and measures it. It never presses a button of the page's own unless the
    page marks that button safe with data-kz-toast-test: a "Delete" pressed by a checker deletes.
@@ -20,6 +20,12 @@
      UNDER DIALOG  with a modal dialog open, the toast is underneath it: the point at its centre belongs to
                    something else. Measured by opening the page's first closed <dialog> with showModal()
                    (no button pressed) and by any sheet or dialog already open. (A1)
+     SLOW          a control marked data-kz-press-test showed nothing within 400ms of the press: no change to
+                   its own label, state or look, no toast, nothing announced. Answer at once, then resolve or show
+                   progress on the control (A5).
+     NOSTATE       a control that names a reversible action (Copy, Follow, Approve, Like, Star, Pin, Subscribe,
+                   Save) announced its outcome only in a toast while its own label never changed: when the eye
+                   is on the control, the control shows the result itself ("Copied") (A1).
      NO HOOK       (advisory) no toast function to call and no data-kz-toast-test trigger, so only the
                    static findings ran. Expose window.kzToast(text, { kind, undo }) to have it measured.
 
@@ -27,7 +33,9 @@
    if no text appears, as fn({ text, message, kind, type, undo }). opts.kind is 'info', 'err' or 'ok'
    (type 'error' or 'info' is passed too); opts.undo is a function that does nothing. Without a function,
    elements with data-kz-toast-test are clicked (the value "undo" marks one that makes an undoable toast).
-   Every toast it made is dismissed afterwards. Opt a region out with data-toast-check="skip".
+   Every toast it made is dismissed afterwards. Controls marked data-kz-press-test (safe to press, like the
+   toast triggers) are pressed once each and timed for SLOW and NOSTATE. Opt a region out with
+   data-toast-check="skip".
    Returns a promise of the problem list. */
 (async function toastCheck() {
   var problems = [], advisory = [], notes = [], wait = function (ms) {
@@ -295,7 +303,38 @@
     advisory.push('NO HOOK | no window.kzToast / toast / showToast and no [data-kz-toast-test] trigger, so only the static findings ran');
   }
 
-  if (!hook && !triggers.length && !outer.length) { notes.push('no toast region on this page'); }
+  /* ---- press probes (A5, A1): controls the page marked safe to press with data-kz-press-test ---- */
+  var presses = Array.prototype.filter.call(document.querySelectorAll('[data-kz-press-test]'), function (b) { return shown(b) && !skipped(b) && !b.disabled; });
+  function sig(el) {
+    var cs = getComputedStyle(el);
+    return [el.textContent.replace(/\s+/g, ' ').trim(), el.getAttribute('aria-label'), el.getAttribute('aria-busy'),
+      el.getAttribute('aria-pressed'), el.disabled, el.className, cs.backgroundColor, cs.color, cs.opacity].join('|');
+  }
+  function liveText() {
+    return Array.prototype.map.call(document.querySelectorAll(LIVE), function (n) { return n.textContent; }).join('|') +
+      '|' + outer.map(function (r) { return r.textContent; }).join('|');
+  }
+  var STATEFUL = /^\s*(copy|follow|approve|like|star|pin|subscribe|save|bookmark)\b/i;
+  for (var pi = 0; pi < presses.length && pi < 8; pi++) {
+    var pb = presses[pi], pname = pb.id ? '#' + pb.id : '"' + pb.textContent.trim().slice(0, 24) + '"';
+    var s0 = sig(pb), l0 = liveText(), t0 = performance.now(), firstSelf = -1, firstAny = -1;
+    pb.click();
+    while (performance.now() - t0 < 1000) {
+      await wait(20);
+      var dt = Math.round(performance.now() - t0);
+      if (firstSelf < 0 && pb.isConnected && sig(pb) !== s0) { firstSelf = dt; }
+      if (firstAny < 0 && (firstSelf >= 0 || liveText() !== l0 || !pb.isConnected)) { firstAny = dt; }
+      if (firstSelf >= 0) { break; }
+    }
+    if (firstAny < 0 || firstAny > 400) {
+      problems.push('SLOW | ' + pname + ' | nothing changed for ' + (firstAny < 0 ? 'over 1000' : firstAny) + 'ms after the press: answer at once, then resolve or show progress on the control (A5)');
+    } else if (firstSelf < 0 && STATEFUL.test(s0.split('|')[0] || pb.getAttribute('aria-label') || '')) {
+      problems.push('NOSTATE | ' + pname + ' | the outcome went only to a toast or a live region and the control itself never changed: show it on the control ("Copied") (A1)');
+    }
+    await dismissAll();
+  }
+
+  if (!hook && !triggers.length && !outer.length && !presses.length) { notes.push('no toast region on this page'); }
   if (problems.length) {
     console.warn('toast check: ' + problems.length + ' problem(s)');
     problems.forEach(function (p) { console.log('  ' + p); });
@@ -305,5 +344,5 @@
   if (advisory.length) { console.log('  advisory (' + advisory.length + '):'); advisory.forEach(function (x) { console.log('    ' + x); }); }
   notes.forEach(function (n) { console.log('  note: ' + n); });
   return problems.length ? problems.concat(advisory, notes) :
-    ['clean (' + (hook ? 'measured through window.' + hookName : triggers.length ? triggers.length + ' marked triggers' : 'static only') + ')'].concat(advisory, notes);
+    ['clean (' + (hook ? 'measured through window.' + hookName : triggers.length ? triggers.length + ' marked triggers' : 'static only') + (presses.length ? ', ' + presses.length + ' timed press(es)' : '') + ')'].concat(advisory, notes);
 })();

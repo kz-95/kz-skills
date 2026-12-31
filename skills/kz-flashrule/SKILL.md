@@ -40,6 +40,7 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
 | V3 | The layout holds at 375px with touch: nothing overflows, clips or overlaps (text into text included); tap targets are 44px; a bottom bar never covers the last row (L8); prose stays under 75 characters a line, capped in `em` (Y1). | `layout-audit` `OVERFLOW`, `CLIPPED`, `TEXT OVERLAP`, `SMALL TOUCH TARGET`, `BAR COVERS`, `LONG LINE`. |
+| B5 | The next action sits where the hand already is: beside what started it, and on a phone a sheet's primary action at the bottom, in thumb reach. | `layout-audit` `REACH` at 375px. |
 | L5 | Controls in one row share one height. | `layout-audit` `RAGGED ROW`. |
 | Y2 | Text meets 4.5:1 (3:1 large) on its real background, in both themes. | `contrast-check` `LOW`, with `--scheme both`. |
 | Y3 | A theme is derived from tokens and covers the chrome, scrollbar included; no undefined `var(--x)`. | `layout-audit` `UNDEFINED TOKEN`; `contrast-check` in the other theme. |
@@ -50,7 +51,8 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | M3 | Nothing enters from `scale(0)`; a popover grows from the side facing its trigger. | `motion-check` `SCALE0`, `ORIGIN`. |
 | M4 | Never `transition: all`, never ease-in on interface motion. | `motion-check` `ALL`, `EASEIN`. |
 | M5 | Every button shows a pressed state while held, with no delay. A button whose label changes (Copy to Copied) keeps its element, its focus and its width. | `motion-check` `NOPRESS`; `focus-check` `LOSTFOCUS`, `PUSHED`. |
-| D6 | No coloured stripe down one side of a card, toast, list item or callout (border, `::before` bar or inset shadow); status is a glyph, and an error colours the whole border, one width on every side. | `layout-audit` `STRIPE`. |
+| M7 | A hand-built drag (carousel, sheet, swipe list) gives at its edge, about a third of the pull, then springs back; mark it `data-drag`. | `motion-check` `DEADSTOP`. |
+| D6 | No coloured stripe down one side of a card, toast, list item or callout (border, `::before` bar or inset shadow); status is a glyph, and an error colours the whole border, one width on every side. A working screen opens on its work, never "Welcome back" or an AI sparkle. | `layout-audit` `STRIPE`, `GREETING`, `SPARKLE`. |
 
 ## One line each, the pack has the rest
 
@@ -58,6 +60,8 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 |---|---|---|
 | A1 | One toast system for the whole app: one `role="status"` region at one edge, a stack capped at 3, a manual dismiss, errors stay longer. Pack: [feedback](../kz-uiuxrule/packs/feedback.md). | `toast-check`. |
 | A2 | The same toast again counts on the node already on screen and restarts its timer; it never restacks. | `toast-check`. |
+| A5 | A press is answered within 100ms; the action resolves or shows progress on the control within 400ms; slower network work updates optimistically and rolls back if refused. | `toast-check` `SLOW` on controls marked `data-kz-press-test`. |
+| A1 | The outcome goes where the eye is: Copy becomes Copied, Approve becomes Approved with Undo; a toast only for results off-screen. A long flow (checkout, deploy, import) ends on what was done and what next. | `toast-check` `NOSTATE`. |
 | A1 | A save the user can see happen (autosave, inline edit) shows a quiet Saved note beside it, not a toast per change; start from `../kz-uiuxrule/snippets/saved-note.html`. | Edit, wait: "Saved" appears beside the field and nothing stacks. |
 | H1 | In checkout, pricing, a subscription or a consent choice, nothing that costs money starts ticked, and Reject sits beside Accept at the same size. Pack: [form](../kz-uiuxrule/packs/form.md). | `form-check` `PRETICK`, `UNEVEN`. |
 | B2 | Every button is explainable: a tooltip on hover and focus, a tappable `[?]` on touch; the accessible name never depends on either. Pack: [explain](../kz-uiuxrule/packs/explain.md). | `explain-check`. |

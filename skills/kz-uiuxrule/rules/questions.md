@@ -38,7 +38,7 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| D1 | always | Was the project's design system (tokens, theme, component library) found and built into, not beside? | read |
+| D1 | always | Was the project's design system found and built into, or, where there was none, a written direction set first (3 to 5 references, the principles they share, turned into tokens)? | read |
 | D2 | any style is written | Does every colour, spacing step and font size come from a token where one exists? | layout-audit UNDEFINED TOKEN; read |
 | D3 | a new component is added | Was an existing component reused or parameterised before a new one was written? | read |
 | D4 | the screen sits among existing screens | Do its tables, toolbars and empty states match the two nearest screens that already have them? | read |
@@ -69,6 +69,7 @@ fails when a rule has no question here or a question names no rule.
 | B2 | there are buttons, icon-only ones above all | Does every button explain itself on hover and focus, with a tappable `[?]` on touch, and an accessible name that depends on neither? | explain-check NO EXPLAIN, NO TOUCH PATH, NO NAME |
 | B3 | something looks clickable | Is everything that cannot act drawn as a key, with no border, hover or press state? | read |
 | B4 | anything is clickable | Does everything that acts show the same visible change on hover, focus and press, at 3:1 or more, without moving? | focus-check NOFOCUS, WEAK |
+| B5 | there are follow-up actions or dialogs | Does the next action sit where the hand already is, with a dialog's primary action in thumb reach on a phone? | layout-audit REACH |
 
 ## T - Tables and columns
 
@@ -98,10 +99,11 @@ fails when a rule has no question here or a question names no rule.
 
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
-| A1 | an action changes state, takes time or can fail | Does every such action say what happened, through one toast system or a Saved note beside the field? | toast-check |
+| A1 | an action changes state, takes time or can fail | Does every such action say what happened, with the outcome on the control when the eye is on it, a toast only when it lands off-screen, and a completion state at the end of a long flow? | toast-check NOSTATE |
 | A2 | a toast can repeat | Does a repeated toast count on the node already on screen and restart its timer, never restacking? | toast-check RESTACK, REMOUNT, NO COUNT |
 | A3 | there is a clear or reset control | Does it clear everything it claims, with its label derived from what it clears? | read |
 | A4 | data loads, can be empty, fail or be denied | Is every applicable state shipped: loading, empty, error, partial, overflow, no permission? | read |
+| A5 | an action is pressed | Does the control change within 100ms, and the action resolve or show progress within 400ms (optimistic where the network is slower)? | toast-check SLOW |
 
 ## H - Honest buying flows
 
@@ -169,6 +171,7 @@ fails when a rule has no question here or a question names no rule.
 | M4 | there is a transition | Does every transition name its properties, with no `transition: all` and no ease-in? | motion-check ALL, EASEIN |
 | M5 | there are buttons | Does every button show a pressed state while held, with no delay, and does a button that changes state keep its element, its focus and its width (morph, don't swap), with no curve running past its end unless the style chose bounce? | motion-check NOPRESS, BOUNCE; focus-check LOSTFOCUS, PUSHED |
 | M6 | there are tooltips | Once one tooltip is open, does the next open at once? | explain-check SLOW NEXT |
+| M7 | there is a custom drag (carousel, sheet, swipe list) | Does a drag past the edge give and spring back instead of stopping dead? | motion-check DEADSTOP |
 
 ## C - Charts and data
 
@@ -275,6 +278,8 @@ question here fails.
 | TELL-hero | it is an internal tool screen | Is the text left-aligned and dense, with no centred hero? | read |
 | TELL-three-cards | there is a row of cards | Is the layout what the content needs, not three equal icon-heading-two-lines cards? | read |
 | TELL-filler | there is copy | Is there no filler copy ("Powerful", "Seamless", "Effortless", "Blazing fast")? | read |
+| TELL-greeting | there is a working screen (a dashboard, a list, a tool) | Does it open on the work, with no greeting banner across the top? | layout-audit GREETING |
+| TELL-sparkle | there is any interface | Is there no AI sparkle or "AI-powered" badge in the chrome? | layout-audit SPARKLE |
 
 ## Z - Things not to do (ui-rules.md, Appendix Z)
 

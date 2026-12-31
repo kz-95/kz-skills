@@ -1,6 +1,6 @@
 ---
 name: kz-uiuxrule
-description: "A one-element or one-line UI change (a label, a colour, a button style, a column) goes to kz-fastfix, not here. Stack-neutral, style-neutral UI rules for building, reviewing and governing an interface beyond one element - tables, forms, charts, overlays, layout, theming, motion, diagrams, performance, accessibility. 62 UI, 6 motion, 21 chart and 10 diagram rules and 16 principles, each with the failure it prevents and its check. Sizes the work first; reads and checks only what it touches. Four modes - adopt the rules into a project, review against them, build under them, or run the full reviewer/fixer loop. Use when creating, changing, reviewing or standardising a component, a screen or a project's UI, or when a screen looks unprofessional and the reason is not obvious. UI is anything a person opens: a page, a generated report, a dashboard, an export, an email template. Not for backend-only work."
+description: "A one-element or one-line UI change (a label, a colour, a button style, a column) goes to kz-fastfix, not here. Stack-neutral, style-neutral UI rules for building, reviewing and governing an interface beyond one element - tables, forms, charts, overlays, layout, theming, motion, diagrams, performance, accessibility. 64 UI, 7 motion, 21 chart and 10 diagram rules and 16 principles, each with the failure it prevents and its check. Sizes the work first; reads and checks only what it touches. Four modes - adopt the rules into a project, review against them, build under them, or run the full reviewer/fixer loop. Use when creating, changing, reviewing or standardising a component, a screen or a project's UI, or when a screen looks unprofessional and the reason is not obvious. UI is anything a person opens: a page, a generated report, a dashboard, an export, an email template. Not for backend-only work."
 version: 2.4.0
 license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 ---
@@ -24,8 +24,8 @@ Before reading a rule, apply the speed contract in `../kz-skill/SKILL.md` (engin
 
 **The rule ledger, on the full path only.** Reading the whole corpus at once loses the rules
 in its middle, so the full path goes through it one question at a time:
-`python scripts/ledger.py init` writes every question of `rules/questions.md` (the 99 rules, then the chart types, chart
-nevers, generated-UI tells, things not to do and principles, 185 in all) into `.kz/ledger.md`
+`python scripts/ledger.py init` writes every question of `rules/questions.md` (the 102 rules, then the chart types, chart
+nevers, generated-UI tells, things not to do and principles, 190 in all) into `.kz/ledger.md`
 in the project; mark each row Applies yes / no from its "Applies when" alone, read the full text
 only of the rules marked yes (by `rules/INDEX.md` or the pack that holds them), and before
 saying done give each yes a Verdict and its Evidence (the check and what it printed, or the file
@@ -74,7 +74,7 @@ category tables: `references/modes.md`, the part for your mode, when you are in 
    `popover-check.js`); form -> `form-check.js` (F1, F2) and `typing-check.js` at phone width
    (F8); dropdown -> `popover-check.js` (N2); modal -> `modal-check.js` (N1); controls ->
    `focus-check.js`; colour or theme -> `contrast-check.js` (Y2) in both themes; motion ->
-   `motion-check.js` (M1-M6); diagram -> `diagram-check.js` (G1-G10); toast ->
+   `motion-check.js` (M1-M7); diagram -> `diagram-check.js` (G1-G10); toast ->
    `toast-check.js` (A1, A2); tooltip or `[?]` -> `explain-check.js` (B2); then
    `layout-audit.js` at one wide width and 375px. Without a browser pane:
    `python ../kz-uicheck/scripts/run-checks.py <page.html> --checks <names> --width 390`, with
@@ -119,6 +119,6 @@ change the rule file and run `python scripts/build-index.py`). For the full path
 `rules/questions.md` asks every rule, chart type, tell, lesson and principle as one yes/no
 question (the ledger), and
 `rules/INDEX.md` routes by keyword to `rules/ui-rules.md` (read by section, never whole;
-Appendix Z before a large build), `chart-rules.md` (C1-C21), `motion-rules.md` (M1-M6),
+Appendix Z before a large build), `chart-rules.md` (C1-C21), `motion-rules.md` (M1-M7),
 `diagram-rules.md` (G1-G10) and `design-principles.md`; S1/S2 are in
 `../kz-engrules/rules/engineering-rules.md`. Cite rules by ID (`T2`, `V3`, `C5`).

@@ -33,6 +33,7 @@ When the work also added one of these, run its check too:
 | P2 | **Text is allowed to be longer than the mock.** The text in a row is the part that may shrink, and most layout engines will not shrink it below its content width until told so; long words break, truncated text stays reachable in full, and a translated label wants roughly a third more room than the English one. Dates, numbers and currencies come from the platform's locale formatter rather than being assembled by hand, and anything that says "1 item" takes its plural from the count. |
 | V3 | **Verify the layout, not only the behaviour.** Behaviour tests pass while the layout silently breaks: overflow, collisions, clipped text. Run the layout audit at every width the README names, the narrowest of them being the narrowest the project supports, before saying done. That pass is not a later one: it is where this entire class of defect hides, and every defect listed in Appendix K was invisible at the comfortable width. See Appendix K. |
 | X3 | **Left and right are content, not layout.** Spacing, alignment and borders are expressed as start and end, so a right-to-left language mirrors the interface instead of breaking it. Icons that mean direction - a back arrow, a next chevron, a progress bar - mirror with it; icons that mean a thing - a clock, a logo, a checkmark - do not. Anything hard-coded to one side is a rewrite the first time the product is translated. |
+| B5 | **The next action sits where the hand already is.** How long a target takes to hit depends on its size and on how far the pointer or thumb has to travel to it (Fitts), so the follow-up to a step is placed beside the control that started it, never across the screen; a dialog's confirm sits by its cancel at the end people read to; and on a phone a sheet or dialog puts its primary action in the bottom of the screen, where a thumb holding the phone reaches without a regrip. Targets meant to be hit often or in a hurry - close, dismiss, the next step - are large; a destructive one is kept away from the frequent one. `layout-audit.js` fails, at phone width, a dialog's primary action in the top third of the screen (`REACH`). |
 | L1 | **Hierarchy before decoration, and it has to survive a blur.** (brief) |
 | L3 | **Spacing is a rhythm, not an interval.** (brief) |
 | L4 | **Depth comes from light, or it is decoration.** (brief) |
@@ -85,6 +86,8 @@ forbidden by physics; all of them are defaults that nobody chose.
 | Centred hero text on an internal tool screen | Left-aligned, dense, scannable |
 | Three evenly-spaced feature cards with an icon, a heading and two lines each | Whatever the actual content needs |
 | Filler copy: "Powerful", "Seamless", "Effortless", "Blazing fast" | Say the specific thing (rule K1) |
+| A greeting across the top of a working screen: "Welcome back, Emma" with a wave | Open on the work: the numbers, the list, the next action. `layout-audit.js` `GREETING` |
+| An AI sparkle or an "AI-powered" badge in the interface | Say what the feature does, or nothing. `layout-audit.js` `SPARKLE` |
 
 The test: **would someone have chosen this, or is it just what appeared?** If the second,
 it is a tell. This matters most on the surfaces a user sees every day, where the default

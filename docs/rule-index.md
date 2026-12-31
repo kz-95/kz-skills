@@ -8,7 +8,7 @@ the check that catches it, is in [`ui-rules.md`](../skills/kz-uiuxrule/rules/ui-
 [`chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md). To find a rule by the words of your task rather
 than its letter, use the keyword router, [`INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md).
 
-99 rules. Each category links to its live wrong/right samples.
+102 rules. Each category links to its live wrong/right samples.
 
 ## D - Fitting the design system
 
@@ -51,6 +51,7 @@ Live samples: [Buttons and their explainers](https://kz-95.github.io/kz-skills/r
 | B2 | Every button is explainable, and its accessible name is not the explanation. |
 | B3 | A control that cannot act is rendered as a key, not as a button - after making sure it cannot act. |
 | B4 | Everything that acts answers the pointer, and it answers the same way. |
+| B5 | The next action sits where the hand already is. |
 
 ## T - Tables and columns
 
@@ -90,6 +91,7 @@ Live samples: [Actions and feedback](https://kz-95.github.io/kz-skills/reference
 | A2 | A repeated message counts, it does not restack. |
 | A3 | A control that claims to clear, clears everything it claims, and its label is derived from what it clears. |
 | A4 | Ship every applicable state |
+| A5 | An action answers within 100ms and resolves or shows progress within 400ms. |
 
 ## H - Honest buying flows
 
@@ -135,6 +137,7 @@ Live samples: [Motion](https://kz-95.github.io/kz-skills/reference/ui-rules-visu
 | M4 | A transition names what it moves, and it starts fast. |
 | M5 | A press answers before the action does. |
 | M6 | Once one tooltip is open, the next one opens at once. |
+| M7 | A drag that reaches an edge gives, then springs back. |
 
 ## G - Diagrams
 
