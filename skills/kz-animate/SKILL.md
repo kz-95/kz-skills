@@ -1,6 +1,6 @@
 ---
 name: kz-animate
-description: "Designing animation that means something - button presses, status buttons, AI thinking and loading states, type reveals, masks and crossfades, drags, and motion for promo video - from a catalog of the patterns in studied motion reels, sorted by what each one tells the user, with the craft that makes motion feel built (anticipation, follow-through, arcs, staging, peak-end) and the guardrails the reels break (loops that never rest, split words read letter by letter, outline and gradient text that loses contrast, long waits that say nothing). Ships a live specimen of twelve patterns that passes every kz check. Use when the work is how something should move; kz-motionrule holds the motion rules themselves. Triggers on \"/kz-animate\", \"animate this\", \"animation design\", \"motion design\", \"micro-interaction\", \"button press effect\", \"loader\", \"loading animation\", \"thinking state\", \"text reveal\", \"type animation\"."
+description: "Designing animation that means something - button presses, status buttons, AI thinking and loading states, toasts, file uploads, form inputs, scroll-driven pages, type reveals, masks and crossfades, drags, and motion for promo video - from a catalog of the patterns in studied motion reels, sorted by what each one tells the user, with the craft that makes motion feel built (anticipation, follow-through, arcs, staging, peak-end) and the guardrails the reels break (loops that never rest, split words read letter by letter, outline and gradient text that loses contrast, long waits that say nothing). Ships a live specimen of twelve patterns that passes every kz check. Use when the work is how something should move; kz-motionrule holds the motion rules themselves. Triggers on \"/kz-animate\", \"animate this\", \"animation design\", \"motion design\", \"micro-interaction\", \"button press effect\", \"loader\", \"loading animation\", \"thinking state\", \"text reveal\", \"type animation\"."
 license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 ---
 
@@ -24,6 +24,7 @@ Read on when the work is designing motion: a set of micro-interactions, a loadin
 | Checking existing motion against the rules | `../kz-motionrule/` and `motion-check` |
 | One transition, one curve, one press state | `../kz-fastfix/` with the `kz-flashrule` M line |
 | A screen that also moves | `../kz-uiuxrule/`; come here for the moving part |
+| Toasts, file uploads, form inputs, scroll-driven pages | **This skill** for the motion (catalog sections 9 to 13); the rules for each are in `kz-uiuxrule` |
 | A crew run whose tasks move (`kz-crew021`) | Each motion task is designed here and built as a `kz-uiuxrule` mode 3 task; CR checks the guardrails below |
 
 ## How to design a motion
@@ -57,6 +58,11 @@ Read on when the work is designing motion: a set of micro-interactions, a loadin
   After about two seconds it names its stage ("Reading 3 files") and how long it has run, it has a Stop, streamed text goes into a region marked `aria-busy` rather than a live region (which would read every word), and one announcement says it is done.
   A loader shown for under about 300ms is a flicker: wait before showing it.
 - **The outcome goes on the control** (A1): Copy becomes Copied, the button shows its own progress (A5), and its width does not change while it does (stack the labels in one grid cell).
+- **Every gesture has a plain alternative.**
+  Swipe to delete, long-press, drag to reorder, slide to confirm and pull to refresh each have a button, a menu item or a keyboard route that does the same (WCAG 2.5.1, 2.5.7).
+  No kz check finds a gesture-only action yet; try each one with the keyboard alone.
+- **Scroll is never taken over.**
+  A scroll-driven scene pins and changes with scroll position, but the wheel, trackpad, keyboard and scrollbar keep working at the person's speed, and under reduced motion it is a plain page.
 - **Decoration is the exception.**
   Confetti, jelly, gooey splits and like bursts celebrate: keep them for a rare peak (the end of a long flow, a first success), never on a control used every day, and turn them off under reduced motion.
 - **Everything in M1-M7 still holds**: transform, opacity and clip-path only; never from `scale(0)`; never `transition: all` or ease-in; every button has a press state; a drag gives at its edge.
