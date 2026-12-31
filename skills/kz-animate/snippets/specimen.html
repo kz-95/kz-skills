@@ -1,0 +1,369 @@
+<!doctype html>
+<!-- specimen.html - twelve motion patterns, each done right (kz-animate).
+
+     A specimen sheet in the format the studied reels use: one cell per pattern, numbered and named,
+     each live. Every cell says which rule it serves; ../SKILL.md says when to reach for which.
+     Copy the cells you need; there are no dependencies.
+
+     Checks it passes, at 1280px and 375px, light and dark: all fourteen kz-uicheck checks, run in CI on
+     every pull request. YOUR COPY IS NOT CHECKED until you run them on it:
+         python ~/.claude/skills/kz-uicheck/scripts/run-checks.py your-page.html --checks motion-check,focus-check,layout-audit --width 375
+     (from the repository: skills/kz-uicheck/scripts/run-checks.py) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion specimen - kz-animate</title>
+<style>
+:root{
+  --bg:#f3efe7; --surface:#fffdf9; --text:#1c1a18; --muted:#5d554e; --line:#ddd5ca;
+  --accent:#b8400f; --accent-ink:#9a360c; --on-accent:#ffffff; --accent-soft:#f6e3d8;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px; --r:10px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-spring:linear(0, 0.004 1%, 0.015 2%, 0.053 4%, 0.141 7%, 0.325 12%, 0.51 17%, 0.64 21%, 0.749 25%, 0.834 29%, 0.898 33%, 0.944 37%, 0.982 42%, 1.007 49%, 1.015 59%, 1);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151311; --surface:#1f1c19; --text:#eee9e3; --muted:#a79f97; --line:#3a352f;
+  --accent:#ff8f5e; --accent-ink:#ffa47c; --on-accent:#1a0e08; --accent-soft:#3a2418;
+}}
+*{box-sizing:border-box}
+body{margin:0;padding:var(--s5) var(--s4) var(--s6);background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto}
+header h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em}
+header p{margin:var(--s2) 0 0;color:var(--muted);max-width:34em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s3);margin-top:var(--s5)}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3)}
+.cell .no{font:12px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+.cell h2{margin:0;font-size:16px}
+.stage{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:var(--s2)}
+.note{margin:auto 0 0;font-size:13px;color:var(--muted);max-width:34em}   /* pinned to the cell's foot, so notes line up across a row */
+.row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* one button for every cell: 44px, a pressed state that is quicker than its release (M5) */
+.btn{position:relative;min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
+  color:var(--text);font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;overflow:hidden;
+  transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out)}
+.btn:active{transform:scale(.97);transition-duration:80ms}
+.btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn[aria-disabled="true"]{cursor:default}
+.btn:not(.primary)[aria-disabled="true"]{color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-ink)}
+
+/* labels stacked in one grid cell: the button is as wide as its widest label, so a swap never moves
+   its neighbours (motion appendix, "Morph, don't swap") */
+.swap{display:inline-grid;align-items:center}
+.swap>.lab{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:var(--s2);
+  transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
+.swap>.lab[data-off]{opacity:0;transform:translateY(4px)}
+.num{font-variant-numeric:tabular-nums}
+
+/* 03: hold to publish - a linear fill, the one place linear is right (motion appendix, curves) */
+.hold .fill{position:absolute;inset:0;background:var(--accent-soft);transform:scaleX(0);transform-origin:left center;
+  transition:transform 200ms var(--ease-out)}
+.hold.holding .fill{transform:scaleX(1);transition:transform 1500ms linear}
+.hold .lab{position:relative}
+
+/* 04: building - progress on the control itself */
+.build .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent-ink);transform:scaleX(var(--p,0));
+  transform-origin:left center;transition:transform 200ms linear}
+
+/* 05: thinking - a progress indicator that also says what it is doing */
+.think{width:100%}
+.status{display:flex;align-items:center;gap:var(--s2);min-height:20px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:0}
+.busy .dot{opacity:1;animation:breathe 1.2s var(--ease-out) infinite}
+@keyframes breathe{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1);opacity:1}}
+.answer{min-height:63px;margin:0;font-size:14px}
+.stop{visibility:hidden}
+.busy .stop{visibility:visible}
+
+/* 06: a word split for its entrance, read as one phrase */
+.split{margin:0;font-size:36px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
+.split .ch{display:inline-block}
+.split.play .ch{animation:rise 520ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+@keyframes rise{from{transform:translateY(.45em);opacity:0}to{transform:none;opacity:1}}
+
+/* 07: an ambient loop that rests on its own, inside five seconds (WCAG 2.2.2) */
+.chip{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border:1px solid var(--line);border-radius:999px;font-size:13px}
+.chip .pulse{width:8px;height:8px;border-radius:50%;background:var(--text)}
+.chip.play .pulse{animation:ping 1.4s var(--ease-out) 3}
+@keyframes ping{0%{box-shadow:0 0 0 0 var(--muted)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* 08: a mask, not a fade - the panel wipes up from the edge it belongs to (M1: clip-path) */
+.photo{position:relative;width:100%;height:120px;border-radius:var(--r);background:var(--accent-soft);overflow:hidden}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:var(--s3);background:var(--surface);border-top:1px solid var(--line);
+  font-size:13px;clip-path:inset(100% 0 0 0);visibility:hidden;
+  transition:clip-path 260ms var(--ease-out),visibility 0s linear 260ms}
+.photo.open .cap{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path 260ms var(--ease-out),visibility 0s}
+.photo .tag{position:absolute;left:var(--s3);top:var(--s3);font-size:13px;font-weight:600}
+
+/* 09: icons crossfade through a blur of 2px at most (motion appendix, crossfades) */
+.ico{width:16px;height:16px;fill:currentColor}
+.swap>.lab.blur{transition:opacity 160ms var(--ease-out),filter 160ms var(--ease-out),transform 160ms var(--ease-out)}
+.swap>.lab.blur[data-off]{filter:blur(2px);transform:scale(.85)}
+
+/* 10: one soft pulse to confirm */
+.pulse-once{animation:confirm 320ms var(--ease-out)}
+@keyframes confirm{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* 11: a drag that gives at its edge, then springs back (M7) */
+.rail{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);touch-action:pan-y;cursor:grab;user-select:none}
+.track{display:flex;gap:var(--s2);padding:var(--s2);width:max-content}
+.track.spring{transition:transform 500ms var(--ease-spring)}
+.track div{width:96px;height:64px;border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:12px}
+
+/* 12: several things arriving: one after another, 40ms apart, once */
+.list{margin:0;padding:0;list-style:none;width:100%}
+.list li{padding:6px 0;border-bottom:1px solid var(--line)}
+.list.play li{animation:enter 240ms var(--ease-out) both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes enter{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* Reduced motion keeps every change and drops the travel: fades stay, scale, slide and pulse go (M1) */
+@media (prefers-reduced-motion:reduce){
+  .btn:active{transform:none}
+  .split.play .ch{animation:fade 200ms linear both;animation-delay:0ms}
+  .list.play li{animation:fade 200ms linear both;animation-delay:0ms}
+  .busy .dot{animation:none;opacity:1}
+  .chip.play .pulse{animation:none}
+  .pulse-once{animation:none}
+  .swap>.lab[data-off],.swap>.lab.blur[data-off]{transform:none;filter:none}
+  .photo .cap{transition:opacity 200ms linear,visibility 0s linear 200ms;clip-path:none;opacity:0}
+  .photo.open .cap{opacity:1;transition:opacity 200ms linear,visibility 0s}
+  .track.spring{transition:none}
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+footer{margin-top:var(--s5);color:var(--muted);font-size:13px;max-width:34em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Motion, done right</h1>
+  <p>Twelve patterns from the studied reels, each live and each tied to the rule it serves. Press,
+  hold and drag them; turn on reduced motion and they still say what changed.</p>
+</header>
+
+<main class="grid">
+  <section class="cell" aria-labelledby="c1">
+    <span class="no">01</span><h2 id="c1">Press</h2>
+    <div class="stage"><button class="btn" type="button">Press and hold</button></div>
+    <p class="note">Shrinks to 97% the moment it is held and lets go slower than it went down. M5.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c2">
+    <span class="no">02</span><h2 id="c2">Copied</h2>
+    <div class="stage">
+      <button class="btn swap" type="button" id="copy" data-kz-press-test><span class="lab">Copy link</span><span class="lab" data-off aria-hidden="true">Copied</span></button>
+      <span class="sr" role="status" id="copySay"></span>
+    </div>
+    <p class="note">The button says what happened, in place, for two seconds; the same width throughout. A1.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c3">
+    <span class="no">03</span><h2 id="c3">Hold to publish</h2>
+    <div class="stage">
+      <button class="btn hold" type="button" id="hold"><span class="fill"></span><span class="lab swap"><span class="lab">Hold to publish</span><span class="lab" data-off aria-hidden="true">Published</span></span></button>
+      <span class="status" role="status" id="holdSay"></span>
+    </div>
+    <p class="note">A linear fill over 1.5 seconds; letting go early drains it back. Space or Enter holds too.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c4">
+    <span class="no">04</span><h2 id="c4">Building</h2>
+    <div class="stage">
+      <button class="btn primary swap build" type="button" id="build" data-kz-press-test><span class="lab">Deploy</span><span class="lab num" data-off aria-hidden="true"><span>Building <span id="pct">0</span>%</span></span><span class="lab" data-off aria-hidden="true">Live</span><span class="bar"></span></button>
+      <span class="sr" role="status" id="buildSay"></span>
+    </div>
+    <p class="note">Progress lives on the control that started it, in figures that do not jitter. A1, A5.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c5">
+    <span class="no">05</span><h2 id="c5">Thinking</h2>
+    <div class="stage think" id="think">
+      <div class="row"><button class="btn" type="button" id="ask">Ask</button><button class="btn stop" type="button" id="stop">Stop</button></div>
+      <div class="status"><span class="dot"></span><span id="stage"></span></div>
+      <p class="answer" id="answer" aria-busy="false"></p>
+      <span class="sr" role="status" id="askSay"></span>
+    </div>
+    <p class="note">A long wait says what it is doing and for how long, can be stopped, and is announced
+    once when the answer is ready; the streamed words are not read out one by one.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c6">
+    <span class="no">06</span><h2 id="c6">Split reveal</h2>
+    <div class="stage">
+      <p class="split" id="split"><span class="sr">Look closer</span><span aria-hidden="true" id="splitVis"></span></p>
+      <button class="btn" type="button" id="splitGo">Replay</button>
+    </div>
+    <p class="note">Letters rise once, 30ms apart. A screen reader hears "Look closer", not one letter at a
+    time: the letters are hidden from it and a whole copy is not.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c7">
+    <span class="no">07</span><h2 id="c7">Ambient, then rest</h2>
+    <div class="stage">
+      <span class="chip play" id="chip"><span class="pulse"></span>Recording</span>
+      <button class="btn" type="button" id="chipGo">Replay</button>
+    </div>
+    <p class="note">Three pulses, then still: decoration that moves past five seconds needs a pause, so
+    this one stops first.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c8">
+    <span class="no">08</span><h2 id="c8">Mask reveal</h2>
+    <div class="stage">
+      <div class="photo" id="photo"><span class="tag">Kepong Baru 2</span><div class="cap" id="cap">Roof sheets on site Tuesday; inspection Friday if the rain holds.</div></div>
+      <button class="btn" type="button" id="photoGo" aria-pressed="false" aria-controls="cap">Show details</button>
+    </div>
+    <p class="note">The caption wipes up from the edge it belongs to, a mask rather than a fade. M1.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c9">
+    <span class="no">09</span><h2 id="c9">Icon crossfade</h2>
+    <div class="stage">
+      <button class="btn swap" type="button" id="play" aria-pressed="false"><span class="lab blur"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Play</span><span class="lab blur" data-off aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>Pause</span></button>
+    </div>
+    <p class="note">The two icons cross through a 2px blur, so it reads as one thing changing, not two.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c10">
+    <span class="no">10</span><h2 id="c10">Pulse to confirm</h2>
+    <div class="stage">
+      <button class="btn swap" type="button" id="save" data-kz-press-test><span class="lab">Save changes</span><span class="lab" data-off aria-hidden="true">Saved</span></button>
+      <span class="sr" role="status" id="saveSay"></span>
+    </div>
+    <p class="note">One soft pulse as it lands, never a loop. A1, M1.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c11">
+    <span class="no">11</span><h2 id="c11">Edge give</h2>
+    <div class="stage">
+      <div class="rail" data-drag="x" id="rail"><div class="track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Kepong Baru</div></div></div>
+    </div>
+    <p class="note">Pulled past its end it follows a third of the way, then springs back. M7.</p>
+  </section>
+
+  <section class="cell" aria-labelledby="c12">
+    <span class="no">12</span><h2 id="c12">Stagger</h2>
+    <div class="stage">
+      <ul class="list" id="list"><li style="--i:0">Roof sheets</li><li style="--i:1">Gutters</li><li style="--i:2">Scaffold</li><li style="--i:3">Painters</li></ul>
+      <button class="btn" type="button" id="listGo">Replay</button>
+    </div>
+    <p class="note">Four rows arrive 40ms apart, once, and are all in place in under half a second.</p>
+  </section>
+</main>
+<footer>Every cell passes the kz checks at 1280px and 375px, light and dark. The words in each note say
+which rule it serves; kz-animate's SKILL.md says when to use which.</footer>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function show(btn, i) {                     /* show label i of a .swap button, hide the rest */
+    Array.prototype.forEach.call(btn.querySelectorAll(':scope > .lab'), function (l, k) {
+      if (k === i) { l.removeAttribute('data-off'); l.removeAttribute('aria-hidden'); }
+      else { l.setAttribute('data-off', ''); l.setAttribute('aria-hidden', 'true'); }
+    });
+  }
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* 02 Copied */
+  var ct;
+  $('copy').addEventListener('click', function () {
+    try { if (navigator.clipboard) { navigator.clipboard.writeText(location.href).catch(function () {}); } } catch (e) { /* no clipboard here */ }
+    show(this, 1); $('copySay').textContent = 'Link copied';
+    clearTimeout(ct); var b = this; ct = setTimeout(function () { show(b, 0); $('copySay').textContent = ''; }, 2000);
+  });
+
+  /* 03 Hold to publish */
+  var hold = $('hold'), ht = null, done = false, inner = hold.querySelector('.swap');
+  function start() { if (done) { return; } hold.classList.add('holding'); $('holdSay').textContent = '';
+    ht = setTimeout(function () { done = true; hold.classList.remove('holding'); show(inner, 1); $('holdSay').textContent = 'Published';
+      setTimeout(function () { done = false; show(inner, 0); $('holdSay').textContent = ''; }, 2500); }, 1500); }
+  function cancel() { if (!ht || done) { return; } clearTimeout(ht); ht = null; hold.classList.remove('holding');
+    $('holdSay').textContent = 'Keep holding to publish'; }
+  hold.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { hold.addEventListener(ev, cancel); });
+  hold.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+  hold.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { cancel(); } });
+  hold.addEventListener('click', function () { if (!done && !ht) { $('holdSay').textContent = 'Hold for 1.5 seconds to publish'; } });
+
+  /* 04 Building */
+  var build = $('build'), running = false;
+  build.addEventListener('click', function () {
+    if (running) { return; }
+    running = true; build.setAttribute('aria-busy', 'true'); build.setAttribute('aria-disabled', 'true'); show(build, 1);
+    var p = 0, t = setInterval(function () {
+      p = Math.min(100, p + 10); $('pct').textContent = p; build.style.setProperty('--p', p / 100);
+      if (p === 100) { clearInterval(t); show(build, 2); build.removeAttribute('aria-busy'); $('buildSay').textContent = 'Deployed, live';
+        setTimeout(function () { show(build, 0); build.style.setProperty('--p', 0); $('pct').textContent = 0; build.removeAttribute('aria-disabled');
+          $('buildSay').textContent = ''; running = false; }, 2200); }
+    }, 250);
+  });
+
+  /* 05 Thinking: say what, for how long, let it stop, announce once */
+  var think = $('think'), timers = [], busy = false;
+  function clear() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function finish(msg) { clear(); busy = false; think.classList.remove('busy'); $('answer').setAttribute('aria-busy', 'false');
+    $('ask').removeAttribute('aria-disabled'); $('stage').textContent = msg; $('askSay').textContent = msg; }
+  $('ask').addEventListener('click', function () {
+    if (busy) { return; }
+    busy = true; clear(); think.classList.add('busy'); $('ask').setAttribute('aria-disabled', 'true');
+    $('answer').textContent = ''; $('answer').setAttribute('aria-busy', 'true'); $('askSay').textContent = '';
+    var s = 0; $('stage').textContent = 'Reading 3 files, 0s';
+    timers.push(setInterval(function () { s++; $('stage').textContent = (s < 3 ? 'Reading 3 files, ' : 'Writing the answer, ') + s + 's'; }, 1000));
+    timers.push(setTimeout(function () {
+      var words = 'The roof crew starts Monday; the painters follow once the scaffold comes down.'.split(' '), i = 0;
+      timers.push(setInterval(function () { if (i < words.length) { $('answer').textContent += (i ? ' ' : '') + words[i++]; } else { finish('Answer ready'); } }, 90));
+    }, 2600));
+  });
+  $('stop').addEventListener('click', function () { if (busy) { finish('Stopped. Ask again to continue.'); } });
+
+  /* 06 Split reveal: letters for the eye only */
+  var phrase = 'Look closer';
+  $('splitVis').innerHTML = phrase.split('').map(function (c, i) { return '<span class="ch" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>'; }).join('');
+  $('splitGo').addEventListener('click', function () { replay($('split'), 'play'); });
+  $('split').classList.add('play');
+
+  /* 07 Ambient, then rest */
+  $('chipGo').addEventListener('click', function () { replay($('chip'), 'play'); });
+
+  /* 08 Mask reveal */
+  $('photoGo').addEventListener('click', function () {
+    var open = !$('photo').classList.contains('open'); $('photo').classList.toggle('open', open);
+    this.setAttribute('aria-pressed', String(open)); this.textContent = open ? 'Hide details' : 'Show details';
+  });
+
+  /* 09 Icon crossfade */
+  $('play').addEventListener('click', function () { var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on)); show(this, on ? 1 : 0); });
+
+  /* 10 Pulse to confirm */
+  var stt;
+  $('save').addEventListener('click', function () { show(this, 1); replay(this, 'pulse-once'); $('saveSay').textContent = 'Changes saved';
+    clearTimeout(stt); var b = this; stt = setTimeout(function () { show(b, 0); $('saveSay').textContent = ''; }, 2000); });
+
+  /* 11 Edge give */
+  (function (el) {
+    var track = el.firstElementChild, x0 = 0, pos = 0, start0 = 0, down = false;
+    function min() { return Math.min(0, el.clientWidth - track.scrollWidth); }
+    el.addEventListener('pointerdown', function (e) { down = true; x0 = e.clientX; start0 = pos; track.classList.remove('spring');
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer has nothing to capture */ } });
+    el.addEventListener('pointermove', function (e) { if (!down) { return; }
+      var p = start0 + (e.clientX - x0), lo = min(); pos = p > 0 ? p / 3 : p < lo ? lo + (p - lo) / 3 : p;
+      track.style.transform = 'translateX(' + pos + 'px)'; });
+    function up() { if (!down) { return; } down = false; var lo = min();
+      if (pos > 0 || pos < lo) { pos = pos > 0 ? 0 : lo; track.classList.add('spring'); track.style.transform = 'translateX(' + pos + 'px)'; } }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }($('rail')));
+
+  /* 12 Stagger */
+  $('listGo').addEventListener('click', function () { replay($('list'), 'play'); });
+  $('list').classList.add('play');
+}());
+</script>
+</body>
+</html>

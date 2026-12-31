@@ -305,9 +305,24 @@
 
   /* ---- press probes (A5, A1): controls the page marked safe to press with data-kz-press-test ---- */
   var presses = Array.prototype.filter.call(document.querySelectorAll('[data-kz-press-test]'), function (b) { return shown(b) && !skipped(b) && !b.disabled; });
+  /* the label a person reads: a control that keeps every label in the DOM to hold its width (the
+     motion appendix's stacked labels) changes only which one is shown, so read the shown text.
+     (Named apart from shown() above, which says whether an element is on screen.) */
+  function visibleLabel(el) {
+    var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (var t = w.nextNode(); t; t = w.nextNode()) {
+      var vis = true;
+      for (var a = t.parentElement; a && a !== el.parentElement; a = a.parentElement) {
+        var c = getComputedStyle(a);
+        if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) < 0.5 || a.getAttribute('aria-hidden') === 'true') { vis = false; break; }
+      }
+      if (vis) { out.push(t.nodeValue); }
+    }
+    return out.join('').replace(/\s+/g, ' ').trim();
+  }
   function sig(el) {
     var cs = getComputedStyle(el);
-    return [el.textContent.replace(/\s+/g, ' ').trim(), el.getAttribute('aria-label'), el.getAttribute('aria-busy'),
+    return [el.textContent.replace(/\s+/g, ' ').trim(), visibleLabel(el), el.getAttribute('aria-label'), el.getAttribute('aria-busy'),
       el.getAttribute('aria-pressed'), el.disabled, el.className, cs.backgroundColor, cs.color, cs.opacity].join('|');
   }
   function liveText() {

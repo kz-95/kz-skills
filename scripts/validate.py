@@ -138,8 +138,8 @@ for base, dirs, files in os.walk(skills_dir):
         depth = len(os.path.relpath(base, skills_dir).split(os.sep))
         if depth > 1 and "ui-glance" not in base:
             fail("%s: a skill nested %d deep is read by its parent but is not registered as a command" % (rel, depth))
-if found < 14:
-    fail("expected at least 14 skills under skills/ (thirteen plus ui-glance), found %d" % found)
+if found < 15:
+    fail("expected at least 15 skills under skills/ (fourteen plus ui-glance), found %d" % found)
 
 # 1a. every finding code a check prints is named in the check docs ----------------------------
 # An agent that reads "NOSORT" in a check's output looks it up in kz-uicheck's SKILL.md or

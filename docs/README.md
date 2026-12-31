@@ -5,7 +5,7 @@ One row per document: what it covers, what kind of document it is, and **when to
 | Document | Kind | Covers | Reach for it when |
 |---|---|---|---|
 | [install.md](install.md) | Guide | Installing in Claude Code (plugin and by hand) and in other agents; which lane to call; wiring the optional purpose hook; fixing "it does not show up" | You are setting this up, or a skill is not appearing as a command |
-| [how-they-fit.md](how-they-fit.md) | Guide | The thirteen skills, what each is for, and how a request is routed between them | You are not sure which skill a task needs |
+| [how-they-fit.md](how-they-fit.md) | Guide | The fourteen skills, what each is for, and how a request is routed between them | You are not sure which skill a task needs |
 | [benchmark.md](benchmark.md) | Record | What the skills cost in time and tokens and what they buy in check failures, rubric items and a blind judge's preference, measured before and after the speed contract on Sonnet 5.5 and Opus 5.5 (BEFORE, AFTER and AFTER 2) | You want to know how much slower the skills make an agent, which lane to use when speed matters, or what a change to the skills did |
 | [../scripts/bench/README.md](../scripts/bench/README.md) | Guide | The benchmark harness in `scripts/bench/`: the eight tasks, the conditions, scoring with the kz checks, axe and Lighthouse, the blind judge, and how to run it again; it spends real money | You changed a skill and want to measure it before and after |
 | [with-impeccable.md](with-impeccable.md) | Guide | Using these skills alongside impeccable (a style skill): who decides what, where they agree, the three places they can pull against each other | You want a style from impeccable and correct behaviour from here |

@@ -1,6 +1,6 @@
 # kz-skills
 
-> Stack-neutral UI/UX rules for AI coding agents, with fourteen paste-in browser checks that measure them. 64 UI rules, 7 motion rules, 21 chart rules, 10 diagram rules and 16 design principles, in thirteen installable Claude Code skills. Each rule states the obligation, the failure that follows when it is missed, and the check that catches it. Licence: Apache-2.0 with Commons Clause (free to use, modify and use commercially; not to be sold). Usable by any agent that reads Markdown.
+> Stack-neutral UI/UX rules for AI coding agents, with fourteen paste-in browser checks that measure them. 64 UI rules, 7 motion rules, 21 chart rules, 10 diagram rules and 16 design principles, in fourteen installable Claude Code skills. Each rule states the obligation, the failure that follows when it is missed, and the check that catches it. Licence: Apache-2.0 with Commons Clause (free to use, modify and use commercially; not to be sold). Usable by any agent that reads Markdown.
 
 Facts: 102 rules in all (64 UI + 7 motion + 21 chart + 10 diagram). 26 recorded agent mistakes (Appendix Z of the UI rules). Every rule has a wrong sample and a right sample on the live reference page. Rules are numbered by category letter and number (T1, F9, N2, C5, G6) and the numbers never change.
 
@@ -25,6 +25,7 @@ This file is served at https://kz-95.github.io/kz-skills/llms.txt and at https:/
 - [kz-uiuxrule](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uiuxrule/SKILL.md): reviews, audits, larger UI work and "make it production"; four modes (adopt, review, build, loop)
 - [kz-uicheck](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-uicheck/SKILL.md): fourteen paste-in browser checks, pointed at the screen the work is on
 - [kz-motionrule](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-motionrule/SKILL.md): the motion rules alone, M1-M7, with motion-check.js
+- [kz-animate](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-animate/SKILL.md): designing motion - studied patterns sorted by what they tell the user, the craft, a checked specimen of twelve
 - [kz-diagramrule](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-diagramrule/SKILL.md): the diagram rules alone, G1-G10, with diagram-check.js
 - [kz-judge](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-judge/SKILL.md): wording rules a script cannot measure, judged by word lists (no install) or a local Laya; no agent tokens
 - [kz-reflect](https://raw.githubusercontent.com/kz-95/kz-skills/main/skills/kz-reflect/SKILL.md): records what went wrong, classifies it, proposes the rule change; a person approves

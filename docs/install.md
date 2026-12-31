@@ -1,6 +1,6 @@
 # Install
 
-Thirteen skills, each a folder with a `SKILL.md`. Install all of them: `kz-uiuxrule` links to `kz-engrules`, `kz-askcard` and `kz-uicheck` as siblings, and `kz-crew021` calls most of the others.
+Fourteen skills, each a folder with a `SKILL.md`. Install all of them: `kz-uiuxrule` links to `kz-engrules`, `kz-askcard` and `kz-uicheck` as siblings, and `kz-crew021` calls most of the others.
 
 ## Any agent, with the skills CLI
 
@@ -25,7 +25,7 @@ claude plugin marketplace add kz-95/kz-skills
 claude plugin install kz-skills@kz-skills
 ```
 
-The plugin installs and enables all thirteen skills.
+The plugin installs and enables all fourteen skills.
 Then call the lane that fits: `/kz-fastfix` for a one-line edit, `/kz-flashrule` for everyday UI building, `/kz-uiuxrule` for reviews, audits and "make it production", or `/kz-skill` when you are not sure which skill fits.
 The skills cost time and tokens on purpose; [`benchmark.md`](benchmark.md) has the measured cost of each lane on Sonnet 5.5 and Opus 5.5.
 
@@ -71,7 +71,7 @@ The skills are plain Markdown. There is no build step.
 
 ## It does not show up as a command
 
-The usual cause is **nesting**. Claude Code registers `skills/<name>/SKILL.md` and nothing deeper. If a skill sits inside another skill's folder, it is read by its parent but is not a command. Each of the thirteen must be a direct child of your skills folder:
+The usual cause is **nesting**. Claude Code registers `skills/<name>/SKILL.md` and nothing deeper. If a skill sits inside another skill's folder, it is read by its parent but is not a command. Each of the fourteen must be a direct child of your skills folder:
 
 ```
 ~/.claude/skills/
