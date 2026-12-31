@@ -74,17 +74,18 @@ const CARDS = {
   ].join("\n"),
 };
 
-/* Used only when packs/LOOKUP.md cannot be read (a copy without kz-uiuxrule beside it). */
+/* Used only when packs/LOOKUP.md cannot be read (a copy without kz-uiuxrule beside it).
+   scripts/validate.py fails when this drifts from LOOKUP.md. */
 const FALLBACK_PACKS = [
-  ["feedback", "toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm"],
-  ["explain", "tooltip, icon button, [?], hint, help, explainer, hover, halo"],
-  ["table", "table, list, grid, rows, column, filter, sort, search, pagination, total"],
+  ["feedback", "toast, snackbar, notification, undo, saved, save, loading, progress, delete, remove, confirm, copy, copied, like, follow, approve, bookmark, skeleton, empty state"],
+  ["explain", "tooltip, icon button, [?], hint, help, explainer, hover, halo, toolbar, action row, icon, badge"],
+  ["table", "table, list, grid, rows, column, filter, sort, search, pagination, total, balance, budget, split, money"],
   ["chart", "chart, graph, plot, legend, axis, series, KPI, dashboard, data viz"],
-  ["form", "form, field, input, validation, required, submit, draft, wizard, amount, typing"],
-  ["overlay", "modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link"],
-  ["layout", "layout, spacing, mobile, phone, responsive, breakpoint, card, page, scroll, overflow"],
-  ["theme", "colour, color, dark mode, theme, contrast, token, font, typography"],
-  ["motion", "animation, transition, motion, easing, hover effect, press, reduced motion"],
+  ["form", "form, field, input, validation, required, submit, draft, wizard, amount, typing, checkout, payment, pricing, subscription, autocomplete, suggestion, suggestions, combobox, date picker, stepper, quantity, upload, login, sign in, sign up"],
+  ["overlay", "modal, dialog, sheet, drawer, popover, dropdown, menu, tab, back, route, deep link, cookie banner, consent, navigation, nav, tab bar, bottom bar, breadcrumbs"],
+  ["layout", "layout, spacing, mobile, phone, responsive, breakpoint, card, page, scroll, overflow, screen, section, header, footer, hero, landing, sidebar, onboarding, settings, steps, timeline"],
+  ["theme", "colour, color, dark mode, theme, contrast, token, font, typography, palette, status colour"],
+  ["motion", "animation, transition, motion, easing, hover effect, press, reduced motion, drag, swipe, carousel, slider, gesture, pull to refresh, spring"],
   ["diagram", "diagram, flowchart, architecture, sequence, state machine, swimlane, boxes and arrows"],
 ];
 

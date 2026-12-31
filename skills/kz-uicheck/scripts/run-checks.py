@@ -5,6 +5,7 @@ install beyond Python 3 and Chrome. For generated pages, static reports, and a p
     python run-checks.py page.html                       every check, at 1280px
     python run-checks.py page.html --checks table-check,popover-check --width 390
     python run-checks.py app.html --hash orders --tap "#tab-open,#new-order" --wait ".sheet"
+    python run-checks.py page.html --checks path/to/my-check.js   any check file of the same shape
 
 Prints each check's findings and exits 1 if any check found a problem (advisories do not fail it).
 
@@ -138,10 +139,22 @@ def main():
     taps = [t.strip() for t in a.tap.split(",") if t.strip()]
 
     page = os.path.abspath(a.page)
-    names = [n.strip().replace(".js", "") for n in a.checks.split(",") if n.strip()]
     sources = {}
     known = sorted(f[:-3] for f in os.listdir(CHECKS_DIR) if f.endswith(".js"))
+    # a check is a name from checks/ or the path of any check file of the same shape (an IIFE
+    # returning its findings): the reference page's rules-check.js runs this way in CI
+    paths = {}
+    names = []
+    for n in (n.strip() for n in a.checks.split(",") if n.strip()):
+        if n.endswith(".js") and ("/" in n or os.sep in n) and os.path.isfile(n):   # a path, not a bare name
+            key = os.path.basename(n)[:-3]
+            paths[key] = os.path.abspath(n)
+            names.append(key)
+        else:
+            names.append(n.replace(".js", ""))
     for i, n in enumerate(names):
+        if n in paths:
+            continue
         if n not in known:
             # "layout" for layout-audit, "contrast" for contrast-check: a unique prefix is enough
             hits = [k for k in known if k.startswith(n)]
@@ -149,7 +162,7 @@ def main():
                 sys.exit("no such check: %s (the checks are: %s)" % (n, ", ".join(known)))
             names[i] = hits[0]
     for n in names:
-        p = os.path.join(CHECKS_DIR, n + ".js")
+        p = paths.get(n) or os.path.join(CHECKS_DIR, n + ".js")
         sources[n] = open(p, encoding="utf-8").read()
 
     raw = open(page, encoding="utf-8", errors="replace").read()

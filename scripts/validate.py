@@ -141,6 +141,33 @@ for base, dirs, files in os.walk(skills_dir):
 if found < 14:
     fail("expected at least 14 skills under skills/ (thirteen plus ui-glance), found %d" % found)
 
+# 1a. every finding code a check prints is named in the check docs ----------------------------
+# An agent that reads "NOSORT" in a check's output looks it up in kz-uicheck's SKILL.md or
+# references/checks.md; a code named in neither cannot be looked up. A code is the first field of
+# a printed finding ("CODE | where | what") or the first argument of the checks' add('CODE', ...).
+uc = os.path.join(ROOT, "skills", "kz-uicheck")
+uc_docs = read(os.path.join(uc, "SKILL.md")) + read(os.path.join(uc, "references", "checks.md"))
+for f in sorted(os.listdir(os.path.join(uc, "checks"))):
+    if not f.endswith(".js"):
+        continue
+    src = read(os.path.join(uc, "checks", f))
+    codes = set(re.findall(r"""['"`]([A-Z][A-Z0-9]*(?: [A-Z0-9]+)*) \| """, src))
+    codes |= set(re.findall(r"""\badd\(\s*'([A-Z][A-Z0-9]*(?: [A-Z0-9]+)*)'""", src))
+    for code in sorted(codes):
+        if "`" + code + "`" not in uc_docs:
+            fail("kz-uicheck/checks/%s prints %s, but neither kz-uicheck/SKILL.md nor references/checks.md names it in backticks" % (f, code))
+
+# 1a2. the purpose hook's fallback pack list is LOOKUP.md's, word for word ------------------------
+# The hook reads LOOKUP.md and falls back to its own copy only when kz-uiuxrule is not beside it;
+# a stale copy would recommend the wrong pack exactly where nothing else can correct it.
+look = [(m.group(2), m.group(1)) for m in re.finditer(r"^\| (.+?) \| \[(\w+)\]\(\w+\.md\) \|",
+        read(os.path.join(ROOT, "skills", "kz-uiuxrule", "packs", "LOOKUP.md")), re.M)]
+hook_src = read(os.path.join(ROOT, "skills", "kz-askcard", "hooks", "ui-rule-purpose.mjs"))
+fb = re.search(r"const FALLBACK_PACKS = \[(.*?)\];", hook_src, re.S)
+fallback = re.findall(r'\["(\w+)", "([^"]*)"\]', fb.group(1)) if fb else []
+if fallback != look:
+    fail("kz-askcard/hooks/ui-rule-purpose.mjs: FALLBACK_PACKS differs from kz-uiuxrule/packs/LOOKUP.md; copy the rows across")
+
 # 1b. kz-flashrule cites only rule IDs that exist, so the digest cannot drift ----------------
 # every file in kz-uiuxrule/rules (ui, chart, motion and diagram rules) plus the engineering rules
 rd = os.path.join(skills_dir, "kz-uiuxrule", "rules")

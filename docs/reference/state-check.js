@@ -615,5 +615,6 @@
     console.warn('state check: ' + problems.length + ' problem(s)');
     problems.forEach(function (p) { console.log('  ' + p); });
   }
-  return problems;
+  /* the kz-uicheck convention, so run-checks.py can run this file: clean is a first line "clean" */
+  return problems.length ? problems : ['clean across ' + Object.keys(TABLES).length + ' charts'];
 }());
