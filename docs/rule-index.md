@@ -8,7 +8,7 @@ the check that catches it, is in [`ui-rules.md`](../skills/kz-uiuxrule/rules/ui-
 [`chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md). To find a rule by the words of your task rather
 than its letter, use the keyword router, [`INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md).
 
-102 rules. Each category links to its live wrong/right samples.
+108 rules. Each category links to its live wrong/right samples.
 
 ## D - Fitting the design system
 
@@ -80,6 +80,7 @@ Live samples: [Forms and input](https://kz-95.github.io/kz-skills/reference/ui-r
 | F8 | Typing is never interrupted. |
 | F9 | Enter moves to the next field, and only the last one submits. |
 | F10 | A field opens the keyboard for what it takes. |
+| F11 | A drop zone is also a file input, and each file says how it is going. |
 
 ## A - Actions and feedback
 
@@ -92,6 +93,7 @@ Live samples: [Actions and feedback](https://kz-95.github.io/kz-skills/reference
 | A3 | A control that claims to clear, clears everything it claims, and its label is derived from what it clears. |
 | A4 | Ship every applicable state |
 | A5 | An action answers within 100ms and resolves or shows progress within 400ms. |
+| A6 | A wait longer than a moment says what it is doing, how long it has run, and how to stop it. |
 
 ## H - Honest buying flows
 
@@ -138,6 +140,8 @@ Live samples: [Motion](https://kz-95.github.io/kz-skills/reference/ui-rules-visu
 | M5 | A press answers before the action does. |
 | M6 | Once one tooltip is open, the next one opens at once. |
 | M7 | A drag that reaches an edge gives, then springs back. |
+| M8 | Motion that runs longer than five seconds can be paused, or stops on its own. |
+| M9 | Scrolling stays the person's. |
 
 ## G - Diagrams
 
@@ -174,6 +178,8 @@ Live samples: [Accessibility and semantics](https://kz-95.github.io/kz-skills/re
 | X1 | Keyboard and semantics from the start |
 | X2 | An accessible name states that element's own values, never a shared one, and sits on the element that takes focus. |
 | X3 | Left and right are content, not layout. |
+| X4 | A word split into letters for an effect is still one word to a screen reader. |
+| X5 | Every gesture has a plain alternative. |
 
 ## K - Copy
 

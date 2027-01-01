@@ -18,7 +18,7 @@ is not a command: its parent reads it.
 | `../kz-flashrule/` | The core: the twenty-odd rules agents break most, each with its ID and check, on one page. Everything else is one pack per type of work, through `../kz-uiuxrule/packs/LOOKUP.md` |
 | `../kz-askcard/` | About to ask the user something. Three to five decisions, one recommended, a custom option, a default per line, one card per turn |
 | `../kz-crew021/` | A whole project, idea to maintenance: phases, scope relay, PoC spike, contract-first parallel build, dispatch gates, budget, retro |
-| `../kz-uiuxrule/` | Creating, changing, reviewing or standardising UI beyond one element - 64 UI rules, 7 motion, 21 chart, 10 diagram, 16 principles, four modes |
+| `../kz-uiuxrule/` | Creating, changing, reviewing or standardising UI beyond one element - 68 UI rules, 9 motion, 21 chart, 10 diagram, 16 principles, four modes |
 | `../kz-motionrule/` | Only motion: an animation, a transition, an easing curve, a press or hover effect, an entrance, a drag edge. The seven M rules and the motion check |
 | `../kz-animate/` | Designing how something moves: presses, status buttons, AI thinking and loading states, type reveals, masks, drags, promo video. A catalog of patterns from studied motion reels, the craft, and a live specimen of twelve, checked |
 | `../kz-diagramrule/` | Only a diagram: architecture, flowchart, sequence, state machine, data model, swimlane. The ten G rules and the diagram check |

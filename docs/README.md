@@ -26,7 +26,7 @@ They live inside the skills, in one place each, so a copy here could not drift:
 | [`skills/kz-uiuxrule/packs/`](../skills/kz-uiuxrule/packs/) | Ten generated packs, one per type of work: the rules in full, the appendix, a snippet and the exact check command. Rebuilt by `scripts/build-index.py`, never edited by hand |
 | [`skills/kz-uiuxrule/rules/INDEX.md`](../skills/kz-uiuxrule/rules/INDEX.md) | The keyword router: task words to the rule sections, for work no pack covers |
 | [`skills/kz-uiuxrule/rules/ui-rules.md`](../skills/kz-uiuxrule/rules/ui-rules.md) | The UI rules by category, with appendices and the 26 lessons |
-| [`skills/kz-uiuxrule/rules/motion-rules.md`](../skills/kz-uiuxrule/rules/motion-rules.md) | The 7 motion rules |
+| [`skills/kz-uiuxrule/rules/motion-rules.md`](../skills/kz-uiuxrule/rules/motion-rules.md) | The 9 motion rules |
 | [`skills/kz-uiuxrule/rules/chart-rules.md`](../skills/kz-uiuxrule/rules/chart-rules.md) | The 21 chart rules |
 | [`skills/kz-uiuxrule/rules/diagram-rules.md`](../skills/kz-uiuxrule/rules/diagram-rules.md) | The 10 diagram rules |
 | [`skills/kz-uiuxrule/rules/design-principles.md`](../skills/kz-uiuxrule/rules/design-principles.md) | The 16 principles behind the rules |

@@ -26,6 +26,12 @@
      NOSTATE       a control that names a reversible action (Copy, Follow, Approve, Like, Star, Pin, Subscribe,
                    Save) announced its outcome only in a toast while its own label never changed: when the eye
                    is on the control, the control shows the result itself ("Copied") (A1).
+     NOSTOP        a control marked data-kz-wait-test started a wait still running three seconds later with
+                   no visible Stop, Cancel, Abort or Pause beside it (A6).
+     SILENTWAIT    the same wait still running at 2.2s with nothing readable near it changed since 0.9s:
+                   no stage, no time, no progress (A6).
+     LIVEFLOOD     during the wait a live region that is not aria-busy was updated more than five times in two
+                   seconds, so a screen reader reads out every streamed word (A6).
      NO HOOK       (advisory) no toast function to call and no data-kz-toast-test trigger, so only the
                    static findings ran. Expose window.kzToast(text, { kind, undo }) to have it measured.
 
@@ -349,7 +355,59 @@
     await dismissAll();
   }
 
-  if (!hook && !triggers.length && !outer.length && !presses.length) { notes.push('no toast region on this page'); }
+
+  /* A6: a control marked data-kz-wait-test starts a long wait (an AI answer, an upload, an export). It is pressed
+     and watched for four and a half seconds. While the wait runs it must offer a Stop (a visible, enabled button named
+     Stop, Cancel, Abort or Pause), its words must change after the first second (a stage, the time it has run,
+     progress), and no live region that is not aria-busy may be updated more than five times in two seconds
+     (streamed text read out word by word). The Stop it found is pressed at the end, so the page is left as it was. */
+  var waits = Array.prototype.filter.call(document.querySelectorAll('[data-kz-wait-test]'), function (b) { return shown(b) && !skipped(b) && !b.disabled; });
+  function seenText(root) {
+    var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (var t = w.nextNode(); t; t = w.nextNode()) { if (t.parentElement && shown(t.parentElement)) { out.push(t.nodeValue); } }
+    return out.join(' ').replace(/\s+/g, ' ').trim();
+  }
+  function stopIn(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('button, [role="button"]'), function (b) {
+      return shown(b) && !b.disabled && b.getAttribute('aria-disabled') !== 'true' && getComputedStyle(b).visibility !== 'hidden' &&
+        /\b(stop|cancel|abort|pause)\b/i.test((b.getAttribute('aria-label') || '') + ' ' + b.textContent);
+    })[0] || null;
+  }
+  for (var wi = 0; wi < waits.length && wi < 4; wi++) {
+    var wb = waits[wi], wname = wb.id ? '#' + wb.id : '"' + wb.textContent.trim().slice(0, 24) + '"';
+    var scope = wb.closest('section, article, form, dialog, li, [role="region"]') || document.body;
+    var stamps = [], mo = new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement, live = el && el.closest(LIVE);
+        if (live && live.getAttribute('aria-busy') !== 'true' && !live.closest('[aria-busy="true"]')) { stamps.push(performance.now()); }
+      });
+    });
+    mo.observe(document.body, { childList: true, characterData: true, subtree: true });
+    function running() {
+      return !!scope.querySelector('[aria-busy="true"], [role="progressbar"]') || wb.getAttribute('aria-busy') === 'true' ||
+        wb.getAttribute('aria-disabled') === 'true' || wb.disabled;
+    }
+    /* a silent stretch comes first and the flood after it, so the three are read at different moments:
+       the words at 0.9s and 2.2s, the Stop by 3s, the live region over 4.5s */
+    var w0 = performance.now(), stop = null, early = '', silent = false, stuck = false;
+    wb.click();
+    while (performance.now() - w0 < 4500) {
+      await wait(100);
+      var at = performance.now() - w0;
+      if (at < 3000) { stop = stop || stopIn(scope); }
+      if (!early && at >= 900) { early = seenText(scope); }
+      if (early && !silent && at >= 2200 && at < 2400) { silent = running() && seenText(scope) === early; }
+      if (!stuck && at >= 3000 && at < 3200) { stuck = running() && !stop; }
+    }
+    mo.disconnect();
+    var flood = 0;
+    stamps.forEach(function (t) { var n = stamps.filter(function (u) { return u >= t && u - t <= 2000; }).length; flood = Math.max(flood, n); });
+    if (stuck) { problems.push('NOSTOP | ' + wname + ' | still working three seconds after the press with no Stop or Cancel beside it: a long wait can be ended (A6)'); }
+    if (silent) { problems.push('SILENTWAIT | ' + wname + ' | nothing readable changed between 0.9s and 2.2s of the wait: name the stage and the time it has run, or show progress (A6)'); }
+    if (flood > 5) { problems.push('LIVEFLOOD | ' + wname + ' | a live region was updated ' + flood + ' times in two seconds, so a screen reader reads every word: stream into a region marked aria-busy="true" and announce once when done (A6)'); }
+    if (stop) { stop.click(); await wait(300); }
+  }
+  if (!hook && !triggers.length && !outer.length && !presses.length && !waits.length) { notes.push('no toast region on this page'); }
   if (problems.length) {
     console.warn('toast check: ' + problems.length + ' problem(s)');
     problems.forEach(function (p) { console.log('  ' + p); });
@@ -359,5 +417,6 @@
   if (advisory.length) { console.log('  advisory (' + advisory.length + '):'); advisory.forEach(function (x) { console.log('    ' + x); }); }
   notes.forEach(function (n) { console.log('  note: ' + n); });
   return problems.length ? problems.concat(advisory, notes) :
-    ['clean (' + (hook ? 'measured through window.' + hookName : triggers.length ? triggers.length + ' marked triggers' : 'static only') + (presses.length ? ', ' + presses.length + ' timed press(es)' : '') + ')'].concat(advisory, notes);
+    ['clean (' + (hook ? 'measured through window.' + hookName : triggers.length ? triggers.length + ' marked triggers' : 'static only') + (presses.length ? ', ' + presses.length + ' timed press(es)' : '') +
+    (waits.length ? ', ' + Math.min(waits.length, 4) + ' timed wait(s)' : '') + ')'].concat(advisory, notes);
 })();

@@ -4,6 +4,27 @@ All notable changes to this repository. Format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added (six rules and three amendments, each measured)
+- **Every guardrail kz-animate could only write down is now a rule with a check.** 108 rules in all (68 UI, 9 motion, 21 chart, 10 diagram); the ledger asks 196 questions.
+- **A6: a long wait says what it is doing, how long it has run, and how to stop it.** `toast-check` presses a control marked `data-kz-wait-test` and watches it for 4.5s: still working at 3s with no Stop is `NOSTOP`, no readable change between 0.9s and 2.2s is `SILENTWAIT`, and a live region that is not `aria-busy` updated more than five times in two seconds (streamed words read out one by one) is `LIVEFLOOD`.
+- **F11: a drop zone is also a file input.** `form-check` reports `DROPONLY` for "Drop files here" with no file input inside the zone or labelled by it.
+- **F10 amended: code boxes take a paste.** `form-check` pastes a code into the first of four or more one-character boxes and reports `PASTE` when it does not spread across them.
+- **M8: a loop rests within five seconds or can be paused.** `motion-check` reports `LOOP` for an animation that repeats forever or runs past five seconds with no Pause, Stop or Play in its section; a progress indicator, a busy region and a status region are exempt.
+- **M9: scrolling stays the person's.** `motion-check` sends a wheel and a Page Down and reports `SCROLLJACK` when the page cancels either, and `SNAPTRAP` for mandatory snapping to an item larger than its scroller.
+- **X4: a split word is still one word.** `layout-audit` reports `SPLIT WORD` for three or more one-letter boxes exposed to assistive technology, which Chrome's accessibility tree reads letter by letter.
+- **X5: every gesture has a plain alternative.** `layout-audit` reports `GESTURE ONLY` for a draggable surface, or one with `touch-action` none, pan-x or pan-y, that has no button, link or focusable control on it, in it or beside it.
+- **Y2 amended: styled display text is read by what the eye sees.** `contrast-check` measures outline text by its stroke colour and fails it under 24px, and text clipped to a gradient by the gradient's weakest stop against what is behind the element; both used to read as 1:1 or as no ratio.
+- **Eight wrong/right pairs on the reference page** (A6, the F10 paste, F11, M8, M9, the Y2 outline and gradient, X4, X5). `rules-check.js` asserts each right half and that each wrong half still shows its defect, and each wrong half, its opt-out removed, was confirmed to trip its own code.
+
+### Changed
+- **The M7 drag rails take the arrow keys.** The reference page's two rails and the specimen's edge-give rail were drag-only, which `GESTURE ONLY` now catches; each takes focus and moves a card at a time on ArrowLeft and ArrowRight.
+- **The specimen's Thinking cell is measured.** Its Ask is marked `data-kz-wait-test`, so CI runs the A6 probe on it on every pull request.
+- **Skeletons say they are busy.** The reference page's skeleton shimmers sit in `aria-busy` regions, so `LOOP` reads them as progress while they load; the Y3 wrong sample's shimmer (a deliberate tell) is opted out.
+- **Headings balance their lines** on the reference page (`text-wrap: balance`), so a heading no longer leaves one word alone on its last line at 375px.
+
+### Fixed
+- **One-character code boxes were reported as broken fields.** `layout-audit` held a 40px one-digit box to the 60px floor of a text field (`TOO SMALL`), and `typing-check` read the move to the next box as a rebuilt field (`REBUILT`). A box with `maxlength="1"` now has a 32px floor, and `typing-check` leaves it to `form-check` `PASTE`.
+
 ### Added (six more reels in kz-animate)
 - **The catalog covers fifteen videos now.** Six more, read cell by cell: 20 micro-interactions, 9 UI details that beat AI slop and unique web page layouts (@davidm_ai), and 10 form inputs, 10 toast alerts and 10 file uploaders (StefBuilds). Each pattern is sorted by what it tells the user, with the rule it has to meet; the polish details are mapped to where kz holds them (concentric radius D6, tabular digits Y1, empty states K1, visible focus) and the two kz does not have yet are named (optical centre, balanced headings).
 - **Two more guardrails in kz-animate:** every gesture has a plain alternative (swipe to delete, long-press, drag to reorder, slide to confirm, pull to refresh; WCAG 2.5.1 and 2.5.7), and a scroll-driven page never takes over the wheel. Neither has a kz check yet.

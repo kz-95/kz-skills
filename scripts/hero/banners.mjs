@@ -7,7 +7,7 @@ const OUT = "../../docs/assets/banners";
 const BANNERS = [
   { name: "covers", text: "WRONG / RIGHT", shape: "butterfly", accentFrom: 8, label: "Wrong / right" },
   { name: "measured", text: "MEASURED", shape: "trapezoid", accentFrom: -1, label: "Measured" },
-  { name: "loads", text: "102 RULES > 1 PACK", shape: "funnel", accentFrom: 11, label: "102 rules to 1 pack" },
+  { name: "loads", text: "108 RULES > 1 PACK", shape: "funnel", accentFrom: 11, label: "108 rules to 1 pack" },
 ];
 
 mkdirSync(OUT, { recursive: true });

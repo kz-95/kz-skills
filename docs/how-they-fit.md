@@ -41,7 +41,7 @@ What each lane costs and buys, measured on two models, is in [`benchmark.md`](be
 | "Quick check before I call this done" | `kz-flashrule` | The same page, read as a checklist of finished work |
 | Review or audit a screen, "make it production", a release | `kz-uiuxrule` | The rules, in four modes, and the full check suite where the work is large |
 | "Look at this screenshot and tell me what is wrong" | `ui-glance` (child of `kz-uiuxrule`) | One read, one pass, three to six findings |
-| An animation, a transition, a press effect, nothing else | `kz-motionrule` | The seven motion rules and their check, without the rest of the corpus |
+| An animation, a transition, a press effect, nothing else | `kz-motionrule` | The nine motion rules and their check, without the rest of the corpus |
 | Designing how something moves: presses, a thinking state, a reveal, promo video | `kz-animate` | Patterns from studied motion reels sorted by what they tell the user, the craft, and a live specimen of twelve, checked |
 | An architecture diagram, a flowchart, a sequence, a state machine, nothing else | `kz-diagramrule` | The ten diagram rules and their check, without the rest of the corpus |
 | "Is this UI done?" | `kz-uicheck` | Twelve checks that measure layout, tables, typing, forms, motion, diagrams, toasts and explainers instead of judging them, on the screen the work is on |

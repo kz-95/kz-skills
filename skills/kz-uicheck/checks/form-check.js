@@ -1,4 +1,4 @@
-/* form-check.js - paste into the browser console on any page (rules F1, F2, F7, F10, H1).
+/* form-check.js - paste into the browser console on any page (rules F1, F2, F7, F10, F11, H1).
 
    Reads every form's fields, then exercises them the way a person would, and reports:
 
@@ -21,6 +21,10 @@
      UNEVEN     (advisory) an Accept, Allow or Agree control with no Reject, Decline or "Necessary only"
                 beside it, or one under half its size: refusing takes a detour. Consent words only, so
                 "Sign in" beside "Create account" is never read as a yes and a no. (H1)
+     DROPONLY   words asking for files to be dropped ("Drop files here") with no file input inside the zone or
+                labelled by it, so a keyboard or a phone cannot pick a file at all. (F11)
+     PASTE      a code drawn as four or more one-character boxes keeps one character of a pasted code instead of
+                spreading it across the boxes. (F10)
      REFUSEDFORMAT  a phone (type="tel") or card number (autocomplete="cc-number") field takes the bare digits
                 but refuses the same digits written with spaces or dashes (a phone also with brackets).
                 Strip them, then check. (F7)
@@ -251,6 +255,62 @@
     }
   })();
 
+
+  /* ---- DROPONLY (F11): a drop zone is also a file input ----
+     Dragging files in is a shortcut; the zone must also be a real <input type="file"> (or label one) that tab and
+     tap reach. Short instruction text asking for files to be dropped ("Drop files here", "Drag a photo here"),
+     with no file input inside the zone or labelled by it up to four levels up, fails. Prose is not read. */
+  (function dropOnly() {
+    var ASK = /\b(drag|drop)\b[^.!?]{0,40}\b(files?|here|images?|photos?|documents?|pdfs?|csvs?)\b|\bdrop (them|it|your)\b/i, seen = 0;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode()) && seen < 3) {
+      var text = t.nodeValue.replace(/\s+/g, ' ').trim(), el = t.parentElement;
+      if (!el || text.length > 80 || !ASK.test(text) || skipped(el) || !visible(el) || el.closest('script, style, code, pre')) { continue; }
+      var ok = false;
+      for (var a = el, up = 0; a && a !== document.body && up < 4; a = a.parentElement, up++) {
+        if (a.querySelector('input[type="file"]') || (a.tagName === 'LABEL' && a.control && a.control.type === 'file')) { ok = true; break; }
+      }
+      if (ok) { continue; }
+      seen++;
+      problems.push('DROPONLY | ' + name(el) + ' | "' + text.slice(0, 40) + '" asks for files to be dropped with no file input to pick them: make the zone an <input type="file"> or label one, reachable by tab and tap (F11)');
+    }
+  })();
+
+  /* ---- PASTE (F10): a code drawn as one box per digit takes a paste of the whole code ----
+     Four or more visible one-character inputs together are a code. A code is pasted into the first box the way a
+     browser does it: a paste event carrying the code, and, if the page does not take the event over, the first
+     character typed in. Boxes that end up holding anything but the whole code fail. The boxes are emptied after. */
+  await (async function codePaste() {
+    var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set, groups = [];
+    function put(el, v) { setter.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    Array.prototype.forEach.call(document.querySelectorAll('input'), function (inp) {
+      if (inp.maxLength !== 1 || skipped(inp) || !visible(inp)) { return; }
+      for (var box = inp.parentElement, up = 0; box && up < 3; box = box.parentElement, up++) {
+        var boxes = Array.prototype.filter.call(box.querySelectorAll('input'), function (b) { return b.maxLength === 1 && visible(b) && !skipped(b); });
+        if (boxes.length >= 4) {
+          if (!groups.some(function (g) { return g.boxes[0] === boxes[0]; })) { groups.push({ boxes: boxes }); }
+          return;
+        }
+      }
+    });
+    for (var gi = 0; gi < groups.length && gi < 3; gi++) {
+      var bx = groups[gi].boxes, code = '123456789'.slice(0, bx.length), first = bx[0];
+      bx.forEach(function (b) { put(b, ''); });
+      first.focus();
+      var dt = new DataTransfer(); dt.setData('text/plain', code);
+      var ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      first.dispatchEvent(ev);
+      if (!ev.defaultPrevented) { put(first, code.slice(0, 1)); }
+      await wait(150);
+      var got = bx.map(function (b) { return b.value; }).join('');
+      if (got !== code) {
+        problems.push('PASTE | ' + name(first) + ' | a pasted ' + code.length + '-digit code left "' + got + '" across ' + bx.length +
+          ' boxes: take a paste into any box and spread it across them, with autocomplete="one-time-code" on the first (F10)');
+      }
+      bx.forEach(function (b) { put(b, ''); });
+      first.blur();
+    }
+  })();
   freeze.remove();
   if (problems.length) {
     console.warn('form check: ' + problems.length + ' problem(s) in ' + forms.length + ' form(s), ' + fieldsRead + ' fields');

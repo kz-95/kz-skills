@@ -9,17 +9,17 @@
 <meta name="theme-color" content="#fbfaf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
 <title>UI rules for AI agents, seen: live wrong/right examples | kz-skills</title>
-<meta name="description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta name="description" content="Live wrong/right examples for 68 stack-neutral UI rules, 9 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <link rel="canonical" href="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="UI rules for AI agents, seen: live wrong/right examples">
-<meta property="og:description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta property="og:description" content="Live wrong/right examples for 68 stack-neutral UI rules, 9 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <meta property="og:url" content="https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html">
 <meta property="og:image" content="https://kz-95.github.io/kz-skills/assets/carousel-poster.png">
 <meta property="og:image:alt" content="Wrong and right UI samples side by side from the UI Rules, Seen reference page">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UI rules for AI agents, seen: live wrong/right examples">
-<meta name="twitter:description" content="Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
+<meta name="twitter:description" content="Live wrong/right examples for 68 stack-neutral UI rules, 9 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.">
 <meta name="twitter:image" content="https://kz-95.github.io/kz-skills/assets/carousel-poster.png">
 <meta name="twitter:image:alt" content="Wrong and right UI samples side by side from the UI Rules, Seen reference page">
 <script type="application/ld+json">
@@ -27,7 +27,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "UI Rules, Seen",
-  "description": "Live wrong/right examples for 64 stack-neutral UI rules, 7 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.",
+  "description": "Live wrong/right examples for 68 stack-neutral UI rules, 9 motion rules, 21 chart rules and 10 diagram rules for AI coding agents: tables, filters, forms, charts, overlays, motion, diagrams. Every rule is demonstrated and checked in the browser.",
   "author": { "@type": "Person", "name": "kz-95", "url": "https://github.com/kz-95" },
   "isPartOf": { "@type": "WebSite", "url": "https://kz-95.github.io/kz-skills/" },
   "url": "https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html",
@@ -108,7 +108,7 @@ button{font:inherit;cursor:pointer}
 .btn:hover{background:var(--surface-2)}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 section{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s5)}
-h2{font-size:22px;margin:0 0 var(--s1);letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 var(--s1);letter-spacing:-.01em;text-wrap:balance}
 .rule{color:var(--muted);font-size:14px;margin:0 0 var(--s4);max-width:34em}
 .panel{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
   overflow:hidden}
@@ -1152,6 +1152,61 @@ tbody tr.offrow td:first-child::after{content:" (not drawn)";color:var(--muted);
 .dir b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .dir ul{margin:0;padding-left:18px}
 .m7rail{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);touch-action:pan-y;cursor:grab;user-select:none}
+.m7rail:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* A6 long wait, F10 code boxes, F11 drop zone, M8 loop, M9 snapping, X4 split word, X5 gesture, Y2 styled text */
+.a6q{margin:0 0 var(--s3);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:14px}
+.a6row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.a6state{display:flex;align-items:center;gap:var(--s2);min-height:20px;margin:var(--s2) 0 0;font-size:13px;color:var(--muted)}
+.a6dot{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:0}
+.a6busy .a6dot{opacity:1;animation:a6breathe 1.2s var(--ease-out) infinite}
+@keyframes a6breathe{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1);opacity:1}}
+.a6out{min-height:63px;margin:var(--s2) 0 0;font-size:14px}
+.a6out:empty::before{content:'The answer appears here.';color:var(--muted)}
+.a6stop{visibility:hidden}
+.a6busy .a6stop{visibility:visible}
+.codemsg{margin:0 0 var(--s3);font-size:13px;color:var(--muted)}
+.codemsg b{color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.06em;user-select:all}
+.codebox{display:flex;gap:var(--s2)}
+.codebox input{width:40px;height:48px;text-align:center;font-size:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.codebox input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dz{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);border:2px dashed var(--line);border-radius:var(--r);background:var(--surface);font-size:14px}
+.dz .dzhint{font-size:13px;color:var(--muted)}
+.dz input[type="file"]{font:inherit;font-size:13px;color:var(--muted)}
+.dz input[type="file"]::file-selector-button{font:inherit;font-size:14px;font-weight:500;min-height:36px;margin-right:var(--s3);padding:0 var(--s3);border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer}
+.dz input[type="file"]::file-selector-button:hover{background:var(--surface-2)}
+.dz input[type="file"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fq{margin:var(--s3) 0 0;padding:0;list-style:none;font-size:13px}
+.fq li{display:flex;align-items:center;gap:var(--s2);padding:6px 0;border-bottom:1px solid var(--line)}
+.fq .fqname{flex:1;min-width:0}
+.fq .fqpct{font-variant-numeric:tabular-nums;color:var(--muted)}
+.livechip{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border:1px solid var(--line);border-radius:999px;font-size:13px}
+.livechip .ldot{width:8px;height:8px;border-radius:50%;background:var(--down)}
+.livechip.forever .ldot{animation:lping 1.4s var(--ease-out) infinite}
+.livechip.rest.play .ldot{animation:lping 1.4s var(--ease-out) 3}
+@keyframes lping{0%{box-shadow:0 0 0 0 var(--down)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.snapbox{height:160px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.snapbox:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.snapbox.mand{scroll-snap-type:y mandatory}
+.snapbox.prox{scroll-snap-type:y proximity}
+.snapbox>div{scroll-snap-align:start;padding:var(--s3);border-bottom:1px solid var(--line);font-size:13px}
+.snapbox.mand>div{height:260px}
+.snapbox.prox>div{height:auto}
+.x4word{margin:0;font-size:32px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
+.x4word .ch{display:inline-block}
+.x4word.play .ch{animation:x4rise 480ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+@keyframes x4rise{from{transform:translateY(.4em);opacity:0}to{transform:none;opacity:1}}
+.swl{margin:0;padding:0;list-style:none;font-size:14px}
+.swl li{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);background:var(--surface);touch-action:pan-y;user-select:none}
+.swl li .swname{flex:1;min-width:0}
+.swl li.gone{color:var(--muted)}
+.swl button{min-width:100px}   /* Archive and Archived take one width, so the row never shifts */
+.y2out{margin:0;font-size:40px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;color:transparent}
+.y2out.faint{-webkit-text-stroke:1px var(--line)}
+.y2out.strong{-webkit-text-stroke:2px var(--text)}
+.y2grad{display:inline-block;margin:var(--s2) 0 0;font-size:40px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;-webkit-background-clip:text;background-clip:text;color:transparent}
+.y2grad.light{background-image:linear-gradient(90deg,var(--accent),var(--line))}
+.y2grad.strong{background-image:linear-gradient(90deg,var(--accent-ink),var(--text))}
+@media (prefers-reduced-motion:reduce){.a6busy .a6dot{animation:none}.livechip .ldot{animation:none !important}.x4word.play .ch{animation:none}}
 .m7track{display:flex;gap:var(--s2);padding:var(--s2);width:max-content}
 .m7track.spring{transition:transform 500ms var(--ease-spring)}
 .m7track div{width:110px;height:72px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-size:12px}
@@ -2937,6 +2992,77 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   </div>
 </section>
 
+<section id="f10-paste">
+  <h2>Rule F10: a code in boxes takes a paste</h2>
+  <p class="rule">One box per digit is fine to look at. A pasted or autofilled code still lands in
+  every box, Backspace steps back across them, and the first box names
+  <code>autocomplete="one-time-code"</code> so the phone can offer the code it just received.</p>
+  <div class="pair">
+    <div class="demo wrong" data-form-check="skip">
+      <div class="tag">Wrong: a paste keeps one digit</div>
+      <div class="body"><p class="codemsg">Kepong Site: your code is <b>482913</b></p><div class="codebox" id="f10pBad"><input maxlength="1" inputmode="numeric" aria-label="Digit 1"><input maxlength="1" inputmode="numeric" aria-label="Digit 2"><input maxlength="1" inputmode="numeric" aria-label="Digit 3"><input maxlength="1" inputmode="numeric" aria-label="Digit 4"><input maxlength="1" inputmode="numeric" aria-label="Digit 5"><input maxlength="1" inputmode="numeric" aria-label="Digit 6"></div></div>
+      <p class="note">Copy the code and paste it: the first box takes "4" and the other five stay
+      empty, so it is typed again by hand. <code>form-check.js</code> reports <code>PASTE</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the code spreads across the boxes</div>
+      <div class="body"><p class="codemsg">Kepong Site: your code is <b>482913</b></p><div class="codebox" id="f10pGood"><input maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1"><input maxlength="1" inputmode="numeric" aria-label="Digit 2"><input maxlength="1" inputmode="numeric" aria-label="Digit 3"><input maxlength="1" inputmode="numeric" aria-label="Digit 4"><input maxlength="1" inputmode="numeric" aria-label="Digit 5"><input maxlength="1" inputmode="numeric" aria-label="Digit 6"></div></div>
+      <p class="note">A paste into any box fills it and the ones after it; Backspace in an empty box
+      goes back one.</p>
+    </div>
+  </div>
+</section>
+
+<section id="f11-drop">
+  <h2>Rule F11: a drop zone is also a file input</h2>
+  <p class="rule">Dragging files in is a shortcut. The zone is also a real file input that tab and tap
+  reach, says what it takes before anything is dropped, and each file then shows its own progress, a
+  Cancel while it runs and a Retry when it fails.</p>
+  <div class="pair">
+    <div class="demo wrong" data-form-check="skip">
+      <div class="tag">Wrong: only a mouse with a file window can use it</div>
+      <div class="body"><div class="dz" id="f11Bad"><span>Drop files here</span></div></div>
+      <p class="note">No keyboard or phone can pick a file, and nothing says which files or how large.
+      <code>form-check.js</code> reports <code>DROPONLY</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: a file input, then a row per file</div>
+      <div class="body">
+        <label class="dz" id="f11Good"><span>Drop files here, or choose them below</span><span class="dzhint">PDF or JPG, up to 10 MB each</span><input type="file" multiple accept=".pdf,.jpg,.jpeg"></label>
+        <ul class="fq" id="f11Queue">
+          <li><span class="fqname">site-report.pdf</span><span class="fqpct">64%</span><button class="btn" type="button">Cancel</button></li>
+          <li><span class="fqname">roof-east.jpg</span><span class="fqpct">Too large, 14 MB</span><button class="btn" type="button">Retry</button></li>
+        </ul>
+      </div>
+      <p class="note">The zone is a label for a real file input, so it takes a tab, a tap or a drop, and
+      each file says how it is going.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* F10: code boxes that move on as digits land; only the right one takes a paste */
+(function () {
+  function boxes(id) { return Array.prototype.slice.call(document.querySelectorAll('#' + id + ' input')); }
+  function advance(list) {
+    list.forEach(function (b, i) {
+      b.addEventListener('input', function () { b.value = b.value.replace(/\D/g, '').slice(-1); if (b.value && list[i + 1]) { list[i + 1].focus(); } });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !b.value && list[i - 1]) { list[i - 1].focus(); } });
+    });
+  }
+  var bad = boxes('f10pBad'), good = boxes('f10pGood');
+  advance(bad); advance(good);
+  good.forEach(function (b, i) {
+    b.addEventListener('paste', function (e) {
+      var t = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '');
+      if (!t) { return; }
+      e.preventDefault();
+      for (var k = i; k < good.length && k - i < t.length; k++) { good[k].value = t[k - i]; }
+      (good[Math.min(good.length - 1, i + t.length)] || b).focus();
+    });
+  });
+}());
+</script>
+
 <h2 class="grp-hd" id="a">A - Actions and feedback</h2>
 
 <p class="grp-lede">What happens after a press, and how it is reported.</p>
@@ -3137,6 +3263,72 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
     </div>
   </div>
 </section>
+
+<section id="a6-wait">
+  <h2>Rule A6: a long wait says what it is doing, how long, and how to stop it</h2>
+  <p class="rule">Past about two seconds a moving mark alone reads as stuck. The wait names its stage,
+  shows how long it has run, has a Stop, and streams into a region marked busy, with one announcement
+  when it is done.</p>
+  <div class="pair">
+    <div class="demo wrong" data-toast-check="skip">
+      <div class="tag">Wrong: "Thinking", then words read out one by one</div>
+      <div class="body">
+        <p class="a6q">When can the painters start at Kepong?</p>
+        <div class="a6row"><button class="btn" type="button" id="a6BadAsk" data-kz-wait-test>Ask</button></div>
+        <p class="a6state" id="a6BadState"></p>
+        <p class="a6out" id="a6BadOut" aria-live="polite"></p>
+      </div>
+      <p class="note">For two and a half seconds it says "Thinking" and nothing else, there is no way to
+      stop it, and the answer streams into a live region, so a screen reader reads every word as it lands.
+      <code>toast-check.js</code> reports <code>NOSTOP</code>, <code>SILENTWAIT</code> and <code>LIVEFLOOD</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the stage, the time, a Stop, one announcement</div>
+      <div class="body" id="a6Good">
+        <p class="a6q">When can the painters start at Kepong?</p>
+        <div class="a6row"><button class="btn" type="button" id="a6GoodAsk" data-kz-wait-test>Ask</button><button class="btn a6stop" type="button" id="a6GoodStop">Stop</button></div>
+        <p class="a6state"><span class="a6dot"></span><span id="a6GoodState"></span></p>
+        <p class="a6out" id="a6GoodOut" aria-busy="false"></p>
+        <span class="sr-only" role="status" id="a6GoodSay"></span>
+      </div>
+      <p class="note">"Reading 3 files, 2s" changes every second, Stop ends it and keeps focus where it was,
+      and the answer region is <code>aria-busy</code> until a single status line says it is ready.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* A6: the same wait, silent and flooding (wrong) or telling and stoppable (right) */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var WORDS = 'The roof crew starts Monday, and the painters follow once the scaffold comes down, so the week is not lost.'.split(' ');
+  $('a6BadAsk').addEventListener('click', function () {
+    var b = this; if (b.getAttribute('aria-busy') === 'true') { return; }
+    b.setAttribute('aria-busy', 'true'); $('a6BadState').textContent = 'Thinking'; $('a6BadOut').textContent = '';
+    setTimeout(function () {
+      var i = 0, t = setInterval(function () {
+        if (i < WORDS.length) { $('a6BadOut').textContent += (i ? ' ' : '') + WORDS[i++]; }
+        else { clearInterval(t); b.removeAttribute('aria-busy'); $('a6BadState').textContent = ''; }
+      }, 120);
+    }, 2500);
+  });
+  var timers = [], busy = false, host = $('a6Good');
+  function clear() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function finish(msg) { clear(); busy = false; host.classList.remove('a6busy'); $('a6GoodOut').setAttribute('aria-busy', 'false');
+    $('a6GoodAsk').removeAttribute('aria-disabled'); $('a6GoodState').textContent = msg; $('a6GoodSay').textContent = msg; }
+  $('a6GoodAsk').addEventListener('click', function () {
+    if (busy) { return; }
+    busy = true; clear(); host.classList.add('a6busy'); this.setAttribute('aria-disabled', 'true');
+    $('a6GoodOut').textContent = ''; $('a6GoodOut').setAttribute('aria-busy', 'true'); $('a6GoodSay').textContent = '';
+    var sec = 0; $('a6GoodState').textContent = 'Reading 3 files, 0s';
+    timers.push(setInterval(function () { sec++; $('a6GoodState').textContent = (sec < 3 ? 'Reading 3 files, ' : 'Writing the answer, ') + sec + 's'; }, 1000));
+    timers.push(setTimeout(function () {
+      var i = 0;
+      timers.push(setInterval(function () { if (i < WORDS.length) { $('a6GoodOut').textContent += (i ? ' ' : '') + WORDS[i++]; } else { finish('Answer ready'); } }, 90));
+    }, 2600));
+  });
+  $('a6GoodStop').addEventListener('click', function () { if (busy) { finish('Stopped. Ask again to continue.'); } });
+}());
+</script>
 
 <section id="a1-outcome">
   <h2>Rule A1: the outcome goes where the eye already is</h2>
@@ -3567,7 +3759,7 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   long page. Motion explains a state change and respects
   <code>prefers-reduced-motion</code>.</p>
   <div class="pair">
-    <div class="demo wrong">
+    <div class="demo wrong" data-motion-check="skip">
       <div class="tag">Wrong: themed content, default chrome</div>
       <div class="body stack">
         <div data-layout-check="skip" style="background:#ffffff;color:#111111;border:1px solid #dddddd;
@@ -3607,7 +3799,7 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
           <p>Restyle a scrollbar, never hide it: hiding removes the only signal that a
           region scrolls.</p>
         </div>
-        <div class="skel" style="height:26px;align-self:stretch"></div>
+        <div class="skel" aria-busy="true" style="height:26px;align-self:stretch"></div>
       </div>
       <p class="note">Also set <code>color-scheme: light dark</code>. One line, easy to
       forget, and it corrects several UA defaults at once. The skeleton animates only
@@ -3855,6 +4047,26 @@ document.querySelectorAll('#l8Bad .l8list, #l8Good .l8list').forEach(function (l
   </div>
 </section>
 
+<section id="y2-styled">
+  <h2>Rule Y2: styled display text is read by what the eye sees</h2>
+  <p class="rule">An outline is read by its stroke, and only at a large size; a gradient fill by its
+  weakest stop against what is behind it.</p>
+  <div class="pair">
+    <div class="demo wrong" data-contrast-check="skip">
+      <div class="tag">Wrong: a faint outline, a gradient that fades out</div>
+      <div class="body"><p class="y2out faint" id="y2oBad">Kepong</p><div><p class="y2grad light" id="y2gBad">Live now</p></div></div>
+      <p class="note">The outline and the gradient's pale end are both the line colour, about 1.3:1
+      against the card in either theme. <code>contrast-check.js</code> reports both as <code>LOW</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: a strong stroke at a large size, a gradient that stays dark</div>
+      <div class="body"><p class="y2out strong" id="y2oGood">Kepong</p><div><p class="y2grad strong" id="y2gGood">Live now</p></div></div>
+      <p class="note">The stroke is the text colour at 40px, and every stop of the gradient passes in both
+      themes, because both ends are tokens.</p>
+    </div>
+  </div>
+</section>
+
 <section id="y4-meaning">
   <h2>Rule Y4: a colour means one thing</h2>
   <p class="rule">Status colours carry status, the accent marks what can be acted on, and an
@@ -4048,7 +4260,7 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
     <div class="demo wrong" data-motion-check="skip">
       <div class="tag">Wrong: it stops dead at the start</div>
       <div class="body">
-        <div class="m7rail" data-drag="x" id="m7Bad"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
+        <div class="m7rail" data-drag="x" id="m7Bad" tabindex="0" role="group" aria-label="Sites, drag or use the arrow keys"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
       </div>
       <p class="note">Drag it right from the start: nothing moves, as if it were stuck.
       <code>motion-check.js</code> reports <code>DEADSTOP</code>.</p>
@@ -4056,12 +4268,58 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
     <div class="demo right">
       <div class="tag">Right: it gives, then springs back</div>
       <div class="body">
-        <div class="m7rail" data-drag="x" id="m7Good"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
+        <div class="m7rail" data-drag="x" id="m7Good" tabindex="0" role="group" aria-label="Sites, drag or use the arrow keys"><div class="m7track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Bukit Jalil</div></div></div>
       </div>
       <p class="note">The same drag pulls the cards a third as far, and they spring back on release.</p>
     </div>
   </div>
 </section>
+
+<section id="m8-loop">
+  <h2>Rule M8: a loop rests within five seconds, or can be paused</h2>
+  <p class="rule">Decoration that keeps moving pulls the eye from the work every second it runs, and for
+  some people it makes the page unusable. It plays a few times and stops, or it has a pause beside it.</p>
+  <div class="pair">
+    <div class="demo wrong" data-motion-check="skip">
+      <div class="tag">Wrong: pulses for ever</div>
+      <div class="body"><span class="livechip forever" id="m8Bad"><span class="ldot"></span>Live</span></div>
+      <p class="note">It is still pulsing an hour later. <code>motion-check.js</code> reports <code>LOOP</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: three pulses, then still</div>
+      <div class="body a5row"><span class="livechip rest play" id="m8Good"><span class="ldot"></span>Live</span><button class="btn" type="button" id="m8Replay">Replay</button></div>
+      <p class="note">About four seconds of motion, then the dot says "live" by its colour alone. Under
+      reduced motion it never pulses.</p>
+    </div>
+  </div>
+</section>
+
+<section id="m9-scroll">
+  <h2>Rule M9: scrolling stays the person's</h2>
+  <p class="rule">The wheel, the trackpad, the keyboard and the scrollbar scroll at the person's speed. A
+  page that cancels the wheel to run its own scroll makes trackpads jump; mandatory snapping to an item
+  taller than its box makes the item's middle unreachable.</p>
+  <div class="pair">
+    <div class="demo wrong" data-motion-check="skip">
+      <div class="tag">Wrong: mandatory snapping to tall items</div>
+      <div class="body"><div class="snapbox mand" id="m9Bad" tabindex="0" role="region" aria-label="Site notes"><div><b>Kepong Baru 2</b><br>Roof sheets arrived Tuesday. The gutters are done; the inspector comes Friday if the rain holds, and the scaffold stays another week.</div><div><b>Taman Sri Indah</b><br>Tiles on order; the plumber starts Monday.</div></div></div>
+      <p class="note">Each note is taller than the box and the box snaps back to its top, so the end of a
+      note cannot be read. <code>motion-check.js</code> reports <code>SNAPTRAP</code>; a page that cancels
+      the wheel is <code>SCROLLJACK</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: proximity snapping, everything reachable</div>
+      <div class="body"><div class="snapbox prox" id="m9Good" tabindex="0" role="region" aria-label="Site notes"><div><b>Kepong Baru 2</b><br>Roof sheets arrived Tuesday. The gutters are done; the inspector comes Friday if the rain holds, and the scaffold stays another week.</div><div><b>Taman Sri Indah</b><br>Tiles on order; the plumber starts Monday.</div><div><b>Bandar Baru</b><br>Painters booked for the week after.</div></div></div>
+      <p class="note">It settles on a note when the scroll ends near one, and lets any line be read.</p>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  var c = document.getElementById('m8Good');
+  document.getElementById('m8Replay').addEventListener('click', function () { c.classList.remove('play'); void c.offsetWidth; c.classList.add('play'); });
+}());
+</script>
 <script>
 /* A5, A1 outcome and completion, M7 edge */
 (function () {
@@ -4107,6 +4365,13 @@ The rules live in <code>motion-rules.md</code>; M1 is shown with Y3 above.</p>
       if (give && (pos > 0 || pos < lo)) { pos = pos > 0 ? 0 : lo; track.classList.add('spring'); track.style.transform = 'translateX(' + pos + 'px)'; }
     }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    /* the drag's plain alternative (X5): the arrow keys move the rail a card at a time */
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      e.preventDefault(); track.classList.add('spring');
+      pos = Math.max(min(), Math.min(0, pos + (e.key === 'ArrowLeft' ? 118 : -118)));
+      track.style.transform = 'translateX(' + pos + 'px)';
+    });
   }
   rail($('m7Bad'), false); rail($('m7Good'), true);
 })();
@@ -4436,7 +4701,7 @@ bigger than the mock.</p>
       <div class="tag">Right: the box exists first</div>
       <div class="body">
         <button class="btn" id="p1GoodGo" type="button" data-tip="Fetch the panel content">Load the panel</button>
-        <div id="p1GoodHost" class="reserved" style="margin-top:var(--s3)">
+        <div id="p1GoodHost" class="reserved" aria-busy="true" style="margin-top:var(--s3)">
           <div class="skel"></div>
         </div>
         <p class="note" style="margin-top:var(--s3)">This sentence does not move, because
@@ -4583,6 +4848,72 @@ bigger than the mock.</p>
     </div>
   </div>
 </section>
+
+<section id="x4-split">
+  <h2>Rule X4: a split word is still one word</h2>
+  <p class="rule">Letters laid out as boxes for an entrance are read one at a time. Hide the letters and
+  keep one whole copy for assistive technology.</p>
+  <div class="pair">
+    <div class="demo wrong" data-layout-check="skip">
+      <div class="tag">Wrong: six boxes, read "K E P O N G"</div>
+      <div class="body a5row"><p class="x4word play" id="x4Bad"><span class="ch" style="--i:0">K</span><span class="ch" style="--i:1">e</span><span class="ch" style="--i:2">p</span><span class="ch" style="--i:3">o</span><span class="ch" style="--i:4">n</span><span class="ch" style="--i:5">g</span></p><button class="btn" type="button" id="x4BadReplay">Replay</button></div>
+      <p class="note">It moves exactly like the right one, and Chrome's accessibility tree names it letter by letter. <code>layout-audit.js</code>
+      reports <code>SPLIT WORD</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: letters for the eye, one word for the ear</div>
+      <div class="body a5row"><p class="x4word play" id="x4Good"><span class="sr-only">Kepong</span><span aria-hidden="true" id="x4GoodVis"></span></p><button class="btn" type="button" id="x4Replay">Replay</button></div>
+      <p class="note">The letters rise once, 30ms apart, and are hidden from assistive technology; a
+      visually hidden copy says "Kepong".</p>
+    </div>
+  </div>
+</section>
+
+<section id="x5-gesture">
+  <h2>Rule X5: every gesture has a plain alternative</h2>
+  <p class="rule">A swipe, a long press, a drag or a pull is a shortcut. A tap, a click or a key does the
+  same thing.</p>
+  <div class="pair">
+    <div class="demo wrong" data-layout-check="skip">
+      <div class="tag">Wrong: swipe left to archive, and nothing else</div>
+      <div class="body"><ul class="swl" id="x5Bad"><li><span class="swname">Kepong Baru 2</span></li><li><span class="swname">Taman Sri Indah</span></li><li><span class="swname">Bandar Baru</span></li></ul></div>
+      <p class="note">A keyboard, a switch, or a hand that cannot swipe has no way to archive a row.
+      <code>layout-audit.js</code> reports <code>GESTURE ONLY</code>.</p>
+    </div>
+    <div class="demo right">
+      <div class="tag">Right: the swipe, and an Archive on each row</div>
+      <div class="body"><ul class="swl" id="x5Good"><li><span class="swname">Kepong Baru 2</span><button class="btn" type="button">Archive</button></li><li><span class="swname">Taman Sri Indah</span><button class="btn" type="button">Archive</button></li><li><span class="swname">Bandar Baru</span><button class="btn" type="button">Archive</button></li></ul></div>
+      <p class="note">The swipe still works; the button does the same for everyone else, and then reads
+      Archived.</p>
+    </div>
+  </div>
+</section>
+<script>
+/* X4: letters for the eye only. X5: swipe to archive, with (right) or without (wrong) a button */
+(function () {
+  var vis = document.getElementById('x4GoodVis');
+  vis.innerHTML = 'Kepong'.split('').map(function (c, i) { return '<span class="ch" style="--i:' + i + '">' + c + '</span>'; }).join('');
+  [['x4Replay', 'x4Good'], ['x4BadReplay', 'x4Bad']].forEach(function (pr) {
+    document.getElementById(pr[0]).addEventListener('click', function () { var w = document.getElementById(pr[1]); w.classList.remove('play'); void w.offsetWidth; w.classList.add('play'); });
+  });
+  function archive(li) {
+    if (li.classList.contains('gone')) { return; }
+    li.classList.add('gone'); li.style.transform = '';
+    var b = li.querySelector('button'); if (b) { b.textContent = 'Archived'; b.setAttribute('aria-disabled', 'true'); }
+  }
+  function swipe(list) {
+    Array.prototype.forEach.call(list.children, function (li) {
+      var x0 = null;
+      li.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) { return; } x0 = e.clientX; });
+      li.addEventListener('pointermove', function (e) { if (x0 !== null) { li.style.transform = 'translateX(' + Math.min(0, e.clientX - x0) + 'px)'; } });
+      li.addEventListener('pointerup', function (e) { if (x0 === null) { return; } var dx = e.clientX - x0; x0 = null; if (dx < -80) { archive(li); } else { li.style.transform = ''; } });
+      var b = li.querySelector('button');
+      if (b) { b.addEventListener('click', function () { archive(li); }); }
+    });
+  }
+  swipe(document.getElementById('x5Bad')); swipe(document.getElementById('x5Good'));
+}());
+</script>
 
 <h2 class="grp-hd" id="k">K - Copy</h2>
 
@@ -6618,7 +6949,7 @@ var STATES = {
     }).join('') + '</tbody></table>';
   },
   loading: function () {
-    return '<div class="stack" style="padding-top:8px;align-items:stretch">' +
+    return '<div class="stack" aria-busy="true" style="padding-top:8px;align-items:stretch">' +
       '<div class="skel" style="height:16px"></div>'.repeat(3) + '</div>';
   },
   empty: function () {
@@ -12536,6 +12867,7 @@ document.getElementById('p1GoodGo').onclick = function () {
   var before = note.getBoundingClientRect().top;
   setTimeout(function () {
     host.innerHTML = '<div class="loaded">Panel content</div>';   /* same size as the skeleton */
+    host.setAttribute('aria-busy', 'false');
     var after = note.getBoundingClientRect().top;
     p1Report('Reserved: the sentence moved ' + Math.round(after - before) + 'px.');
   }, 600);

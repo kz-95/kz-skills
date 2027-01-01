@@ -7,7 +7,7 @@ license: Apache-2.0 with Commons Clause (see LICENSE in the repository)
 # kz-animate
 
 How something should move, and why.
-`kz-motionrule` says what motion must never do (M1-M7); `kz-uicheck` measures it; this skill is the design side: which pattern fits, how to make it feel built, and what the popular versions get wrong.
+`kz-motionrule` says what motion must never do (M1-M9); `kz-uicheck` measures it; this skill is the design side: which pattern fits, how to make it feel built, and what the popular versions get wrong.
 It comes from the motion videos studied one by one: what each pattern tells the user, and where the video's version breaks a rule.
 The sources, and where each went, are listed at the end of `references/catalog.md`.
 
@@ -43,29 +43,31 @@ Read on when the work is designing motion: a set of micro-interactions, a loadin
 
 ## Guardrails the reels break
 
-- **A loop rests.**
+- **A loop rests** (M8).
   Decoration that moves for more than five seconds needs a pause or stops on its own (WCAG 2.2.2).
   A progress indicator may loop while the work runs, and under reduced motion it becomes a still mark with words.
-  No kz check measures loops yet; time it.
-- **A split word is still a word.**
+  `motion-check` reports `LOOP`.
+- **A split word is still a word** (X4).
   Letters in `inline-block` spans, as every letter-by-letter entrance needs, are read as "L O O K", measured in Chrome's accessibility tree.
   Hide the letters (`aria-hidden="true"`) and keep one whole copy for screen readers: a visually hidden span on any element, or `aria-label` on a heading.
-  Play the entrance once.
-- **Styled text keeps its contrast.**
+  Play the entrance once. `layout-audit` reports `SPLIT WORD`.
+- **Styled text keeps its contrast** (Y2).
   An outline is read by its stroke, so it needs a strong stroke at a large size; a gradient fill is only as readable as its weakest stop against what is behind it.
-  `contrast-check` cannot measure either yet (it reads outline text as 1:1 and gives gradient text no ratio): measure the stroke and the weakest stop by hand, and keep these effects to display type.
-- **A long wait says what it is doing.**
+  `contrast-check` measures both (`LOW`), fails any outline under 24px, and counts every stop of the gradient: put the gradient on an inline box so the text reaches both ends. Keep these effects to display type.
+- **A long wait says what it is doing** (A6).
   After about two seconds it names its stage ("Reading 3 files") and how long it has run, it has a Stop, streamed text goes into a region marked `aria-busy` rather than a live region (which would read every word), and one announcement says it is done.
   A loader shown for under about 300ms is a flicker: wait before showing it.
+  Mark the control that starts it `data-kz-wait-test` and `toast-check` reports `NOSTOP`, `SILENTWAIT` and `LIVEFLOOD`.
 - **The outcome goes on the control** (A1): Copy becomes Copied, the button shows its own progress (A5), and its width does not change while it does (stack the labels in one grid cell).
-- **Every gesture has a plain alternative.**
+- **Every gesture has a plain alternative** (X5).
   Swipe to delete, long-press, drag to reorder, slide to confirm and pull to refresh each have a button, a menu item or a keyboard route that does the same (WCAG 2.5.1, 2.5.7).
-  No kz check finds a gesture-only action yet; try each one with the keyboard alone.
-- **Scroll is never taken over.**
+  `layout-audit` reports a gesture surface with no control on or beside it (`GESTURE ONLY`); still try each one with the keyboard alone.
+- **Scroll is never taken over** (M9).
   A scroll-driven scene pins and changes with scroll position, but the wheel, trackpad, keyboard and scrollbar keep working at the person's speed, and under reduced motion it is a plain page.
+  `motion-check` reports a cancelled wheel or Page Down (`SCROLLJACK`) and mandatory snapping to an item larger than its box (`SNAPTRAP`).
 - **Decoration is the exception.**
   Confetti, jelly, gooey splits and like bursts celebrate: keep them for a rare peak (the end of a long flow, a first success), never on a control used every day, and turn them off under reduced motion.
-- **Everything in M1-M7 still holds**: transform, opacity and clip-path only; never from `scale(0)`; never `transition: all` or ease-in; every button has a press state; a drag gives at its edge.
+- **Everything in M1-M9 still holds**: transform, opacity and clip-path only; never from `scale(0)`; never `transition: all` or ease-in; every button has a press state; a drag gives at its edge.
 
 ## The live specimen
 
@@ -80,5 +82,5 @@ Open it, press, hold and drag, then turn on reduced motion: every cell still say
 | `references/catalog.md` | Every pattern from the studied reels, sorted by what it tells the user, with the rule each one meets and the cell that shows it |
 | `references/craft.md` | The animation principles as they apply to an interface, and the motion lessons for promo video |
 | `snippets/specimen.html` | Twelve patterns, live and checked |
-| `../kz-uiuxrule/rules/motion-rules.md` | The motion rules M1-M7 and their numbers: durations, curves, reduced motion, drag |
+| `../kz-uiuxrule/rules/motion-rules.md` | The motion rules M1-M9 and their numbers: durations, curves, reduced motion, drag |
 | `../kz-uicheck/` | The checks: `motion-check`, `focus-check`, `toast-check`, `layout-audit` |

@@ -2,7 +2,7 @@
 
    state-check.js drives the charts and the tables bound to them. This one covers the
    rule demonstrations that have behaviour of their own - the tables in T, the suggestion list in S1, the clear in
-   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the turned strip in L10, the complete menu in N3, the readouts in V1 and V2, the answer time in A5, the outcome and the finished flow in A1, the reach in B5, the direction in D1, the greeting and sparkle tells in D6, the edge in M7, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
+   A3, the toasts in A1 and A2, the icon buttons in B2, the side stripe and the nested corners in D6, the bottom bar in L8, the turned strip in L10, the complete menu in N3, the readouts in V1 and V2, the long wait in A6, the code boxes and drop zone in F10 and F11, the loop in M8, the snapping in M9, the styled text in Y2, the split word in X4, the gesture in X5, the answer time in A5, the outcome and the finished flow in A1, the reach in B5, the direction in D1, the greeting and sparkle tells in D6, the edge in M7, the keyboards in F10, the line length in Y1, the amount in Y5, the agreeing figures in V4, the colour meanings in Y4, the raised surfaces in L4 against their ground in both themes, the buying flow in H1, the modal and its drag-out in N1, the popovers in N2, the fields in F2 F4 F5 F6 F7 F8 F9, the separators in F7, the live formatter in F8, the draft in F3 - plus the
    geometric claims the rules make as figures (L3's two comparisons, L4's offset, L6's
    cap, L11's wrap-only-while-it-fits, Y1's tabular figures and display tracking, P1's zero shift), the
    motion samples in M2-M6, the appendix's morph and spring, and the diagrams in G, measured as drawn (a slanted run,
@@ -1747,6 +1747,126 @@
       ok('G9 (wrong sample)', !b9.getAttribute('role') && !b9.querySelector('title'), 'the wrong diagram gained a name, so it no longer shows the defect');
       ok('G9 (wrong sample)', b9.closest('[data-diagram-check="skip"]'), 'the wrong sample is not opted out of diagram-check.js');
     }
+  })();
+
+  /* ---- A6, F10 paste, F11, M8, M9, Y2 styled text, X4, X5, and the rails' keyboard route -------- */
+  (function () {
+    function lumOf(c) {
+      var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+    function rgb(str) { var m = String(str).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+    function contrast(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+    function ground(el) {
+      for (var n = el; n; n = n.parentElement) { var c = cs(n).backgroundColor, m = String(c).match(/[\d.]+/g); if (m && (m.length < 4 || +m[3] > 0)) { return m.slice(0, 3).map(Number); } }
+      return [255, 255, 255];
+    }
+    function weakestStop(el, bg) {
+      var stops = (cs(el).backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgb);
+      return Math.min.apply(null, stops.map(function (st) { return contrast(st, bg); }));
+    }
+
+    /* A6 */
+    var a6b = $('a6BadAsk'), a6g = $('a6GoodAsk');
+    if (!a6b || !a6g) { bad('A6', 'the A6 pair is missing'); } else {
+      ok('A6', a6g.hasAttribute('data-kz-wait-test') && /stop/i.test($('a6GoodStop').textContent), 'the right wait has no Stop or is not marked data-kz-wait-test');
+      ok('A6', !$('a6GoodOut').hasAttribute('aria-live') && $('a6GoodOut').hasAttribute('aria-busy') && !!$('a6Good').querySelector('[role="status"]'),
+         'the right wait streams into a live region, or has no aria-busy region and one status line');
+      ok('A6 (wrong sample)', $('a6BadOut').getAttribute('aria-live') === 'polite' && !a6b.closest('.demo').querySelector('.a6stop'),
+         'the wrong wait gained a Stop or stopped streaming into a live region, so it no longer shows the defect');
+      ok('A6 (wrong sample)', a6b.closest('[data-toast-check="skip"]'), 'the wrong sample is not opted out of toast-check.js');
+    }
+
+    /* F10: a paste spreads across the right boxes, and stays one digit in the wrong ones */
+    function pasteInto(id) {
+      var bx = Array.prototype.slice.call(document.querySelectorAll('#' + id + ' input'));
+      bx.forEach(function (b) { b.value = ''; });
+      var dt = new DataTransfer(); dt.setData('text/plain', '482913');
+      var ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      bx[0].dispatchEvent(ev);
+      if (!ev.defaultPrevented) { bx[0].value = '4'; }
+      var got = bx.map(function (b) { return b.value; }).join('');
+      bx.forEach(function (b) { b.value = ''; });
+      return got;
+    }
+    if (!$('f10pGood') || !$('f10pBad')) { bad('F10', 'the code-box pair is missing'); } else {
+      ok('F10', pasteInto('f10pGood') === '482913', 'a pasted code did not spread across the right boxes');
+      ok('F10', document.querySelector('#f10pGood input').getAttribute('autocomplete') === 'one-time-code', 'the right first box does not name autocomplete="one-time-code"');
+      ok('F10 (wrong sample)', pasteInto('f10pBad') === '4', 'the wrong boxes now take a whole pasted code, so they no longer show the defect');
+      ok('F10 (wrong sample)', $('f10pBad').closest('[data-form-check="skip"]'), 'the wrong sample is not opted out of form-check.js');
+    }
+
+    /* F11 */
+    if (!$('f11Good') || !$('f11Bad')) { bad('F11', 'the drop-zone pair is missing'); } else {
+      ok('F11', !!$('f11Good').querySelector('input[type="file"]') && /MB/.test($('f11Good').textContent), 'the right zone is not a file input that says what it takes');
+      ok('F11', $('f11Queue').querySelectorAll('button').length === 2, 'the right queue lost its Cancel or its Retry');
+      ok('F11 (wrong sample)', !$('f11Bad').querySelector('input[type="file"]') && /drop files/i.test($('f11Bad').textContent), 'the wrong zone gained a file input, so it no longer shows the defect');
+      ok('F11 (wrong sample)', $('f11Bad').closest('[data-form-check="skip"]'), 'the wrong sample is not opted out of form-check.js');
+    }
+
+    /* M8 */
+    var m8b = $('m8Bad'), m8g = $('m8Good');
+    if (!m8b || !m8g) { bad('M8', 'the M8 pair is missing'); } else {
+      var dotB = cs(m8b.querySelector('.ldot')), dotG = cs(m8g.querySelector('.ldot'));
+      var runG = (parseFloat(dotG.animationIterationCount) || 0) * parseFloat(dotG.animationDuration);
+      ok('M8', dotG.animationIterationCount !== 'infinite' && runG <= 5, 'the right dot runs ' + runG + 's or for ever, not under five seconds');
+      ok('M8 (wrong sample)', dotB.animationIterationCount === 'infinite', 'the wrong dot no longer loops for ever, so it no longer shows the defect');
+      ok('M8 (wrong sample)', m8b.closest('[data-motion-check="skip"]'), 'the wrong sample is not opted out of motion-check.js');
+    }
+
+    /* M9 */
+    var m9b = $('m9Bad'), m9g = $('m9Good');
+    if (!m9b || !m9g) { bad('M9', 'the M9 pair is missing'); } else {
+      /* Chrome serialises 'y proximity' as 'y': proximity is the default */
+      ok('M9', /(^|\s)y(\s|$)/.test(cs(m9g).scrollSnapType) && !/mandatory/.test(cs(m9g).scrollSnapType), 'the right box does not snap with proximity');
+      ok('M9 (wrong sample)', /mandatory/.test(cs(m9b).scrollSnapType) && m9b.firstElementChild.getBoundingClientRect().height > m9b.clientHeight,
+         'the wrong box no longer snaps mandatory to an item taller than itself, so it no longer shows the defect');
+      ok('M9 (wrong sample)', m9b.closest('[data-motion-check="skip"]'), 'the wrong sample is not opted out of motion-check.js');
+    }
+
+    /* Y2: styled text read by what the eye sees */
+    var yob = $('y2oBad'), yog = $('y2oGood'), ygb = $('y2gBad'), ygg = $('y2gGood');
+    if (!yob || !yog || !ygb || !ygg) { bad('Y2', 'the styled-text pair is missing'); } else {
+      ok('Y2', contrast(rgb(cs(yog).webkitTextStrokeColor), ground(yog)) >= 3 && parseFloat(cs(yog).fontSize) >= 24, 'the right outline is under 3:1 by its stroke, or under 24px');
+      ok('Y2', weakestStop(ygg, ground(ygg)) >= 3, 'a stop of the right gradient is under 3:1');
+      ok('Y2 (wrong sample)', contrast(rgb(cs(yob).webkitTextStrokeColor), ground(yob)) < 3 && weakestStop(ygb, ground(ygb)) < 3,
+         'the wrong outline or gradient now passes, so it no longer shows the defect');
+      ok('Y2 (wrong sample)', yob.closest('[data-contrast-check="skip"]'), 'the wrong sample is not opted out of contrast-check.js');
+    }
+
+    /* X4 */
+    var x4b = $('x4Bad'), x4g = $('x4Good');
+    if (!x4b || !x4g) { bad('X4', 'the X4 pair is missing'); } else {
+      var gl = x4g.querySelectorAll('.ch');
+      ok('X4', gl.length === 6 && Array.prototype.every.call(gl, function (c) { return c.closest('[aria-hidden="true"]'); }) &&
+         x4g.querySelector('.sr-only').textContent === 'Kepong', 'the right letters are exposed, or there is no whole copy for assistive technology');
+      ok('X4 (wrong sample)', Array.prototype.every.call(x4b.children, function (c) { return cs(c).display === 'inline-block' && !c.closest('[aria-hidden="true"]'); }),
+         'the wrong letters are no longer exposed boxes, so the sample no longer shows the defect');
+      ok('X4 (wrong sample)', x4b.closest('[data-layout-check="skip"]'), 'the wrong sample is not opted out of layout-audit.js');
+    }
+
+    /* X5 */
+    var x5b = $('x5Bad'), x5g = $('x5Good');
+    if (!x5b || !x5g) { bad('X5', 'the X5 pair is missing'); } else {
+      ok('X5', Array.prototype.every.call(x5g.children, function (li) { var b = li.querySelector('button'); return b && /archive/i.test(b.textContent); }),
+         'a right row has no Archive button beside its swipe');
+      ok('X5 (wrong sample)', Array.prototype.every.call(x5b.children, function (li) { return cs(li).touchAction === 'pan-y' && !li.querySelector('button, a, [tabindex]'); }),
+         'the wrong rows gained a control or lost their swipe, so they no longer show the defect');
+      ok('X5 (wrong sample)', x5b.closest('[data-layout-check="skip"]'), 'the wrong sample is not opted out of layout-audit.js');
+    }
+
+    /* the M7 rails' plain alternative (X5): arrow keys move them */
+    /* read the transform the key set, not the box: the spring transition has not moved it yet */
+    ['m7Good', 'm7Bad'].forEach(function (id) {
+      var rg = $(id), tr = rg && rg.firstElementChild;
+      if (!rg) { return; }
+      rg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      var moved = /translateX\(-\d/.test(tr.style.transform);
+      rg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      var back = /translateX\(0px\)/.test(tr.style.transform);
+      ok('X5', rg.getAttribute('tabindex') === '0' && moved && back, 'the M7 rail #' + id + ' takes no focus or does not move a card each way on the arrow keys');
+    });
+    ok('M8', $('p1GoodHost').getAttribute('aria-busy') !== null, 'the P1 skeleton host does not say it is busy, so its shimmer reads as a loop');
   })();
 
   if (!problems.length) {

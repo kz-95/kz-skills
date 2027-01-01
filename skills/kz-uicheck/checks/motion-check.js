@@ -1,4 +1,4 @@
-/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5, M7, and the appendix curves).
+/* motion-check.js - paste into the browser console on any page (rules M1, M3, M4, M5, M7, M8, M9, and the appendix curves).
 
    Reads every element's transitions and animations, and every stylesheet the page can see, and reports
    the motion that was written without a decision behind it.
@@ -15,6 +15,14 @@
      DEADSTOP   a drag surface marked data-drag, pulled past its start edge, did not move at all: a custom drag
                 gives at the edge and springs back (M7). The only part that touches the page, and only marked
                 surfaces.
+     LOOP       an animation that repeats forever, or runs past five seconds, on visible content with no pause
+                control beside it (a button named Pause, Stop or Play in its section): WCAG 2.2.2 and rule M8. A
+                progress indicator is exempt while it runs (role=progressbar, inside aria-busy="true", or inside a
+                role=status or role=alert region).
+     SCROLLJACK the page cancels a wheel or a Page Down sent to it, so it drives its own scrolling instead of the
+                person (M9). The one part besides DEADSTOP that sends an event; both are synthetic and scroll nothing.
+     SNAPTRAP   a scroller that snaps mandatory to an item larger than itself, so the middle of that item can
+                never be reached (M9).
      NOPRESS    a button with no :active rule anywhere, so a press changes nothing until the action lands (M5).
                 Read on native buttons and anything classed .btn or .button; a custom role=button (a chart mark,
                 a selectable row) answers through its selection and is not read.
@@ -29,7 +37,8 @@
    Reports once per kind of element (tag + first class), with how many share it. A deliberately wrong sample
    opts out with data-motion-check="skip" on itself or an ancestor. Reads computed styles only: it never
    clicks, hovers or moves anything, so it is safe on any page and needs no reload after - except that
-   a surface the page marks data-drag is dragged once (DEADSTOP), and then the result is a promise. */
+   a surface the page marks data-drag is dragged once (DEADSTOP), and then the result is a promise, and one
+   synthetic wheel and Page Down are sent to see whether the page cancels them (SCROLLJACK). */
 (function motionCheck() {
   var LAYOUT = /^(width|height|min-width|max-width|min-height|max-height|top|right|bottom|left|inset|margin|padding)(-|$)/;
   var ANCHORED = '[role=menu],[role=listbox],[role=tooltip],[popover]:not(dialog),.popover,.dropdown,.menu,.tooltip';
@@ -45,6 +54,22 @@
     var key = code + '|' + kind(el);
     if (!found[key]) { found[key] = { msg: code + ' | ' + kind(el) + ' | ' + detail, n: 0 }; order.push(key); }
     found[key].n++;
+  }
+  /* M8: a progress indicator may loop while its work runs; a Pause, Stop or Play control beside a loop makes it
+     the person's to stop */
+  function progress(el) { return !!el.closest('[role=progressbar],[aria-busy="true"],[role=status],[role=alert]'); }
+  function pausable(el) {
+    /* its own section: up to three ancestors, stopping at the first section-like box, never the whole page */
+    var box = el;
+    for (var up = 0; up < 3 && box.parentElement && box.parentElement !== document.body; up++) {
+      box = box.parentElement;
+      var ctl = Array.prototype.some.call(box.querySelectorAll('button,[role=button]'), function (b) {
+        return /\b(pause|stop|play|resume)\b/i.test((b.getAttribute('aria-label') || '') + ' ' + b.textContent);
+      });
+      if (ctl) { return true; }
+      if (box.matches('section,article,aside,figure,li,dialog,[role=region],[role=group]')) { return false; }
+    }
+    return false;
   }
   function list(v) { return String(v || '').split(/,(?![^(]*\))/).map(function (s) { return s.trim(); }); }
   function secs(v) { return /ms$/.test(v) ? parseFloat(v) / 1000 : parseFloat(v) || 0; }
@@ -74,6 +99,22 @@
   }
   var SCALE0 = /scale(?:3d)?\(\s*0(?:\.0+)?\s*(?:,\s*0(?:\.0+)?\s*)*\)|(?:^|[\s;{])scale\s*:\s*0(?:\.0+)?\s*(?:;|$)/;
 
+  /* M9: mandatory snapping to an item larger than its scroller leaves the item's middle unreachable */
+  function snapTrap(sc, st) {
+    var root = sc === document.documentElement, H = root ? innerHeight : sc.clientHeight, W = root ? innerWidth : sc.clientWidth;
+    var yAxis = /(^|\s)(y|block|both)(\s|$)/.test(st), xAxis = /(^|\s)(x|inline|both)(\s|$)/.test(st);
+    var kids = root ? document.body.children : sc.children;
+    for (var j = 0; j < kids.length; j++) {
+      if (getComputedStyle(kids[j]).scrollSnapAlign === 'none') { continue; }
+      var kr = kids[j].getBoundingClientRect();
+      if ((yAxis && kr.height > H + 1) || (xAxis && kr.width > W + 1)) {
+        add('SNAPTRAP', sc, 'snaps ' + st + ' to an item ' + Math.round(yAxis ? kr.height : kr.width) + 'px in a ' + Math.round(yAxis ? H : W) +
+          'px scroller, so its middle cannot be reached - snap with proximity (M9)');
+        return;
+      }
+    }
+  }
+
   /* ---- 1. computed transitions and animations, element by element --------------------------------- */
   var all = document.querySelectorAll('body *');
   for (var i = 0; i < all.length; i++) {
@@ -92,7 +133,21 @@
       var an = list(cs.animationTimingFunction);
       if (an.some(easeIn)) { add('EASEIN', el, 'animation ' + cs.animationName + ' is timed ' + cs.animationTimingFunction + ' - use an ease-out'); }
       an.forEach(function (fn) { bounce(el, 'animation ' + cs.animationName, fn); });
+      var its = list(cs.animationIterationCount), ads = list(cs.animationDuration), pls = list(cs.animationPlayState), longest = 0, forever = false;
+      list(cs.animationName).forEach(function (nm, k) {
+        if (nm === 'none' || pls[k % pls.length] === 'paused') { return; }
+        var d = secs(ads[k % ads.length]), it = its[k % its.length];
+        if (it === 'infinite') { forever = forever || d > 0; } else { longest = Math.max(longest, d * (parseFloat(it) || 1)); }
+      });
+      if (forever || longest > 5) {
+        var lr = el.getBoundingClientRect();
+        if (lr.width >= 4 && lr.height >= 4 && !progress(el) && !pausable(el)) {
+          add('LOOP', el, 'animation ' + cs.animationName + (forever ? ' repeats forever' : ' runs ' + Math.round(longest) + 's') +
+            ' with no pause beside it - stop it within five seconds, or give it a Pause (M8; WCAG 2.2.2)');
+        }
+      }
     }
+    if (/mandatory/.test(cs.scrollSnapType)) { snapTrap(el, cs.scrollSnapType); }
   }
 
   /* ---- 2. anchored panels that grow from their own centre ----------------------------------------- */
@@ -162,6 +217,20 @@
     var pressed = activeSel.some(function (s) { try { return el.matches(s); } catch (e) { return false; } });
     if (!pressed) { add('NOPRESS', el, 'no :active rule reaches it - a press should answer at once (a 0.95 to 0.98 scale, or the halo deepening)'); }
   });
+
+  /* ---- scrolling stays the person's (M9): the root's snapping, and a wheel and a Page Down the page cancels */
+  var rootSnap = getComputedStyle(document.documentElement).scrollSnapType;
+  if (/mandatory/.test(rootSnap)) { snapTrap(document.documentElement, rootSnap); }
+  (function () {
+    var hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2) || document.body;
+    if (hit.closest('canvas,iframe,textarea,input,select,[role=application],[role=slider],[data-motion-check="skip"]')) { hit = document.body; }
+    var wheel = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true, clientX: innerWidth / 2, clientY: innerHeight / 2 });
+    hit.dispatchEvent(wheel);
+    var key = new KeyboardEvent('keydown', { key: 'PageDown', code: 'PageDown', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(key);
+    if (wheel.defaultPrevented) { add('SCROLLJACK', hit, 'a wheel over the page was cancelled - the page is driving its own scroll; let the wheel scroll, and pin scenes with position: sticky (M9)'); }
+    if (key.defaultPrevented) { add('SCROLLJACK', document.body, 'Page Down was cancelled - the keyboard cannot scroll this page (M9)'); }
+  })();
 
   var moving = Array.prototype.some.call(all, function (el) {
     var cs = getComputedStyle(el);

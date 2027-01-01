@@ -99,7 +99,7 @@ filter moves (principle 12, C15, rule V1).
 ## F. Forms and input
 
 **Check:** `typing-check.js` at phone width (F8), `rules-check.js` for the samples.
-**Rules:** F1 (required fields), F2 (when a field validates), F4 (the field's shape follows its content), F5 (a digit-only field selects on entry), F6 (arithmetic in an amount field), F7 (one anchored pattern per field, used everywhere), F8 (typing is never interrupted), F3 (drafts, steps, error
+**Rules:** F1 (required fields), F2 (when a field validates), F4 (the field's shape follows its content), F5 (a digit-only field selects on entry), F6 (arithmetic in an amount field), F7 (one anchored pattern per field, used everywhere), F8 (typing is never interrupted), F10 (the right keyboard; code boxes take a paste), F11 (a drop zone is also a file input), F3 (drafts, steps, error
 summary, undo), A4 (every state), K1 (copy).
 **Read:** [ui-rules.md](ui-rules.md) Appendix P (the mark, the nudge, the block).
 **Also:** J for labels and announcements, D for what submit does.
@@ -109,7 +109,7 @@ fields instead of linking to them, and a pattern so strict it rejects a real nam
 ## A. Actions and feedback
 
 **Rules:** S2 (standing - destructive behind a confirm that names the target), A1 (no silent
-action; the outcome on the control when the eye is on it, a completion state at the end of a long flow), A5 (answer within 100ms, resolve or show progress within 400ms), B5 (the next action where the hand already is), A2 (a repeated message counts, it does not restack), B3 (a control that cannot act
+action; the outcome on the control when the eye is on it, a completion state at the end of a long flow), A5 (answer within 100ms, resolve or show progress within 400ms), A6 (a long wait names its stage, shows its time, can be stopped, is announced once), B5 (the next action where the hand already is), A2 (a repeated message counts, it does not restack), B3 (a control that cannot act
 is not a button), B4 (everything that acts answers the pointer with the same halo), A3 (a control that clears, clears everything it claims).
 **Read:** Appendix B (action feedback, toast anatomy, position, stacking).
 **The trap:** the toast that reports more than the action did (A3), and re-adding a toast
@@ -164,10 +164,10 @@ secondary text on a coloured surface.
 
 ## M. Motion
 
-**Rules:** M1-M7 in [motion-rules.md](motion-rules.md) - functional or absent (M1), how
+**Rules:** M1-M9 in [motion-rules.md](motion-rules.md) - functional or absent (M1), how
 often it is seen decides whether it moves (M2), nothing from nothing and grow from the
 trigger (M3), name the property and start fast (M4), a press answers at once (M5), the
-next tooltip opens at once (M6), a drag that reaches an edge gives (M7). Plus B4 (the hover halo) and D6 (no generic styling).
+next tooltip opens at once (M6), a drag that reaches an edge gives (M7), a loop rests within five seconds or can be paused (M8), scrolling stays the person's (M9). Plus B4 (the hover halo) and D6 (no generic styling).
 **Read:** motion-rules.md in full - one short file, with the duration bands, the named
 curves, reduced motion, stagger, gestures and performance. Motion-only work can use the
 `kz-motionrule` skill, which reads that file and nothing else.
@@ -212,7 +212,7 @@ over the rows currently realised (A, S1).
 
 **Rules:** X1 (keyboard and semantics from the start), X2 (an accessible name states that
 element's own values, on the element that takes focus), Y2 (contrast), F1 (required fields
-announced), X3 (start and end, not left and right), V1 (paint state from the state, so
+announced), X3 (start and end, not left and right), X4 (a split word is still one word), X5 (every gesture has a plain alternative), V1 (paint state from the state, so
 `aria-sort` and `aria-pressed` are never left behind).
 **Read:** Appendix M rules X2 and X2-part-two, Appendix Q contrast table.
 **The trap:** a perfect description on an element nobody can focus, and an `aria-label` built
