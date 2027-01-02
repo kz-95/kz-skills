@@ -59,6 +59,9 @@
     function (el) {
       if (el.tagName === 'INPUT' && !TEXTY.test(el.type)) { return false; }  /* password, number, checkbox... */
       if (el.disabled || el.readOnly || !el.offsetParent) { return false; }
+      /* a one-character box (a digit of a code) has no middle to type into, and moving on to the
+         next box after its digit is the design (F10); form-check PASTE judges those boxes */
+      if (el.maxLength === 1) { return false; }
       if (el.closest('dialog:not([open]), [hidden], [inert]')) { return false; }
       /* a deliberate wrong sample opts out; rules-check.js asserts that it does break */
       if (el.closest('[data-typing-check="skip"]')) { return false; }

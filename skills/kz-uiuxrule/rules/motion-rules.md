@@ -1,7 +1,7 @@
 # Motion Rules
 
 Rules for anything that moves: a transition, an animation, a press, a panel opening, a
-gesture. `M1-M7`, and the numbers they point at.
+gesture. `M1-M9`, and the numbers they point at.
 
 This file is complete on its own, so motion work can read it without the rest of the
 corpus. It still sits **on top of** [engineering-rules.md](../../kz-engrules/rules/engineering-rules.md)
@@ -33,13 +33,15 @@ test them by hand.
 | M5 | **A press answers before the action does.** Every button shows a pressed state for as long as it is held - a scale of 0.95 to 0.98, or the `B4` halo deepening - with no delay and no longer than the press band. Without it, an action that takes a moment is indistinguishable from a click that missed, and the user clicks again. `B4` is the answer to the pointer arriving; this is the answer to the press. Check: `motion-check.js` `NOPRESS`. |
 | M6 | **Once one tooltip is open, the next one opens at once.** The first tooltip waits (Appendix D: about 400ms) so a pointer passing over does not set it off. While one is open, and for about 300ms after it closes, a neighbour opens with no delay and no transition. Without this, reading a toolbar costs the full delay on every button, and the delay that protected the first hover punishes every hover after it. Check: hover one control until its tooltip shows, move to the next, and its tooltip is on screen inside 100ms. |
 | M7 | **A drag that reaches an edge gives, then springs back.** A carousel, a sheet, a swipe list or a draggable track built by hand stops dead at its end unless it is told otherwise, and a dead stop reads as a control that froze. Past the edge the content follows the finger at about a third of its distance, so the edge is felt, and on release springs back with `--ease-spring`. A native scroller already does this; this is for drags written with pointer events. Mark the surface `data-drag` (`x` or `y`) so the check can find it. `motion-check.js` drags each marked surface past its start and fails one whose content does not move (`DEADSTOP`). |
+| M8 | **Motion that runs longer than five seconds can be paused, or stops on its own.** An endless loop - a marquee, a pulsing badge, a shimmering title, a looping illustration - pulls the eye away from the work every second it runs, and for someone with a vestibular or attention condition it can make the page unusable (WCAG 2.2.2). Decoration plays once or rests within five seconds; anything that must keep moving has a pause control beside it. A progress indicator may loop while its work runs, and under reduced motion every loop stops. `motion-check.js` fails an animation that repeats forever, or runs past five seconds, on visible content with no pause control beside it, unless it is a progress indicator (`role="progressbar"`, inside `aria-busy="true"` or a `role="status"` region) (`LOOP`). |
+| M9 | **Scrolling stays the person's.** The page moves at the speed and in the direction the person scrolls. A scene may pin (`position: sticky`) and change with scroll position, but the wheel, the trackpad, the keyboard and the scrollbar all keep working. A page that cancels the wheel to drive its own animation makes a trackpad jump and the keyboard dead, and mandatory snapping to an item taller than the screen leaves its middle unreachable. Snap with `proximity` unless every item fits its scroller; under reduced motion a scroll-driven scene is a plain page. `motion-check.js` sends a wheel and a Page Down to the page and fails one that cancels either (`SCROLLJACK`), and fails mandatory snapping to an item larger than its scroller (`SNAPTRAP`). |
 
 **Order of the rules:** M1 is the floor and was written first. M2 decides whether
 something moves at all, M3 and M4 how it moves, M5 and M6 how fast the interface answers.
 
 ---
 
-## Appendix: the numbers (rules M1-M7)
+## Appendix: the numbers (rules M1-M9)
 
 A rule that says "short" or "smooth" is a judgement the next person makes differently.
 These are the figures behind them.

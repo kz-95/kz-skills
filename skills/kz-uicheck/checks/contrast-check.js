@@ -6,6 +6,9 @@
    every ancestor, because a colour that passes on paper fails when something is half faded.
 
      LOW      text under its figure. Reported once per colour pair, with how many elements share it.
+              Outline text (a clear fill with -webkit-text-stroke) is read by its stroke colour, and fails under
+              24px whatever its colour; text clipped to a gradient (background-clip: text) is read by the
+              gradient's weakest stop against what is behind the element (Y2).
      UNKNOWN  the background is a gradient or an image, so no single ratio exists. Reported, never
               guessed: measure it at its worst point, or give the text a backing plate (Y2).
      PLACEHOLDER  placeholder text under 4.5:1, which people read as the field's label.
@@ -93,22 +96,50 @@
       if (opacityOf(el) < 0.05) { continue; }          /* fully transparent: a tooltip waiting to be shown, not text anyone reads */
       var cs = getComputedStyle(el), fg = parse(cs.color);
       if (!fg) { continue; }
-      var bg = backdrop(el);
+      /* the ink the eye reads (Y2): the fill, unless the fill is clear - then an outline is read by its stroke,
+         and text clipped to a gradient by that gradient's weakest stop against what is behind the element */
+      var fill = parse(cs.webkitTextFillColor) || fg, stroke = parseFloat(cs.webkitTextStrokeWidth) || 0, clipEl = null, how = '';
+      for (var a = el, up = 0; a && a.nodeType === 1 && up < 3; a = a.parentElement, up++) {
+        var acs = getComputedStyle(a);
+        if (acs.webkitBackgroundClip === 'text' || acs.backgroundClip === 'text') { clipEl = a; break; }
+      }
+      /* reset each pass: a var in a loop keeps the last text's value */
+      var clear = fill[3] === 0, bg = null, shown = null, r = undefined, force = false, need = isLarge(cs) ? LARGE : BODY;
+      if (clear && clipEl) {
+        var stops = (getComputedStyle(clipEl).backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(parse).filter(Boolean);
+        bg = backdrop(clipEl.parentElement || document.body);
+        if (!stops.length) { bg = null; }
+        if (bg) {
+          stops.forEach(function (st) {
+            var sh = over([st[0], st[1], st[2], st[3] * opacityOf(el)], bg), rr = ratio(sh, bg);
+            if (r === undefined || rr < r) { r = rr; shown = sh; }
+          });
+          how = ' | gradient text, read by its weakest stop';
+        }
+      } else if (clear && stroke > 0) {
+        var sc = parse(cs.webkitTextStrokeColor) || fg;
+        bg = backdrop(el);
+        if (bg) {
+          shown = over([sc[0], sc[1], sc[2], sc[3] * opacityOf(el)], bg); r = ratio(shown, bg);
+          how = ' | outline text, read by its stroke';
+          if (!isLarge(cs)) { force = true; how += ' - an outline is only readable at 24px or more'; }
+        }
+      } else {
+        bg = backdrop(el);
+        if (bg) { shown = over([fill[0], fill[1], fill[2], fill[3] * opacityOf(el)], bg); r = ratio(shown, bg); }
+      }
       read++;
-      var key = cs.color + '|' + cs.backgroundColor + '|' + (isLarge(cs) ? 'L' : 'B');
+      var key = cs.color + '|' + cs.backgroundColor + '|' + (isLarge(cs) ? 'L' : 'B') + how;
       if (!bg) {
         var uk = selector(el);
         if (!unknown[uk]) { unknown[uk] = { n: 0, text: text.slice(0, 30) }; }
         unknown[uk].n++;
         continue;
       }
-      var alpha = fg[3] * opacityOf(el);
-      var shown = over([fg[0], fg[1], fg[2], alpha], bg);
-      var r = ratio(shown, bg), need = isLarge(cs) ? LARGE : BODY;
-      if (r < need - 0.005) {
+      if (r < need - 0.005 || force) {
         var k2 = key + '|' + r.toFixed(2);
         if (!found[k2]) {
-          found[k2] = { sel: selector(el), r: r, need: need, fg: shown.map(Math.round).join(','), bg: bg.map(Math.round).join(','), n: 0, text: text.slice(0, 28) };
+          found[k2] = { sel: selector(el), r: r, need: need, fg: shown.map(Math.round).join(','), bg: bg.map(Math.round).join(','), n: 0, text: text.slice(0, 28), how: how };
           order.push(k2);
         }
         found[k2].n++;
@@ -187,7 +218,7 @@
     m.order.sort(function (a, b) { return m.found[a].r - m.found[b].r; }).forEach(function (k) {
       var f = m.found[k];
       problems.push((f.kind || 'LOW') + ' | ' + tag + f.sel + ' | ' + f.r.toFixed(2) + ':1, needs ' + f.need + ':1 | text ' +
-                    f.fg + ' on ' + f.bg + (f.n > 1 ? ' | ' + f.n + ' elements share this' : '') + ' | "' + f.text + '"');
+                    f.fg + ' on ' + f.bg + (f.how || '') + (f.n > 1 ? ' | ' + f.n + ' elements share this' : '') + ' | "' + f.text + '"');
     });
     var fl = raisedFlat();
     totalRaised += fl.read;

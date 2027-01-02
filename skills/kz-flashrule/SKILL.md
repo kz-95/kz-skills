@@ -36,13 +36,13 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | T2 | Every column gets a filter, computed ones too; materialise the value onto the row. | `table-check` `NOFILTER`. |
 | F8 | Typing never rebuilds the field, moves its caret, moves it on screen or zooms (inputs 16px or more on a phone). | `typing-check` `REBUILT`, `CARET`, `MOVED`, `ZOOM`, at 375px. |
 | F9 | Enter moves to the next field; only the last submits. In a suggestion list the first result is selected as soon as results show, so Enter opens it. | `typing-check` `ENTER`, `DEADENTER` (no result selected). |
-| F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. | `form-check` `KEYBOARD`. |
+| F10 | A field that takes digits or an amount opens the number pad: `inputmode="numeric"` (a code or card number stays `type="text"`, never `type="number"`), `inputmode="decimal"` for an amount, `autocomplete` says what it is. Code boxes take a paste across all of them, with `autocomplete="one-time-code"` on the first. | `form-check` `KEYBOARD`, `PASTE`. |
 | N1 | A modal locks scroll, focus and clicks behind it; Escape closes it and focus returns to the trigger; the backdrop closes it only when press and release both land on it. | `modal-check` `SCROLL`, `BACKDROP`, `ESCAPE`, `FOCUS`, `RETURN`, `DRAGOUT`. |
 | N2 | Every panel closes by its trigger, an outside tap, Escape, and Done on touch. | `popover-check` `STUCK`, `OUTSIDE`, `ESCAPE`, `NODONE`. |
 | V3 | The layout holds at 375px with touch: nothing overflows, clips or overlaps (text into text included); tap targets are 44px; a bottom bar never covers the last row (L8); prose stays under 75 characters a line, capped in `em` (Y1). | `layout-audit` `OVERFLOW`, `CLIPPED`, `TEXT OVERLAP`, `SMALL TOUCH TARGET`, `BAR COVERS`, `LONG LINE`. |
 | B5 | The next action sits where the hand already is: beside what started it, and on a phone a sheet's primary action at the bottom, in thumb reach. | `layout-audit` `REACH` at 375px. |
 | L5 | Controls in one row share one height. | `layout-audit` `RAGGED ROW`. |
-| Y2 | Text meets 4.5:1 (3:1 large) on its real background, in both themes. | `contrast-check` `LOW`, with `--scheme both`. |
+| Y2 | Text meets 4.5:1 (3:1 large) on its real background, in both themes; an outline is read by its stroke and only at 24px or more, a gradient fill by its weakest stop. | `contrast-check` `LOW`, with `--scheme both`. |
 | Y3 | A theme is derived from tokens and covers the chrome, scrollbar included; no undefined `var(--x)`. | `layout-audit` `UNDEFINED TOKEN`; `contrast-check` in the other theme. |
 | Y4 | A colour means one thing: status colours only for status, the accent only on what can be acted on, identity colours 30 degrees from status and delta-E 18 apart, stored with the record. | `colour-check` `ACCENT STATIC`, `NEAR STATUS`, `TOO CLOSE`, both themes. |
 | Y5 | An amount stays on one line with its sign, currency and unit (`white-space: nowrap`), at a size capped to fit its box. | `layout-audit` `AMOUNT WRAP`, at 375px. |
@@ -52,6 +52,8 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | M4 | Never `transition: all`, never ease-in on interface motion. | `motion-check` `ALL`, `EASEIN`. |
 | M5 | Every button shows a pressed state while held, with no delay. A button whose label changes (Copy to Copied) keeps its element, its focus and its width. | `motion-check` `NOPRESS`; `focus-check` `LOSTFOCUS`, `PUSHED`. |
 | M7 | A hand-built drag (carousel, sheet, swipe list) gives at its edge, about a third of the pull, then springs back; mark it `data-drag`. | `motion-check` `DEADSTOP`. |
+| M8 | A loop rests within 5 seconds or has a Pause beside it; a progress indicator runs only while the work does. | `motion-check` `LOOP`. |
+| M9 | Scrolling stays the person's: never cancel the wheel or Page Down; snap with `proximity`, or `mandatory` only to items no larger than the box. | `motion-check` `SCROLLJACK`, `SNAPTRAP`. |
 | D6 | No coloured stripe down one side of a card, toast, list item or callout (border, `::before` bar or inset shadow); status is a glyph, and an error colours the whole border, one width on every side. A working screen opens on its work, never "Welcome back" or an AI sparkle. | `layout-audit` `STRIPE`, `GREETING`, `SPARKLE`. |
 
 ## One line each, the pack has the rest
@@ -61,6 +63,10 @@ The "Fast check" column names what to look for, not extra checks to run. Nothing
 | A1 | One toast system for the whole app: one `role="status"` region at one edge, a stack capped at 3, a manual dismiss, errors stay longer. Pack: [feedback](../kz-uiuxrule/packs/feedback.md). | `toast-check`. |
 | A2 | The same toast again counts on the node already on screen and restarts its timer; it never restacks. | `toast-check`. |
 | A5 | A press is answered within 100ms; the action resolves or shows progress on the control within 400ms; slower network work updates optimistically and rolls back if refused. | `toast-check` `SLOW` on controls marked `data-kz-press-test`. |
+| A6 | A wait past a moment names its stage, shows how long it has run and has a Stop; streamed text goes into an `aria-busy` region with one announcement at the end. Pack: [feedback](../kz-uiuxrule/packs/feedback.md). | `toast-check` `NOSTOP`, `SILENTWAIT`, `LIVEFLOOD` on a control marked `data-kz-wait-test`. |
+| F11 | A drop zone is also a real file input, says what it takes, and shows each file's progress with Cancel and Retry. | `form-check` `DROPONLY`. |
+| X4 | Letters split for an entrance stay one word: hide the letters, keep one whole copy for assistive technology. | `layout-audit` `SPLIT WORD`. |
+| X5 | Every swipe, drag, long press or pull has a button or key that does the same. | `layout-audit` `GESTURE ONLY`. |
 | A1 | The outcome goes where the eye is: Copy becomes Copied, Approve becomes Approved with Undo; a toast only for results off-screen. A long flow (checkout, deploy, import) ends on what was done and what next. | `toast-check` `NOSTATE`. |
 | A1 | A save the user can see happen (autosave, inline edit) shows a quiet Saved note beside it, not a toast per change; start from `../kz-uiuxrule/snippets/saved-note.html`. | Edit, wait: "Saved" appears beside the field and nothing stacks. |
 | H1 | In checkout, pricing, a subscription or a consent choice, nothing that costs money starts ticked, and Reject sits beside Accept at the same size. Pack: [form](../kz-uiuxrule/packs/form.md). | `form-check` `PRETICK`, `UNEVEN`. |

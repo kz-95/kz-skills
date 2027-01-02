@@ -5,7 +5,8 @@
    bar still over the last row when scrolled to the end (L8); RADIUS: a rounded child in its rounded
    parent's corner whose radius is not the outer radius minus the inset (D6); GREETING and SPARKLE: a greeting
    banner or an AI sparkle in the interface (D6 tells); REACH: a dialog's primary action out of thumb reach
-   on a phone (B5).
+   on a phone (B5); SPLIT WORD: a word split into one-letter boxes a screen reader reads letter by letter
+   (X4); GESTURE ONLY: a surface that takes a gesture with no tap, click or key that does the same (X5).
    Advisory, never a failure: TRACKING, text at 32px or more with letter-spacing normal or above 0
    (Appendix Q, Y1). It cannot be a failure because CSS cannot tell whether the face has an
    optical-size axis that tightens it by itself. */
@@ -127,7 +128,8 @@
       /* an icon-only control is legitimately small; it is judged on its TAP target
          instead, which is checked separately below */
       if (el.classList.contains('help') || el.classList.contains('ftrig')) { return; }
-      var floor = el.tagName === 'BUTTON' ? 24 : 60;
+      /* a one-character box (a digit of a code, F10) holds one glyph: 32px shows it whole */
+      var floor = el.tagName === 'BUTTON' ? 24 : el.maxLength === 1 ? 32 : 60;
       if (r.width > 0 && r.width < floor) {
         note('TOO SMALL', el, Math.round(r.width) + 'px wide, floor ' + floor);
       }
@@ -827,6 +829,59 @@
     });
   })();
 
+
+  /* 23. a word split into letters for an effect is still one word to a screen reader (rule X4). Letters laid out
+     as boxes (inline-block or block, or flex and grid items, as a transform needs) are read one at a time:
+     Chrome's accessibility tree names <h2><span>L</span><span>O</span><span>O</span><span>K</span></h2>, with
+     inline-block spans, "L O O K". Three or more one-letter elements in a row, laid out as boxes and not hidden
+     with aria-hidden="true", fail; the fix hides them and keeps one whole copy for assistive technology.
+     Controls (page numbers, calendar days, keys) and table cells are not letters of a word. Letters are A-Z.
+     Opt out with data-layout-check="skip". */
+  (function () {
+    var seen = 0, NBSP = new RegExp(String.fromCharCode(160), 'g');
+    var CONTROL = 'a, button, input, select, textarea, td, th, li, option, [tabindex], [role="button"], [role="link"], [role="option"], [role="gridcell"], [role="tab"]';
+    Array.prototype.forEach.call(document.body.querySelectorAll('*'), function (p) {
+      if (seen >= 3 || p.children.length < 3 || p.closest(SKIP) || !shown(p)) { return; }
+      var flow = /(flex|grid)$/.test(getComputedStyle(p).display), letters = 0, exposed = 0, run = 0, best = 0;
+      Array.prototype.forEach.call(p.children, function (c) {
+        var t = c.textContent.replace(NBSP, ' ');
+        var one = t.trim().length === 1 && /[A-Za-z]/.test(t) && !c.children.length && !c.matches(CONTROL);
+        var gap = t.length > 0 && t.trim().length === 0;
+        if (one) {
+          letters++;
+          var box = flow || getComputedStyle(c).display !== 'inline';
+          if (box && !c.closest('[aria-hidden="true"]')) { exposed++; run++; best = Math.max(best, run); }
+        } else if (!gap) { run = 0; }
+      });
+      if (best < 3 || exposed < 3) { return; }
+      seen++;
+      note('SPLIT WORD', p, JSON.stringify(p.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)) + ' is ' + letters +
+        ' one-letter boxes, read letter by letter by a screen reader - put aria-hidden="true" on the letters and keep one whole copy (X4)');
+    });
+  })();
+
+  /* 24. every gesture has a plain alternative (rule X5; WCAG 2.5.1, 2.5.7). A surface that takes a gesture -
+     draggable="true", or touch-action none, pan-x or pan-y, which an author sets to handle a swipe, a drag or a
+     pull in script - needs a tap, a click or a key that does the same. It passes with a button, link or
+     focusable control on it, inside it, or beside it in the same parent (a Delete beside a swipe row, arrow
+     buttons beside a rail, a rail that takes focus and arrow keys). Opt out with data-layout-check="skip". */
+  (function () {
+    var seen = 0;
+    var FOCUS = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="slider"], [contenteditable="true"]';
+    function hasControl(el) { return el.matches(FOCUS) || !!el.querySelector(FOCUS); }
+    Array.prototype.forEach.call(document.body.querySelectorAll('*'), function (el) {
+      if (seen >= 5 || el.closest(SKIP) || !shown(el)) { return; }
+      var ta = getComputedStyle(el).touchAction;
+      if (el.getAttribute('draggable') !== 'true' && !/^(none|pan-x|pan-y)$/.test(ta)) { return; }
+      var r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24 || hasControl(el)) { return; }
+      var par = el.parentElement;
+      if (par && Array.prototype.some.call(par.children, function (s) { return s !== el && hasControl(s); })) { return; }
+      seen++;
+      note('GESTURE ONLY', el, (el.getAttribute('draggable') === 'true' ? 'draggable' : 'touch-action: ' + ta) +
+        ' with no button, link or focusable control on it or beside it - give the gesture a tap, click or key that does the same (X5)');
+    });
+  })();
 
   advisory.forEach(function (a) { console.log('  advisory: ' + a); });
   return problems.length ? problems.concat(advisory) : ['clean'].concat(advisory);

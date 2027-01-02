@@ -93,7 +93,8 @@ fails when a rule has no question here or a question names no rule.
 | F7 | a field has a format | Does the field state one pattern, refuse impossible characters as typed, and check the whole value with that same pattern everywhere? | form-check REFUSEDFORMAT; read |
 | F8 | there is a field | Can typing go on without the field being rebuilt, its caret moving, the field moving, or the page zooming? | typing-check REBUILT, CARET, MOVED, ZOOM |
 | F9 | a form has several single-line fields | Does Enter move to the next field, with only the last one submitting? | typing-check ENTER, DEADENTER |
-| F10 | a field takes digits or an amount (a card number, a code, a PIN, a price, a quantity) | Does each such field open the number pad (inputmode numeric or decimal, never type=number for a code) and say what it is in autocomplete? | form-check KEYBOARD |
+| F10 | a field takes digits or an amount (a card number, a code, a PIN, a price, a quantity) | Does each such field open the number pad (inputmode numeric or decimal, never type=number for a code) and say what it is in autocomplete, and does a code split into boxes take a paste of the whole code? | form-check KEYBOARD, PASTE |
+| F11 | files can be uploaded | Is the drop zone also a file input, reachable by tab and tap, saying what it takes, with per-file progress, cancel and retry? | form-check DROPONLY |
 
 ## A - Actions and feedback
 
@@ -104,6 +105,7 @@ fails when a rule has no question here or a question names no rule.
 | A3 | there is a clear or reset control | Does it clear everything it claims, with its label derived from what it clears? | read |
 | A4 | data loads, can be empty, fail or be denied | Is every applicable state shipped: loading, empty, error, partial, overflow, no permission? | read |
 | A5 | an action is pressed | Does the control change within 100ms, and the action resolve or show progress within 400ms (optimistic where the network is slower)? | toast-check SLOW |
+| A6 | something takes longer than two seconds (an AI answer, an upload, an export) | Does the wait name its stage, show time or progress, offer a Stop, stream into an aria-busy region and announce once when done? | toast-check NOSTOP, SILENTWAIT, LIVEFLOOD |
 
 ## H - Honest buying flows
 
@@ -126,7 +128,7 @@ fails when a rule has no question here or a question names no rule.
 | ID | Applies when | Question (yes = holds) | Check |
 |---|---|---|---|
 | Y1 | there is text | Is type a role scale (heading, body, label, metadata, data), body 16px or more, prose 45 to 75 characters a line, figures tabular where numbers stack, and display sizes (32px and up) tightened about -0.01 to -0.03em unless the face has an optical-size axis? | layout-audit LONG LINE, TRACKING |
-| Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes? | contrast-check LOW, both schemes |
+| Y2 | there is text, in any theme | Does all text reach 4.5:1 (3:1 large) on its real background, in both themes, an outline measured by its stroke and a gradient fill by its weakest stop? | contrast-check LOW, both schemes |
 | Y3 | there is a theme or dark mode | Is the theme derived from tokens and does it cover the chrome, scrollbar included, with no undefined token? | layout-audit UNDEFINED TOKEN; contrast-check in the other theme |
 | Y4 | colour carries meaning (status, an accent, identity colours) | Is status colour used only for status, the accent only on what can be acted on, and every identity colour 30 degrees from status and delta-E 18 from the others, stored with its record? | colour-check ACCENT STATIC, NEAR STATUS, TOO CLOSE |
 | Y5 | an amount is shown (a total, a price, a KPI figure) | Does every amount stay on one line with its sign, currency and unit, at a size that fits its box? | layout-audit AMOUNT WRAP |
@@ -145,6 +147,8 @@ fails when a rule has no question here or a question names no rule.
 | X1 | anything is interactive | Are controls real buttons and links, with visible focus, labelled inputs and a sensible tab order? | focus-check; form-check |
 | X2 | an element has an accessible name | Does each name state that element's own values, on the element that takes focus? | read |
 | X3 | anything is placed left or right | Are spacing, alignment and borders written as start and end, with direction icons mirroring? | read |
+| X4 | a word is split into letters for an effect | Are the letters hidden from assistive technology, with one whole copy it can read? | layout-audit SPLIT WORD |
+| X5 | something is done by a gesture (swipe, long press, drag, pull) | Can the same be done by a tap, a click or a key? | layout-audit GESTURE ONLY |
 
 ## K - Copy
 
@@ -172,6 +176,8 @@ fails when a rule has no question here or a question names no rule.
 | M5 | there are buttons | Does every button show a pressed state while held, with no delay, and does a button that changes state keep its element, its focus and its width (morph, don't swap), with no curve running past its end unless the style chose bounce? | motion-check NOPRESS, BOUNCE; focus-check LOSTFOCUS, PUSHED |
 | M6 | there are tooltips | Once one tooltip is open, does the next open at once? | explain-check SLOW NEXT |
 | M7 | there is a custom drag (carousel, sheet, swipe list) | Does a drag past the edge give and spring back instead of stopping dead? | motion-check DEADSTOP |
+| M8 | something loops or moves for longer than five seconds | Does it stop within five seconds or have a pause beside it, and stop under reduced motion (progress indicators excepted while they run)? | motion-check LOOP |
+| M9 | the page reacts to scrolling (pinned scenes, snapping, horizontal tracks) | Do the wheel, trackpad, keyboard and scrollbar still scroll at the person's speed, and does snapping never trap a tall item? | motion-check SCROLLJACK, SNAPTRAP |
 
 ## C - Charts and data
 

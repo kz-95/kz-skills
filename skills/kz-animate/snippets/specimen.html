@@ -111,6 +111,7 @@ header p{margin:var(--s2) 0 0;color:var(--muted);max-width:34em}
 
 /* 11: a drag that gives at its edge, then springs back (M7) */
 .rail{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);touch-action:pan-y;cursor:grab;user-select:none}
+.rail:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 .track{display:flex;gap:var(--s2);padding:var(--s2);width:max-content}
 .track.spring{transition:transform 500ms var(--ease-spring)}
 .track div{width:96px;height:64px;border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:12px}
@@ -183,7 +184,7 @@ footer{margin-top:var(--s5);color:var(--muted);font-size:13px;max-width:34em}
   <section class="cell" aria-labelledby="c5">
     <span class="no">05</span><h2 id="c5">Thinking</h2>
     <div class="stage think" id="think">
-      <div class="row"><button class="btn" type="button" id="ask">Ask</button><button class="btn stop" type="button" id="stop">Stop</button></div>
+      <div class="row"><button class="btn" type="button" id="ask" data-kz-wait-test>Ask</button><button class="btn stop" type="button" id="stop">Stop</button></div>
       <div class="status"><span class="dot"></span><span id="stage"></span></div>
       <p class="answer" id="answer" aria-busy="false"></p>
       <span class="sr" role="status" id="askSay"></span>
@@ -241,9 +242,9 @@ footer{margin-top:var(--s5);color:var(--muted);font-size:13px;max-width:34em}
   <section class="cell" aria-labelledby="c11">
     <span class="no">11</span><h2 id="c11">Edge give</h2>
     <div class="stage">
-      <div class="rail" data-drag="x" id="rail"><div class="track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Kepong Baru</div></div></div>
+      <div class="rail" data-drag="x" id="rail" tabindex="0" role="group" aria-label="Sites, drag or use the arrow keys"><div class="track"><div>Taman Sri Indah</div><div>Bandar Baru</div><div>Seri Kembangan</div><div>Jalan Ampang</div><div>Kepong Baru</div></div></div>
     </div>
-    <p class="note">Pulled past its end it follows a third of the way, then springs back. M7.</p>
+    <p class="note">Pulled past its end it follows a third of the way, then springs back; the arrow keys move it too. M7, X5.</p>
   </section>
 
   <section class="cell" aria-labelledby="c12">
@@ -358,6 +359,13 @@ which rule it serves; kz-animate's SKILL.md says when to use which.</footer>
     function up() { if (!down) { return; } down = false; var lo = min();
       if (pos > 0 || pos < lo) { pos = pos > 0 ? 0 : lo; track.classList.add('spring'); track.style.transform = 'translateX(' + pos + 'px)'; } }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    /* the drag's plain alternative (X5): the arrow keys move the rail a card at a time */
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      e.preventDefault(); track.classList.add('spring');
+      pos = Math.max(min(), Math.min(0, pos + (e.key === 'ArrowLeft' ? 104 : -104)));
+      track.style.transform = 'translateX(' + pos + 'px)';
+    });
   }($('rail')));
 
   /* 12 Stagger */

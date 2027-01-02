@@ -32,6 +32,7 @@ When the work also added one of these, run its check too:
 | N3 | **When there are more destinations than slots, the user picks which ones and in what order.** (brief) |
 | N5 | **The mark showing where you are belongs to the thing it marks.** (brief) |
 | B5 | **The next action sits where the hand already is.** (brief) |
+| X5 | **Every gesture has a plain alternative.** (brief) |
 
 A row marked (brief) is the rule's first sentence only; the full rule is in [ui-rules.md](../rules/ui-rules.md).
 
